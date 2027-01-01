@@ -22,47 +22,39 @@ VALUES  (   'CSC_OVERVIEW_INTRODUCTION',   'Simple'   ),
         (   'CSC_OVERVIEW_INTERMEDIARY',   'Simple'   ),
         (   'CSC_OVERVIEW_CONSUMER',       'Simple'   ),
         (   'CSC_OVERVIEW_SPECIALTY',      'Simple'   ),
-        (   'CSC_OVERVIEW_SALES',          'Simple'   ),
         (   'CSC_OVERVIEW_SERVICES',       'Simple'   );
 
 INSERT OR REPLACE INTO CivilopediaPageLayoutChapters
-        (   PageLayoutId,                  ChapterId,          SortIndex   )
-VALUES  (   'CSC_OVERVIEW_INTRODUCTION',   'CONTENT',          1   ),
-        (   'CSC_OVERVIEW_FRAMEWORK',      'CONTENT',          1   ),
-        (   'CSC_OVERVIEW_FRAMEWORK',      'STRATEGY',         2   ),
-        (   'CSC_OVERVIEW_TRANSACTIONS',   'CONTENT',          1   ),
-        (   'CSC_OVERVIEW_TRANSACTIONS',   'ACTORS',           2   ),
-        (   'CSC_OVERVIEW_TRANSACTIONS',   'YIELDS',           3   ),
-        (   'CSC_OVERVIEW_MATERIALS',      'CONTENT',          1   ),
-        (   'CSC_OVERVIEW_MATERIALS',      'SUPPLIED',         2   ),
-        (   'CSC_OVERVIEW_MATERIALS',      'DEMAND',           3   ),
-        (   'CSC_OVERVIEW_MATERIALS',      'MONOPOLIES',       4   ),
-        (   'CSC_OVERVIEW_QUARTERS',       'CONTENT',          1   ),
-        (   'CSC_OVERVIEW_QUARTERS',       'CONSTRUCTION',     2   ),
-        (   'CSC_OVERVIEW_QUARTERS',       'YIELDS',           3   ),
-        (   'CSC_OVERVIEW_QUARTERS',       'PLACEMENT',        4   ),
-        (   'CSC_OVERVIEW_QUARTERS',       'ADJACENCIES',      5   ),
-        (   'CSC_OVERVIEW_QUARTERS',       'RELATIONSHIPS',    6   ),
-        (   'CSC_OVERVIEW_INTERMEDIARY',   'CONTENT',          1   ),
-        (   'CSC_OVERVIEW_INTERMEDIARY',   'INPUTS',           2   ),
-        (   'CSC_OVERVIEW_INTERMEDIARY',   'PROCESSING',       3   ),
-        (   'CSC_OVERVIEW_INTERMEDIARY',   'SALES',            4   ),
-        (   'CSC_OVERVIEW_CONSUMER',       'CONTENT',          1   ),
-        (   'CSC_OVERVIEW_CONSUMER',       'INPUTS',           2   ),
-        (   'CSC_OVERVIEW_CONSUMER',       'PROCESSING',       3   ),
-        (   'CSC_OVERVIEW_CONSUMER',       'SALES',            4   ),
-        (   'CSC_OVERVIEW_SPECIALTY',      'CONTENT',          1   ),
-        (   'CSC_OVERVIEW_SPECIALTY',      'INPUTS',           2   ),
-        (   'CSC_OVERVIEW_SPECIALTY',      'PROCESSING',       3   ),
-        (   'CSC_OVERVIEW_SPECIALTY',      'SALES',            4   ),
-        (   'CSC_OVERVIEW_SALES',          'CONTENT',          1   ),
-        (   'CSC_OVERVIEW_SALES',          'POPULATION',       2   ),
-        (   'CSC_OVERVIEW_SALES',          'CONSUMERTRADE',    3   ),
-        (   'CSC_OVERVIEW_SALES',          'SPECIALTYTRADE',   4   ),
-        (   'CSC_OVERVIEW_SERVICES',       'CONTENT',          1   ),
-        (   'CSC_OVERVIEW_SERVICES',       'EXAMPLES',         2   ),
-        (   'CSC_OVERVIEW_SERVICES',       'EFFECTS',          3   ),
-        (   'CSC_OVERVIEW_SERVICES',       'ART',              4   );
+        (   PageLayoutId,                  ChapterId,         SortIndex   )
+VALUES  (   'CSC_OVERVIEW_INTRODUCTION',   'CONTENT',         1   ),
+        (   'CSC_OVERVIEW_FRAMEWORK',      'CONTENT',         1   ),
+        (   'CSC_OVERVIEW_TRANSACTIONS',   'ADJACENCIES',     1   ),
+        (   'CSC_OVERVIEW_TRANSACTIONS',   'CONTENT',         2   ),
+        (   'CSC_OVERVIEW_MATERIALS',      'CONTENT',         1   ),
+        (   'CSC_OVERVIEW_MATERIALS',      'DEMAND',          2   ),
+        (   'CSC_OVERVIEW_MATERIALS',      'MONOPOLIES',      3   ),
+        (   'CSC_OVERVIEW_QUARTERS',       'CONTENT',         1   ),
+        (   'CSC_OVERVIEW_QUARTERS',       'CONSTRUCTION',    2   ),
+        (   'CSC_OVERVIEW_QUARTERS',       'YIELDS',          3   ),
+        (   'CSC_OVERVIEW_QUARTERS',       'PLACEMENT',       4   ),
+        (   'CSC_OVERVIEW_QUARTERS',       'ADJACENCIES',     5   ),
+        (   'CSC_OVERVIEW_QUARTERS',       'RELATIONSHIPS',   6   ),
+        (   'CSC_OVERVIEW_INTERMEDIARY',   'CONTENT',         1   ),
+        (   'CSC_OVERVIEW_INTERMEDIARY',   'INPUTS',          2   ),
+        (   'CSC_OVERVIEW_INTERMEDIARY',   'PROCESSING',      3   ),
+        (   'CSC_OVERVIEW_INTERMEDIARY',   'SALES',           4   ),
+        (   'CSC_OVERVIEW_CONSUMER',       'CONTENT',         1   ),
+        (   'CSC_OVERVIEW_CONSUMER',       'INPUTS',          2   ),
+        (   'CSC_OVERVIEW_CONSUMER',       'PROCESSING',      3   ),
+        (   'CSC_OVERVIEW_CONSUMER',       'SALES',           4   ),
+        (   'CSC_OVERVIEW_SPECIALTY',      'CONTENT',         1   ),
+        (   'CSC_OVERVIEW_SPECIALTY',      'INPUTS',          2   ),
+        (   'CSC_OVERVIEW_SPECIALTY',      'PROCESSING',      3   ),
+        (   'CSC_OVERVIEW_SPECIALTY',      'SALES',           4   ),
+        (   'CSC_OVERVIEW_SERVICES',       'CONTENT',         1   ),
+        (   'CSC_OVERVIEW_SERVICES',       'EXAMPLES',        2   ),
+        (   'CSC_OVERVIEW_SERVICES',       'EFFECTS',         3   ),
+        (   'CSC_OVERVIEW_SERVICES',       'ART',             4   );
 
 INSERT OR REPLACE INTO CivilopediaPages
     (
@@ -100,7 +92,7 @@ VALUES
         3,
         'CSC_OVERVIEW_TRANSACTIONS',
         '',
-        'LOC_PEDIA_CONCEPTS_PAGE_CSC_TRANSACTIONS_CHAPTER_CONTENT_TITLE'
+        'LOC_PEDIA_CONCEPTS_PAGE_CSC_TRANSACTIONS_TITLE'
     ),
     (
         'CONCEPTS',
@@ -109,7 +101,7 @@ VALUES
         4,
         'CSC_OVERVIEW_MATERIALS',
         '',
-        'LOC_PEDIA_CONCEPTS_PAGE_CSC_MATERIALS_CHAPTER_CONTENT_TITLE'
+        'LOC_PEDIA_CONCEPTS_PAGE_CSC_MATERIALS_TITLE'
     ),
     (
         'CONCEPTS',
@@ -149,18 +141,9 @@ VALUES
     ),
     (
         'CONCEPTS',
-        'CSC_SALES',
-        'CIV_SUPPLY_CHAINS',
-        9,
-        'CSC_OVERVIEW_SALES',
-        '',
-        'LOC_PEDIA_CONCEPTS_PAGE_CSC_SALES_CHAPTER_CONTENT_TITLE'
-    ),
-    (
-        'CONCEPTS',
         'CSC_SERVICES',
         'CIV_SUPPLY_CHAINS',
-        10,
+        9,
         'CSC_OVERVIEW_SERVICES',
         '',
         'LOC_PEDIA_CONCEPTS_PAGE_CSC_SERVICES_CHAPTER_CONTENT_TITLE'

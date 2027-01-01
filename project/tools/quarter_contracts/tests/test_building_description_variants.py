@@ -436,17 +436,22 @@ class BuildingDescriptionVariantTests(unittest.TestCase):
             chapters.extend((stage + "_CHAPTER_INPUTS", stage + "_CHAPTER_SALES"))
         actual = []
         for chapter in chapters:
-            entry = texts["LOC_PEDIA_CONCEPTS_PAGE_CSC_" + chapter + "_PARA_1"]
-            for line in entry.split("[NEWLINE]"):
-                if "in return." not in line:
-                    continue
-                exchange = line.removeprefix("[ICON_Bullet] ")
-                self.assertTrue(" from " in exchange and exchange.endswith(" in return."),
-                                f"{chapter}: put each exchange on its own Markdown bullet in "
-                                f"project/localization/CSC_QUARTERS_TEXT.md: {exchange}")
-                actual.append(exchange)
+            # Civ VI reads sequential paragraphs. A sale can now have a
+            # separate paragraph for the stage's incoming Trade Routes.
+            stem = "LOC_PEDIA_CONCEPTS_PAGE_CSC_" + chapter + "_PARA_"
+            self.assertIn(stem + "1", texts)
+            i = 1
+            while stem + str(i) in texts:
+                body = re.sub(r"\[(?:COLOR:[^\]]+|ENDCOLOR)\]", "", texts[stem + str(i)])
+                for line in re.split(r"\[NEWLINE\]|\[ICON_Bullet\]", body):
+                    if "in return" not in line:
+                        continue
+                    exchange = line.strip().replace("[ICON_TradeRoute] Trade Route", "trade route")
+                    self.assertIn(" from ", exchange, chapter)
+                    actual.append(exchange)
+                i += 1
         expected = [game_icons(line.strip()[2:])
-                    for line in page.splitlines() if line.strip().startswith("* ") and "in return." in line]
+                    for line in page.splitlines() if line.strip().startswith("* ") and "in return" in line]
         self.assertEqual(actual, expected)
 
     def test_material_buyers_show_both_sides_and_mode_totals(self):
