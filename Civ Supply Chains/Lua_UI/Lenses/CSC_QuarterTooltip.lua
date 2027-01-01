@@ -203,6 +203,7 @@ local function Stage3Properties()
     local properties, requirements = {}, {}
     for row in GameInfo.CSC_Stage3CustomerTransactions() do
         properties[row.SellerReturnAmountProperty] = {seller = row.SellerBuildingType}
+        properties[row.SellerReturnAmountProperty .. "_CREDIT"] = properties[row.SellerReturnAmountProperty]
         if row.CustomerYieldAmountProperty then
             properties[row.CustomerYieldAmountProperty] = {venue = row.CustomerBuildingType}
         end

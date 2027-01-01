@@ -288,6 +288,9 @@
         <Label ID="YieldAmenityLabel" Color="White" Anchor="C,C" Offset="0,0" Style="FontNormal12" FontStyle="Shadow" String=""/>
       </Container>
 
+      <Container ID="ExhibitCell" Size="40,20" Hidden="1">
+        <Label ID="ExhibitTourism" Color="White" Anchor="C,C" Style="FontNormal12" FontStyle="Shadow"/>
+      </Container>
       <Container ID="RouteReligionContainer" Size="56,20" Hidden="1">
         <Container Anchor="C,C" Offset="0,0" >
           <Image ID="ReligionIconBacking" Anchor="R,C" Texture="Religion_FollowersSlot" Size="30,30">

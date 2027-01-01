@@ -125,16 +125,55 @@ Division of Labour
 Stage 2 buildings in this city gain +2 [ICON_Production] Production per sale within their own Quarter.
 
 ## LOC_GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR_NAME
-Conspicuous Consumption
+Consumer Credit
 
 ## LOC_GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR_DESCRIPTION
-Customers in this city buy specialty goods for every 3 [ICON_Citizen] Citizens instead of every 5. Both sides earn the extra yields.
+Customers in this city earn +100% of the Quarter's main yield from adjacent consumer goods purchases. Their suppliers earn +100% [ICON_Production] Production. [ICON_Gold] Gold is unchanged.
 
 ## LOC_GOVERNOR_PROMOTION_MERCHANT_CURATOR_NAME
 Great Exhibitions
 
 ## LOC_GOVERNOR_PROMOTION_MERCHANT_CURATOR_DESCRIPTION
-+5 [ICON_Tourism] Tourism per active Service in this city, including Services at Wonders.
++5 [ICON_Tourism] Tourism for each different specialty good produced in this city or imported by its [ICON_TradeRoute] Trade Routes.
+
+## LOC_CSC_EXHIBIT_BAKERS
+Confectionery
+
+## LOC_CSC_EXHIBIT_TAILORS
+Fashion
+
+## LOC_CSC_EXHIBIT_APOTHECARIES
+Chemical Preparations
+
+## LOC_CSC_EXHIBIT_TITLE
+Great Exhibitions ({1_Num}/{2_Max})   +{3_Total} [ICON_Tourism]
+
+## LOC_CSC_EXHIBIT_LOCAL
+Produced locally
+
+## LOC_CSC_EXHIBIT_IMPORTED
+Imported
+
+## LOC_CSC_EXHIBIT_BOTH
+Produced locally and imported
+
+## LOC_CSC_EXHIBIT_MISSING
+Missing
+
+## LOC_CSC_EXHIBIT_FROM
+Imported from {1_Cities}
+
+## LOC_CSC_EXHIBIT_NEEDED
+Supply a local {1_Building} or import these goods by Trade Route.
+
+## LOC_CSC_EXHIBIT_NEW
+{1_Goods}   +5 [ICON_Tourism] Tourism
+
+## LOC_CSC_EXHIBIT_RETAINED
+{1_Goods}   Keeps 5 [ICON_Tourism] Tourism
+
+## LOC_CSC_EXHIBIT_DUPLICATE
+{1_Goods}   Already on display
 
 ### Historic Moments
 

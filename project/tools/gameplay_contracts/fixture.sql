@@ -22,6 +22,8 @@ INSERT INTO Units VALUES ('UNIT_WARRIOR','DOMAIN_LAND','FORMATION_CLASS_LAND_COM
     ('UNIT_BUILDER','DOMAIN_LAND','FORMATION_CLASS_CIVILIAN',1),
     ('UNIT_GALLEY','DOMAIN_SEA','FORMATION_CLASS_NAVAL',1);
 CREATE TABLE CSC_QuarterFlowBuildings(QuarterKey,Stage,BuildingType);
+CREATE TABLE CSC_Stage3CustomerTransactions(SellerReturnAmountProperty);
+INSERT INTO CSC_Stage3CustomerTransactions VALUES ('CSC_BAKERS_MARKET'),('CSC_TAILORS_CUSTOMER'),('CSC_TAILORS_CUSTOMER');
 CREATE TABLE CSC_MaterialTransactions(TransactionId,ProducerBuildingType);
 CREATE TABLE CSC_MaterialTransactionBindings(TransactionId,LegKey,SubjectRequirementSetId,RootModifierId,ChildModifierId);
 CREATE TABLE CSC_MaterialTransactionYields(TransactionId,LegKey,YieldType,Recipient);

@@ -97,6 +97,24 @@ local function CSC_OnBakersRouteRefreshEvent()
     factsDirty=true;
 end
 
+-- A pillage or repair arrives in gameplay before the UI copy of the
+-- producer is current. Scanning on the next frame alone can still read
+-- the old building. Coalesce changes until the native batch is published.
+local pendingPillage = false
+if Events.GameCoreEventPublishComplete then
+    ExposedMembers.CSC_TradeRoutes.RequestPillageRefresh = function()
+        pendingPillage = true
+    end
+    Events.GameCoreEventPublishComplete.Add(function()
+        if pendingPillage then
+            pendingPillage = false
+            CSC_OnBakersRouteRefreshEvent()
+        end
+    end)
+else
+    ExposedMembers.CSC_TradeRoutes.RequestPillageRefresh = CSC_OnBakersRouteRefreshEvent
+end
+
 -- Route changes are the important trigger, but several city/building/district events
 -- can change eligibility: a Bakery becomes supplied, a Cafe is built, a Quarter is
 -- pillaged, or a city changes owner. These events all use the same full refresh.

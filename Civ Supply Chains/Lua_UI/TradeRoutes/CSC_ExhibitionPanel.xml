@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Context ColorSet="BodyTextCool" FontStyle="Shadow">
+  <Instance Name="ExhibitionSection">
+    <Stack ID="Root" Size="parent,auto" StackPadding="2">
+      <Grid Size="parent,24" Style="DivHeader">
+        <Label ID="Title" Anchor="C,C" Style="CityPanelSubPanelTitle" />
+      </Grid>
+      <Stack ID="Rows" Size="parent,auto" StackPadding="1"/>
+    </Stack>
+  </Instance>
+  <Instance Name="ExhibitionRow">
+    <GridButton ID="Top" Size="parent,38" Style="CityPanelSubPanelContainer">
+      <Image ID="Icon" Anchor="L,C" Offset="4,0" Size="32,32" IconSize="32"/>
+      <Label ID="Goods" Anchor="L,T" Offset="42,0" Style="CityPanelText" />
+      <Label ID="Source" Anchor="L,B" Offset="42,2" Style="FontNormal12" />
+      <Label ID="Tourism" Anchor="R,C" Offset="8,0" Style="CityPanelText" />
+    </GridButton>
+  </Instance>
+</Context>

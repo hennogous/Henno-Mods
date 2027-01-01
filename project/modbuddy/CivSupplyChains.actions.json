@@ -239,6 +239,21 @@
       {
         "tag": "Criteria",
         "attributes": {
+          "id": "NoBetterTradeScreenMod"
+        },
+        "children": [
+          {
+            "tag": "ModInUse",
+            "attributes": {
+              "inverse": "1"
+            },
+            "text": "8d4fa23a-ef43-440c-8422-2bec11f8f5d7"
+          }
+        ]
+      },
+      {
+        "tag": "Criteria",
+        "attributes": {
           "id": "BetterTradeScreenMod"
         },
         "children": [
@@ -1122,6 +1137,8 @@
           "Textures/CSC_Pantheons_64.dds",
           "Textures/CSC_Pantheons_256.dds",
           "Lua_UI/TradeRoutes/CSC_TradeRouteCore.lua",
+          "Lua_UI/TradeRoutes/CSC_ExhibitionGoods.lua",
+          "Lua_UI/TradeRoutes/CSC_ExhibitionSupport.lua",
           "Lua_UI/TradeRoutes/CSC_TradeRouteFacts.lua"
         ],
         "properties": {
@@ -1414,6 +1431,29 @@
         },
         "files": [
           "Lua_UI/ArtProperties/CSC_ArtProperties.lua"
+        ]
+      },
+      {
+        "type": "AddUserInterfaces",
+        "id": "CSC_ExhibitionPanel",
+        "properties": {
+          "LoadOrder": "505",
+          "Context": "InGame"
+        },
+        "files": [
+          "Lua_UI/TradeRoutes/CSC_ExhibitionPanel.xml"
+        ]
+      },
+      {
+        "type": "ReplaceUIScript",
+        "id": "CSC_ExhibitionChooser",
+        "properties": {
+          "LoadOrder": "505",
+          "LuaContext": "TradeRouteChooser",
+          "LuaReplace": "Lua_UI/TradeRoutes/CSC_ExhibitionChooser.lua"
+        },
+        "criteria": [
+          "NoBetterTradeScreenMod"
         ]
       },
       {

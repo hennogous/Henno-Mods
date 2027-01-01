@@ -27,12 +27,18 @@ Four promotions replace their standard effects. Each applies only in the city wh
 | --- | --- | --- | --- |
 | Liang | **Putting-Out System** | Zoning Commissioner | Quarter buildings can buy Materials from improvements up to two tiles away. |
 | Magnus | **Division of Labour** | Industrialist | Stage 2 buildings gain +2 Production per sale within their own Quarter. |
-| Reyna | **Conspicuous Consumption** | Tax Collector | Customers buy specialty goods for every 3 Citizens instead of every 5. |
-| Pingala | **Great Exhibitions** | Curator | +5 Tourism per active Service, including Services at Wonders. |
+| Reyna | **Consumer Credit** | Tax Collector | Adjacent consumer goods sales to this city grant +100% of the Quarter’s main yield to the customer and +100% Production to the supplier. Gold stays the same. |
+| Pingala | **Great Exhibitions** | Curator | +5 Tourism per distinct specialty good made in this city or imported by its Trade Routes. |
 
 ### Choosing a city
 
 * **Liang** can connect a Mill to a Wheat Farm two tiles away. The Farm and Mill both earn their usual yields from the sale. Adjacency bonuses, Services and exports still require adjacent tiles.
 * **Magnus** rewards a Mill that supplies both a Bakery and a Café with 4 extra Production. Deliveries to a Granary or a Trader do not count.
-* **Reyna** belongs in the customer city. At 15 Citizens an Amphitheater buys five times from an adjacent Fashion House instead of three. It earns 5 Culture and the Fashion House earns 5 Production and 5 Gold, even across a city boundary. The price per sale stays the same.
-* **Pingala** rewards each active Service separately. The Sacristan and Incense Bearer in a single Holy Site generate 10 extra Tourism together. A second supplier for the same Service adds no further Tourism from this promotion.
+* **Reyna** belongs in the customer city. A Market in a city of 10 Citizens normally earns 1 Food from an adjacent Bakery. With Consumer Credit it earns 2 Food and the Bakery earns 2 Production and 1 Gold. This works even when the Bakery belongs to a neighbouring city. Specialty goods still sell at the usual rate.
+* **Pingala** rewards variety. A supplied Café puts Confectionery on display. Import Fashion from another city and the exhibition earns 10 Tourism. A second source of Fashion keeps the exhibit open if the first supply ends.
+
+### Planning an exhibition
+
+Open **City Details → City Breakdown** to see which goods are on display. Hover over a good to see where it comes from or how to add it. The three exhibits are Confectionery from a Café, Fashion from a Fashion House and Chemical Preparations from an Alchemist.
+
+Send a Trader **from Pingala’s city** to a supplier at home or abroad. Route previews show which goods would add Tourism and which are already on display. Normal import rules apply, including the domestic exception granted by National Market. Losing the last source removes that exhibit and its 5 Tourism. Services keep their own Tourism bonuses.

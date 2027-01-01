@@ -5,6 +5,23 @@
 include("InstanceManager");
 include("SupportFunctions");
 include("TradeSupport");
+include("CSC_ExhibitionSupport");
+
+-- Recompute outside BTS's cached route yields. A different Trader can
+-- supply the same exhibit without changing this route's nominal returns.
+local function ExhibitionTooltip(route,instance,tooltip)
+    local owner, partner = Players[route.OriginCityPlayer], Players[route.DestinationCityPlayer]
+    local text,gain = CSC_ExhibitionGoods.Preview(owner and owner:GetCities():FindID(route.OriginCityID),
+        partner and partner:GetCities():FindID(route.DestinationCityID))
+    if gain > 0 and instance.ExhibitTourism then
+        instance.ExhibitTourism:SetText("+" .. gain .. "[ICON_Tourism]")
+        instance.ExhibitCell:SetHide(false)
+        instance.YieldStack:CalculateSize()
+    end
+    if text == "" then return tooltip end
+    return tooltip .. (tooltip ~= "" and "[NEWLINE]" or "") .. text
+end
+
 
 pPathSegment = { };
 
@@ -263,6 +280,7 @@ function RefreshTopPanel()
         -- dedicated BTS column without feeding it into yield totals or sorting.
         local originAmenityAmount:number = GetCSCQuarterImportAmenityAmount(routeInfo);
         SetRouteInstanceAmenities(originYieldInstance, originAmenityAmount);
+        originTooltipText = ExhibitionTooltip(routeInfo,originYieldInstance,originTooltipText);
         originReceivedResources = originReceivedResources or (originAmenityAmount > 0);
 
         local destinationMajorityReligion = GetDestinationMajorityReligion(routeInfo)
@@ -826,6 +844,7 @@ function AddRouteToDestinationStack(routeInfo:table)
     end
 
     SetRouteInstanceAmenities(originYieldInstance, GetCSCQuarterImportAmenityAmount(routeInfo));
+    tooltipText = ExhibitionTooltip(routeInfo,originYieldInstance,tooltipText);
     SetRouteInstanceAmenities(destinationYieldInstance, 0);
 
     -------------------------------------------------
