@@ -592,7 +592,7 @@ dialog.building-card {
   justify-items: center;
   text-align: center;
 }
-.building-card .exchange .grouped img {
+.building-card .exchange .grouped .partners img {
   width: 27px;
   height: 27px;
 }

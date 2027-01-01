@@ -6,8 +6,8 @@ const terms =
 function iconFor(term, offset, text, context) {
   const before = text.slice(0, offset)
   const after = text.slice(offset + term.length)
-  if (context === "table") return
-  const quantified = /(?:\d%?|one|per|more) $/.test(before)
+  // Service chapters can already carry explicit icons from the game.
+  if (/\{\{\w+\}\}\s*$/.test(before)) return
   if (term === "Base" || term === "Specialty") {
     if (!/^ (?:(?:or|and) Specialty )?Materials?\b/.test(after)) return
     if (context === "compatibility" || (context === "glossary" && before)) return
@@ -25,18 +25,11 @@ function iconFor(term, offset, text, context) {
     return
   }
   if (term.startsWith("Great ")) return term.slice(6).toLowerCase()
-  if (term.startsWith("Citizen")) {
-    if (quantified || /to $/.test(before) || (context === "glossary" && /A $/.test(before)))
-      return "citizen"
-    return
+  if (term.startsWith("Citizen")) return "citizen"
+  if (term === "Gold") {
+    if (/^ \((?:R2|SR)/.test(after)) return
+    if (context === "resources" && !/\d%? $/.test(before)) return
   }
-  if (term === "Gold" && /^ \((?:R2|SR)/.test(after)) return
-  if (
-    context === "compatibility" &&
-    !quantified &&
-    !["Food", "Culture", "Science", "Tourism"].includes(term)
-  )
-    return
   if (term.startsWith("Amenit")) return "amenity"
   return term.toLowerCase()
 }
@@ -49,20 +42,29 @@ export function annotate(text, context = "") {
   })
 }
 
+// Escape the original text again before inserting our own HTML.
+export function renderIcons(text, render) {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replace(/\{\{(\w+)\}\}/g, (_, key) => render(key))
+}
+
 export function decorate($, context, render) {
-  $("p, li, th, td, strong, em, a, blockquote")
+  // The Compatibility resource list discusses Gold deposits. Other tables
+  // describe gameplay effects and use the same yield icons as ordinary prose.
+  const resources =
+    context === "compatibility"
+      ? $("h3").filter((_, el) => $(el).text().trim() === "Resources").nextUntil("h2,h3")
+      : $()
+  $("p, li, td, strong, em, a, blockquote")
     .contents()
     .each((_, node) => {
-      if (node.type !== "text" || $(node).parents("pre,code,h1,h2,h3").length) return
-      const text = annotate(node.data, $(node).parents("table").length ? "table" : context)
+      if (node.type !== "text" || $(node).parents("pre,code,h1,h2,h3,h4,th").length) return
+      const inResources = resources.length && $(node).parents().is(resources)
+      const text = annotate(node.data, inResources ? "resources" : context)
       if (text === node.data) return
-      // Escape the original text again before inserting our own HTML.
-      $(node).replaceWith(
-        text
-          .replaceAll("&", "&amp;")
-          .replaceAll("<", "&lt;")
-          .replaceAll(">", "&gt;")
-          .replace(/\{\{(\w+)\}\}/g, (_, key) => render(key)),
-      )
+      $(node).replaceWith(renderIcons(text, render))
     })
 }

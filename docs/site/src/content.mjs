@@ -4,7 +4,7 @@ import sharp from "sharp"
 import { load } from "cheerio"
 import GithubSlugger from "github-slugger"
 import { gallery } from "./screenshots.mjs"
-import { decorate } from "./icons.mjs"
+import { annotate, decorate, renderIcons } from "./icons.mjs"
 import { illustrateIntegrations } from "./integration-art.mjs"
 import { quarterDesign } from "./quarters/design.mjs"
 import { marked } from "marked"
@@ -143,6 +143,9 @@ export const textIcons = Object.fromEntries(
     ([key, file]) => [key, base + "images/materials/" + file + ".webp"],
   ),
 )
+const yieldIcon = (key) => '<img class="yield" src="' + (textIcons[key] ?? iconUrl(key)) + '" alt="">'
+export const inlineText = (text) => renderIcons(annotate(text), yieldIcon)
+
 // Markdown controls placement. Keep artwork paths, titles and aspect ratios here.
 const figures = {
   framework: ["", "Supply Chain Framework", "1600 / 1160"],
@@ -193,12 +196,7 @@ for (const { file, name, title, markdown, navTitle, anchor, parent } of document
   const body = markdown.replace(/\[\[([^|\]]+)(?:\|([^\]]+))?\]\]/g, wikiLink)
   const $ = load(marked.parse(body), null, false)
   await frameIllustrations($, name)
-  decorate(
-    $,
-    key,
-    (k) =>
-      '<img class="yield" src="' + (textIcons[k] ?? iconUrl(k)) + '" alt="">',
-  )
+  decorate($, key, yieldIcon)
   // A Markdown tip is a side note, so it stays out of the heading navigation.
   $("blockquote").each((_, el) => {
     const quote = $(el)

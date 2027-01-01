@@ -1,5 +1,6 @@
 ---
 import { pedia } from "./pedia.mjs"
+import { inlineText } from "../content.mjs"
 import { gallery } from "../screenshots.mjs"
 import PediaCard from "./PediaCard.astro"
 const { q } = Astro.props
@@ -177,7 +178,7 @@ const serviceCards = buyers.filter((b) => b.job).map((service) => ({
                     <div>
                       Base Cost: <Fragment set:html={quarterFacts.cost} />
                     </div>
-                    <small>{quarterFacts.construction}</small>
+                    <small set:html={quarterFacts.construction} />
                     <h4>Maintenance Cost</h4>
                     <div set:html={quarterFacts.maintenance} />
                   </div>
@@ -366,7 +367,7 @@ const serviceCards = buyers.filter((b) => b.job).map((service) => ({
                           <a href="#card-quarter">{names.quarter}</a>
                         </Fragment>
                       ) : (
-                        note
+                        <Fragment set:html={inlineText(note)} />
                       )}
                     </small>
                   </div>

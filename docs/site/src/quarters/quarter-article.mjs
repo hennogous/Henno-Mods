@@ -45,7 +45,7 @@ export function quarterArticle(q, html) {
       row.remove()
     }
 
-    if (i === 0) panel.append($("<small>").text(quarterFacts.construction))
+    if (i === 0) panel.append($("<small>").html(quarterFacts.construction))
 
     const layout = $('<div class="rule-section"><div class="rule-text"></div></div>')
     const portraits =
