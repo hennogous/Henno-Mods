@@ -172,7 +172,7 @@ def main():
             lua.execute(f"GameInfo.{name}=info({lua_value(rows)})")
         def include(name):
             directory = (MOD / "Lua_UI/Notifications_Suk_MCUIS" if name == "CSC_ServicePresentation"
-                         else LENSES if name == "CSC_QuarterLensSupport" else MOD / "Lua_UI/Adjacencies")
+                         else LENSES if name in ("CSC_QuarterLensSupport", "CSC_RaisedFlows") else MOD / "Lua_UI/Adjacencies")
             lua.execute((directory / f"{name}.lua").read_text(encoding="utf-8-sig"))
         lua.globals().include = include
         lua.execute("UI={}; Map.GetGridSize=function() return width,height end; PlayersVisibility={[0]={IsRevealed=function(_,x,y) return not world[y*width+x+1].hidden end}}")

@@ -3,6 +3,7 @@
      areas with zoom. The controls draw whole 256px atlas slots at the
      Flax-matched map size. -->
 <Context Layer="WorldAnchor">
+  <Container ID="RaisedFlows" ConsumeMouse="0"/>
   <Container ID="ServicePins"/>
   <Instance Name="QuarterServicePin">
     <WorldAnchor ID="Anchor" Scaling="1" UnitsPerPixel="0.037" Billboard="1">
@@ -14,6 +15,11 @@
                  Hidden="1" ConsumeMouse="0"/>
         </Button>
       </Container>
+    </WorldAnchor>
+  </Instance>
+  <Instance Name="RaisedChevron">
+    <WorldAnchor ID="Anchor" Scaling="1" UnitsPerPixel="0.090" Billboard="1" ConsumeMouse="0">
+      <Image ID="Fill" Anchor="C,C" Texture="CSC_RaisedChevrons.dds" Size="128,128" ConsumeMouse="0"/>
     </WorldAnchor>
   </Instance>
 </Context>

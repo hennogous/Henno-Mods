@@ -501,7 +501,7 @@ def test_pin_controls(lua):
         Events=events();LuaEvents=events();Mouse={eLClick=1,eRClick=2,eMouseEnter=3}
         local realInclude=include
         include=function(name) if name~='InstanceManager' then realInclude(name) end end
-        Controls={ServicePins={}}
+        Controls={ServicePins={}, RaisedFlows={}}
         -- Native InGame.LoadNewContext passes isHidden=true for every added UI.
         -- Visible child instances cannot override their hidden context ancestor.
         contextHidden=true;contextParent=nil;nativeWorldView=nil
@@ -538,6 +538,18 @@ def test_pin_controls(lua):
             }
         end
         InstanceManager={new=function(_,name,anchor,parent)
+            if name=='RaisedChevron' then
+                assert(anchor=='Anchor' and parent==Controls.RaisedFlows)
+                return {
+                    ResetInstances=function() chevrons={} end,
+                    GetInstance=function()
+                        local dot={Anchor=control(),Fill=control()}
+                        dot.Fill.SetTextureOffsetVal=function(self,x,y) self.heading={x,y} end
+                        table.insert(chevrons,dot)
+                        return dot
+                    end,
+                }
+            end
             assert(name=='QuarterServicePin' and anchor=='Anchor' and parent==Controls.ServicePins)
             return {
                 GetInstance=function()
@@ -732,7 +744,33 @@ def test_pin_controls(lua):
         LuaEvents.CSC_QuarterServicePins_Update('Lens','TAILORS',{
             {index=2,icon='ICON_DISTRICT_CSC_TAILORS_QUARTER',isQuarter=true}})
         assert(pinAt(2)==quarter and quarter.QuarterIcon.icon=='ICON_DISTRICT_CSC_TAILORS_QUARTER')
+        -- A wrapped supply span crosses two tiles, never the entire map.
+        ContextPtr.SetUpdate=function(_,fn) tick=fn end
+        ContextPtr.ClearUpdate=function() tick=nil end
+        UIManager={GetScreenSizeVal=function() return 1920,1080 end}
+        UI.GetWorldFromNormalizedScreenPos_NoWrap=function(x,y) return x*100,y*100 end
+        Map.IsWrapX=function() return true end
+        Map.GetGridSize=function() return 60,40 end
+        UI.GridToWorld=function(index) return index*64,0 end
+        CSC_RaisedFlows.Initialize()
+        local function animate(alpha)
+            LuaEvents.CSC_RaisedFlows_Update({{source=59,target=1,alpha=alpha}})
+        end
+        animate(1)
+        assert(tick and #chevrons==14)
+        local node=chevrons[4]
+        local x=node.Anchor.world[1]
+        assert(x<0 and node.Anchor.world[3]>1 and node.Fill.heading[1]%128==0)
+        tick(1)
+        assert(math.abs(node.Anchor.world[1]-x-1.75)<.001,tostring(node.Anchor.world[1]-x))
+        assert(math.abs(chevrons[5].Anchor.world[1]-node.Anchor.world[1]-8.8)<.001)
+        animate(.25);tick(0)
+        assert(node==chevrons[4] and node.Anchor.alpha<=.22)
+        UI.GetWorldFromNormalizedScreenPos_NoWrap=function(x,y) return -x*100,-y*100 end
+        tick(.01)
+        assert(node.Fill.heading[2]>=384 and node.Fill.heading[2]<=640)
         Events.LocalPlayerChanged();assert(#activePins()==0)
+        assert(not tick and #chevrons==0)
         Events.GameCoreEventPublishComplete.Remove(refreshOwner)
         local calls=pinCalls;shutdown();assert(pinCalls==calls)
         assert(Events.GovernmentPolicyChanged.Count()==0 and Events.GovernmentPolicyObsoleted.Count()==0)

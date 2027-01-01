@@ -91,6 +91,30 @@ def test_supply_chain_flows(runtime, game=None):
         material(remote,'BASE'); stage(2); assert(#links()==0)
         q:SetProperty('CSC_PUTTING_OUT',1)
         only(remote.index,q.index,'BASE','YIELD_FOOD')
+        assert(links()[1].raised)
+        local priorMembers,priorEvents=ExposedMembers,LuaEvents
+        local published
+        ExposedMembers={CSC_RaisedFlowsReady=true}
+        LuaEvents={CSC_RaisedFlows_Update=function(lines) published=lines end,
+                   CSC_QuarterServicePins_Update=function() end}
+        material(base,'BASE')
+        local mixed=s.GetPlotEntries('BAKERS',false)
+        s.DrawOverlay('Lens',mixed)
+        local ground=outlines.CSC_QuarterLens_Flow
+        assert(#links()==2 and #ground.waves==1 and ground.waves[1].pos1==base.index)
+        assert(#published==1 and published[1].source==remote.index and published[1].target==q.index)
+        s.ClearOverlay('Placement')
+        assert(ExposedMembers.CSC_RaisedFlows==published)
+        ExposedMembers.CSC_RaisedFlowsReady=nil
+        s.DrawOverlay('Lens',mixed)
+        assert(published==nil and #ground.waves==2)
+        ExposedMembers.CSC_RaisedFlowsReady=true
+        base.resource=-1
+        s.DrawOverlay('Lens',s.GetPlotEntries('BAKERS',false))
+        assert(not ground.visible and #published==1)
+        s.ClearOverlay('Lens')
+        assert(published==nil)
+        ExposedMembers,LuaEvents=priorMembers,priorEvents
         remote.pillaged=true; assert(#links()==0); remote.pillaged=false
         remote.owner=1; assert(#links()==0); remote.owner=0
         material(remote,'SPEC'); stage(4)

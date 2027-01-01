@@ -1,6 +1,7 @@
 -- Camera-facing Quarter and Service markers above the world. These controls
 -- share focus without changing the player's saved MapPin collection.
 include("InstanceManager")
+include("CSC_RaisedFlows")
 local instances = InstanceManager:new("QuarterServicePin", "Anchor", Controls.ServicePins)
 local owners, visible = {}, {}
 local shuttingDown = false
@@ -169,6 +170,7 @@ end
 
 local function OnPlayerChanged()
     owners = {}
+    if CSC_RaisedFlows then CSC_RaisedFlows.Clear() end
     if ExposedMembers then ExposedMembers.CSC_QuarterServicePins = {} end
     Draw()
 end
@@ -188,6 +190,7 @@ local function Initialize()
         worldViewParent = parent
     end
     ContextPtr:SetHide(false)
+    if CSC_RaisedFlows then CSC_RaisedFlows.Initialize() end
     Events.LoadScreenClose.Remove(Initialize)
     Draw()
 end
@@ -201,6 +204,7 @@ Events.LoadScreenClose.Add(Initialize)
 ContextPtr:SetInitHandler(Initialize)
 ContextPtr:SetShutdown(function()
     shuttingDown = true
+    if CSC_RaisedFlows then CSC_RaisedFlows.Shutdown() end
     LuaEvents.CSC_QuarterServicePins_Update.Remove(OnUpdate)
     Events.LocalPlayerChanged.Remove(OnPlayerChanged)
     Events.GovernmentPolicyChanged.Remove(OnPolicyChanged)

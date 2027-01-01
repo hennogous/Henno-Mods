@@ -1,6 +1,6 @@
 # CSC Quarter lenses and placement overlay
 
-## Current art, 27 December 2026
+## Current art, 1 January 2027
 
 The two views use native RGBA highlights and three shared hex outlines.
 Only the manual lens draws supply links. Its `CSC_QuarterLens_Flow`
@@ -9,6 +9,20 @@ peak alpha 128, focused 204 and dimmed 26. The fourth and final texture in
 `CSC_LensPatterns.xlp` is `CSC_Lens_ConveyorWave`. The trial UI, comparison
 paths, arrow, sprite fills and BorderOverlay fallbacks have been removed.
 Rebuild the overlays with `project/tools/lenses/build_chevron_art.py`.
+
+Liang's Putting-Out System can add suppliers two tiles from a Quarter.
+The ledger keeps the complete purchase list. When the world UI is ready,
+the lens sends those distant purchases to `CSC_RaisedFlows.lua` and leaves
+adjacent purchases and sales on the native overlay. If the renderer is
+unavailable, all links use the native overlay. Placement stays static.
+
+The Service pins context pools non-interactive world anchors. The camera
+projection selects one of 64 headings and eases the crest for end-on views.
+Spacing is 8.8 world units at 1.75 units per second. Hover changes opacity
+without restarting the animation. Clearing the lens or switching players
+releases the anchors and stops frame updates. Rebuild the standalone atlas
+from the repository root with
+`node project/tools/lenses/build_raised_chevrons.cjs "Civ Supply Chains/Textures/CSC_RaisedChevrons.dds"`.
 
 ## Manual Supply Chains menu
 

@@ -431,12 +431,12 @@ function S.GetFlowLinks(key, entries)
         if buildingCache[index] == nil then buildingCache[index] = WorkingBuildings(plot, owner) or false end
         return buildingCache[index] or nil
     end
-    local function add(source, target, kind, yieldType, stage)
+    local function add(source, target, kind, yieldType, stage, raised)
         -- An unmapped customer yield must not invent a gold/production delivery.
         if yieldType == nil or S.FlowYieldColors[yieldType] == nil then return end
         local id = source .. ":" .. target .. ":" .. kind .. ":" .. yieldType
         if not seen[id] then
-            seen[id] = {source = source, target = target, kind = kind, yieldType = yieldType}
+            seen[id] = {source = source, target = target, kind = kind, yieldType = yieldType, raised = raised}
             table.insert(links, seen[id])
         end
         if stage then
@@ -454,6 +454,7 @@ function S.GetFlowLinks(key, entries)
                 -- Liang extends purchases only. Distant venues never become
                 -- customers, and Service focus still traces adjacent supply.
                 local sites = Map.GetAdjacentPlots(plot:GetX(), plot:GetY())
+                local adjacentCount = #sites
                 if plot:GetProperty("CSC_PUTTING_OUT") == 1 then
                     for _, supplier in ipairs(CSC_Adjacency.PlotsInBand(plot, 2, 2)) do
                         local candidate = byPlot[supplier:GetIndex()]
@@ -462,15 +463,15 @@ function S.GetFlowLinks(key, entries)
                         end
                     end
                 end
-                for _, adjacent in ipairs(sites) do
+                for i, adjacent in ipairs(sites) do
                     local neighbor = byPlot[adjacent:GetIndex()]
                     -- Cross-city exchanges are legal within one civilization.
                     -- Goods Providers grant adjacency only, without an arrow.
                     if neighbor and VisibleOwner(adjacent, playerID) == owner then
                         if neighbor.readyStyle == "BASE" and HasAny(quarter.flowStages[2], producerBuildings) then
-                            add(neighbor.index, entry.index, "BASE", quarter.materialYield)
+                            add(neighbor.index, entry.index, "BASE", quarter.materialYield, nil, i > adjacentCount)
                         elseif neighbor.readyStyle == "SPEC" and HasAny(quarter.flowStages[4], producerBuildings) then
-                            add(neighbor.index, entry.index, "SPEC", quarter.materialYield)
+                            add(neighbor.index, entry.index, "SPEC", quarter.materialYield, nil, i > adjacentCount)
                         elseif neighbor.category == "SALE" and neighbor.readyStyle == "SALE" then
                             local wonder = neighbor.wonder
                             if wonder then
@@ -676,9 +677,17 @@ local function WithAlpha(color, alpha)
     return rgba >= 0x80000000 and rgba - 0x100000000 or rgba
 end
 
+-- Keep animation updates independent of the pins. Changing focus must not
+-- rebuild tooltip caches or remove distant purchases from the ledger.
+local function PublishRaisedFlows(lines)
+    if ExposedMembers then ExposedMembers.CSC_RaisedFlows = lines end
+    LuaEvents.CSC_RaisedFlows_Update(lines)
+end
+
 local function DrawFlows(owner, key, links, focus)
     local overlay = UILens.GetOverlay("CSC_Quarter" .. owner .. "_Flow")
-    local signature, waves = {key or ""}, {}
+    local signature, waves, raised = {key or ""}, {}, {}
+    local canRaise = owner == "Lens" and ExposedMembers and ExposedMembers.CSC_RaisedFlowsReady
     for _, link in ipairs(links) do
         local peakAlpha
         if focus then
@@ -693,13 +702,18 @@ local function DrawFlows(owner, key, links, focus)
             end
             peakAlpha = focused and 204 or 26
         end
+        local elevated = canRaise and link.raised
         table.insert(signature, link.source .. ":" .. link.target .. ":" .. link.kind .. ":" .. link.yieldType
-            .. ":" .. tostring(peakAlpha or ""))
-        -- Native in-game review confirms positive-speed arrows travel from
-        -- pos1 to pos2. Anchor the effect on the semantic source tile itself.
-        table.insert(waves, {pos1 = link.source, pos2 = link.target,
-            color = (peakAlpha or 128) * 0x1000000 + 0xffffff,
-            speed = 3, type = "CIVILIZATION_UNKNOWN", peakAlpha = peakAlpha})
+            .. ":" .. tostring(peakAlpha or "") .. (elevated and ":raised" or ""))
+        if elevated then
+            raised[#raised + 1] = {source = link.source, target = link.target, alpha = (peakAlpha or 128) / 204}
+        else
+            -- Native in-game review confirms positive-speed arrows travel from
+            -- pos1 to pos2. Anchor the effect on the semantic source tile itself.
+            table.insert(waves, {pos1 = link.source, pos2 = link.target,
+                color = (peakAlpha or 128) * 0x1000000 + 0xffffff,
+                speed = 3, type = "CIVILIZATION_UNKNOWN", peakAlpha = peakAlpha})
+        end
     end
     local nextSignature = table.concat(signature, "|")
     local available = overlay ~= nil
@@ -708,12 +722,15 @@ local function DrawFlows(owner, key, links, focus)
             overlay:ResetAllWaves()
             if #waves > 0 then overlay:CreateLinearWaves(waves) end
         end
+        if owner == "Lens" and (canRaise or (ExposedMembers and ExposedMembers.CSC_RaisedFlows)) then
+            PublishRaisedFlows(#raised > 0 and raised or nil)
+        end
         S.FlowSignatures[owner] = nextSignature
         S.FlowOverlayAvailable = available
     end
     -- Repeated UI refreshes must not continually restart an unchanged effect.
     if overlay then overlay:SetVisible(#waves > 0) end
-    return available and #waves or 0, available
+    return (available and #waves or 0) + #raised, available or #raised > 0
 end
 
 function S.ClearOverlay(owner, preserveSharedFill)
@@ -734,6 +751,7 @@ function S.ClearOverlay(owner, preserveSharedFill)
         S.BackgroundShadeSignature, S.FocusShadeSignature = nil, nil
         local flow = UILens.GetOverlay("CSC_QuarterLens_Flow")
         if flow then flow:ResetAllWaves(); flow:SetVisible(false) end
+        if ExposedMembers and ExposedMembers.CSC_RaisedFlows then PublishRaisedFlows(nil) end
         PublishServicePins(owner, nil, {})
         S.FlowSignatures[owner], S.FlowOverlayAvailable = nil, nil
         S.ActiveLensData, S.ActiveLensMarkers = nil, nil
