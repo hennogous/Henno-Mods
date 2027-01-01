@@ -384,11 +384,12 @@ INSERT INTO CSC_ApothecaryPartners (Prefix, Overview) VALUES
     ('LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_CAMPUS_CHAPTER_CSCHAIN_', '+1 [ICON_Science] Science from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. A University can establish a Pharmacologist at {LOC_CSC_APOTHECARIES_STAGE_4_UNLOCK_NAME}.'),
     ('LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_SEOWON_CHAPTER_CSCHAIN_', '+1 [ICON_Science] Science from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. A University can establish a Pharmacologist at {LOC_CSC_APOTHECARIES_STAGE_4_UNLOCK_NAME}.'),
     ('LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_OBSERVATORY_CHAPTER_CSCHAIN_', '+1 [ICON_Science] Science from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. A University can establish a Pharmacologist at {LOC_CSC_APOTHECARIES_STAGE_4_UNLOCK_NAME}.'),
-    ('LOC_PEDIA_BUILDINGS_PAGE_BUILDING_ARMORY_CHAPTER_CSCHAIN_', 'The garrison relies on supplies from local shops. {LOC_CSC_APOTHECARIES_STAGE_3_ARMORY_EFFECT}'),
-    ('LOC_PEDIA_BUILDINGS_PAGE_BUILDING_SHRINE_CHAPTER_CSCHAIN_', 'The Herbalist prepares incense for worship. {LOC_CSC_APOTHECARIES_STAGE_2_EFFECT}'),
-    ('LOC_PEDIA_BUILDINGS_PAGE_BUILDING_UNIVERSITY_CHAPTER_CSCHAIN_', 'Students compare preparations supplied by the Alchemist. {LOC_CSC_APOTHECARIES_STAGE_4_UNIVERSITY_EFFECT}'),
-    ('LOC_PEDIA_BUILDINGS_PAGE_BUILDING_MADRASA_CHAPTER_CSCHAIN_', 'Students compare preparations supplied by the Alchemist. {LOC_CSC_APOTHECARIES_STAGE_4_UNIVERSITY_EFFECT}'),
-    ('LOC_PEDIA_BUILDINGS_PAGE_BUILDING_NAVIGATION_SCHOOL_CHAPTER_CSCHAIN_', 'Students compare preparations supplied by the Alchemist. {LOC_CSC_APOTHECARIES_STAGE_4_UNIVERSITY_EFFECT}');
+    ('LOC_PEDIA_BUILDINGS_PAGE_BUILDING_ARMORY_CHAPTER_CSCHAIN_', 'The garrison relies on supplies from local shops.'),
+    ('LOC_PEDIA_BUILDINGS_PAGE_BUILDING_SHRINE_CHAPTER_CSCHAIN_', 'The Herbalist prepares incense for worship.'),
+    ('LOC_PEDIA_BUILDINGS_PAGE_BUILDING_UNIVERSITY_CHAPTER_CSCHAIN_', 'Students compare preparations supplied by the Alchemist.'),
+    ('LOC_PEDIA_BUILDINGS_PAGE_BUILDING_MADRASA_CHAPTER_CSCHAIN_', 'Students compare preparations supplied by the Alchemist.'),
+    ('LOC_PEDIA_BUILDINGS_PAGE_BUILDING_ALCHEMICAL_SOCIETY_CHAPTER_CSCHAIN_', 'Students compare preparations supplied by the Alchemist.'),
+    ('LOC_PEDIA_BUILDINGS_PAGE_BUILDING_NAVIGATION_SCHOOL_CHAPTER_CSCHAIN_', 'Students compare preparations supplied by the Alchemist.');
 INSERT OR IGNORE INTO LocalizedText (Language, Tag, Text)
 SELECT 'en_US', Prefix || 'TITLE', 'Supply Chains' FROM CSC_ApothecaryPartners;
 

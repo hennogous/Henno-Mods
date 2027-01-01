@@ -23,7 +23,7 @@ VALUES  (   'en_US',    'LOC_CSC_GARDEN_GOLD_TO_BAKERS',                        
         (   'en_US',    'LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_LEU_GARDEN_CHAPTER_CSCHAIN_TITLE',                           'Supply Chains'   ),
         (   'en_US',    'LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_LEU_GARDEN_CHAPTER_CSCHAIN_PARA_1',                          'Some visitors to the Garden also enjoy refreshments from the adjacent Café.[NEWLINE][NEWLINE]At {LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME}, an adjacent supplied Café can establish a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME} service if this district has a Conservatory.'   ),
         (   'en_US',    'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_LEU_CONSERVATORY_CHAPTER_CSCHAIN_TITLE',                     'Supply Chains'   ),
-        (   'en_US',    'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_LEU_CONSERVATORY_CHAPTER_CSCHAIN_PARA_1',                    'The Conservatory completes the Garden side of the Bakers'' Quarter service chain, much as the Zoo and Ferris Wheel complete the Entertainment and Water Park sides.[NEWLINE][NEWLINE]At {LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME}, an adjacent supplied Café can establish a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME} service in this Garden: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Café, plus +1 [ICON_Citizen] Citizen slot in the district.'   ),
+        (   'en_US',    'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_LEU_CONSERVATORY_CHAPTER_CSCHAIN_PARA_1',                    'The Conservatory completes the Garden side of the Bakers'' Quarter service chain, much as the Zoo and Ferris Wheel complete the Entertainment and Water Park sides.'   ),
         (   'en_US',    'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_CHAPTER_CSCHAIN_TITLE',    'Supply Chains'   ),
         (   'en_US',    'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_CHAPTER_CSCHAIN_PARA_1',   'The Café draws on dependable flour from the local Water Mill or Wind Mill and improved Bakers'' [ICON_CSC_SPEC] Specialty Materials nearby, turns them into pastries and drinks, and offers that steady flow of refreshments to the growing numbers of visitors to the adjacent Conservatory.[NEWLINE][NEWLINE]This gives a Citizen the opportunity to take up employment as a Horticulturist in the Garden, tending rare plants, guiding curious visitors, and keeping the living collection healthy enough to become part of the city''s public life.'   ),
         (   'en_US',    'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_CHAPTER_HISTORY_TITLE',    'Historical Context'   ),
@@ -42,3 +42,23 @@ SET Text = REPLACE(REPLACE(
 WHERE Tag = 'LOC_DISTRICT_CSC_BAKERS_QUARTER_DESCRIPTION'
   AND Language = 'en_US'
   AND instr(Text, 'Entertainment Complex and Water Park') > 0;
+
+-- Conservatory Civilopedia Services
+-- The Conservatory hosts only the Horticulturist. The shared pass reads the
+-- updated civic list above for the three Services on the supplier's page.
+INSERT OR REPLACE INTO LocalizedText
+        (   Language,   Tag,   Text   )
+SELECT 'en_US', D.Tag || '_PEDIA', REPLACE(D.Text, '[NEWLINE][NEWLINE]' || S.Text, '')
+FROM LocalizedText D JOIN LocalizedText S ON S.Language = D.Language
+WHERE D.Language = 'en_US' AND D.Tag = 'LOC_CSC_BAKERS_STAGE_4_EFFECT_GARDEN'
+  AND S.Tag = 'LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_DESCRIPTION';
+
+INSERT OR REPLACE INTO LocalizedText
+        (   Language,   Tag,                                                                    Text   )
+VALUES  (   'en_US',    'LOC_PEDIA_PAGE_BUILDING_LEU_CONSERVATORY_CHAPTER_CSCSERVICES_TITLE',   'Services'   );
+
+INSERT OR REPLACE INTO LocalizedText
+        (   Language,   Tag,   Text   )
+SELECT 'en_US', 'LOC_PEDIA_PAGE_BUILDING_LEU_CONSERVATORY_CHAPTER_CSCSERVICES_PARA_1',
+       REPLACE(Text, ', a Conservatory', ':[NEWLINE]A Conservatory')
+FROM LocalizedText WHERE Language = 'en_US' AND Tag = 'LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_DESCRIPTION';

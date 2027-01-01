@@ -1493,6 +1493,8 @@ WHERE BuildingType = 'BUILDING_SHRINE'
 UPDATE Buildings
 SET Description = CASE
 	WHEN Description IS NULL OR Description = '' THEN 'LOC_CSC_APOTHECARIES_STAGE_3_MARKET_EFFECT'
+	-- Other Quarters may have appended keys already. Nested braces render blank in Civ VI.
+	WHEN Description GLOB '{*' THEN Description || '{LOC_CSC_APOTHECARIES_STAGE_3_MARKET_EFFECT_APPEND}'
 	ELSE '{' || Description || '}' || '{LOC_CSC_APOTHECARIES_STAGE_3_MARKET_EFFECT_APPEND}'
 END
 WHERE BuildingType = 'BUILDING_MARKET'

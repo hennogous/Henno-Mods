@@ -21,10 +21,10 @@ Medicine
 The Herbalist supplies the Shrine with dried leaves and fragrant oils. Once the Quarter has a Herbalist, you can build the Apothecary and the Alchemist in either order. Monasticism unlocks the Apothecary and Alchemy unlocks the Alchemist.
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_APOTHECARIES_APOTHECARY_CHAPTER_CSCHAIN_PARA_1
-Monasticism unlocks the Apothecary in a Quarter with a Herbalist. The Market brings a steady stream of customers. Requisitions unlocks the Armory, where a supplied Apothecary in an adjacent Quarter can establish a Surgeon at Metal Casting.
+Monasticism unlocks the Apothecary in a Quarter with a Herbalist. The Market brings a steady stream of customers. Requisitions unlocks the Armory, where the garrison buys supplies from an adjacent Apothecary.
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_APOTHECARIES_ALCHEMIST_CHAPTER_CSCHAIN_PARA_1
-Alchemy unlocks the Alchemist in a Quarter with a Herbalist. The Alchemist combines the Herbalist’s stock with minerals from nearby improvements. At Medicine, a supplied Alchemist can establish a Pharmacologist at an adjacent University.
+Alchemy unlocks the Alchemist in a Quarter with a Herbalist. The Alchemist combines the Herbalist’s stock with minerals from nearby improvements. Students at an adjacent University compare the results of each experiment.
 
 ## LOC_CSC_6T_SPINNING_WHEEL_TRIGGER
 Build 2 Textile Workshops.

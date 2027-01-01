@@ -139,22 +139,23 @@ DROP TABLE CSC_ApothecaryMaterials;
 -- Customer buildings and districts
 CREATE TEMP TABLE CSC_ApothecaryPartners (Prefix TEXT PRIMARY KEY, Overview TEXT);
 INSERT INTO CSC_ApothecaryPartners
-        (   Prefix,                                                                   Overview   )
-VALUES  (   'LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_HOLY_SITE_CHAPTER_CSCHAIN_',           '+1 [ICON_Faith] Faith from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. A Shrine can establish an Incense Bearer at {LOC_CSC_APOTHECARIES_STAGE_2_UNLOCK_NAME}.'   ),
-        (   'LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_LAVRA_CHAPTER_CSCHAIN_',               '+1 [ICON_Faith] Faith from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. A Shrine can establish an Incense Bearer at {LOC_CSC_APOTHECARIES_STAGE_2_UNLOCK_NAME}.'   ),
-        (   'LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_COMMERCIAL_HUB_CHAPTER_CSCHAIN_',      '+1 [ICON_Science] Science from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. The Market buys medicines from the Apothecary.'   ),
-        (   'LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_SUGUBA_CHAPTER_CSCHAIN_',              '+1 [ICON_Science] Science from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. The Market buys medicines from the Apothecary.'   ),
-        (   'LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_ENCAMPMENT_CHAPTER_CSCHAIN_',          '+1 [ICON_Science] Science from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. An Armory can establish a Surgeon at {LOC_CSC_APOTHECARIES_STAGE_3_UNLOCK_NAME}.'   ),
-        (   'LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_IKANDA_CHAPTER_CSCHAIN_',              '+1 [ICON_Science] Science from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. An Armory can establish a Surgeon at {LOC_CSC_APOTHECARIES_STAGE_3_UNLOCK_NAME}.'   ),
-        (   'LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_THANH_CHAPTER_CSCHAIN_',               '+1 [ICON_Science] Science from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. An Armory can establish a Surgeon at {LOC_CSC_APOTHECARIES_STAGE_3_UNLOCK_NAME}.'   ),
-        (   'LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_CAMPUS_CHAPTER_CSCHAIN_',              '+1 [ICON_Science] Science from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. A University can establish a Pharmacologist at {LOC_CSC_APOTHECARIES_STAGE_4_UNLOCK_NAME}.'   ),
-        (   'LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_SEOWON_CHAPTER_CSCHAIN_',              '+1 [ICON_Science] Science from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. A University can establish a Pharmacologist at {LOC_CSC_APOTHECARIES_STAGE_4_UNLOCK_NAME}.'   ),
-        (   'LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_OBSERVATORY_CHAPTER_CSCHAIN_',         '+1 [ICON_Science] Science from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. A University can establish a Pharmacologist at {LOC_CSC_APOTHECARIES_STAGE_4_UNLOCK_NAME}.'   ),
-        (   'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_ARMORY_CHAPTER_CSCHAIN_',              'The garrison relies on supplies from local shops. {LOC_CSC_APOTHECARIES_STAGE_3_ARMORY_EFFECT}'   ),
-        (   'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_SHRINE_CHAPTER_CSCHAIN_',              'The Herbalist prepares incense for worship. {LOC_CSC_APOTHECARIES_STAGE_2_EFFECT}'   ),
-        (   'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_UNIVERSITY_CHAPTER_CSCHAIN_',          'Students compare preparations supplied by the Alchemist. {LOC_CSC_APOTHECARIES_STAGE_4_UNIVERSITY_EFFECT}'   ),
-        (   'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_MADRASA_CHAPTER_CSCHAIN_',             'Students compare preparations supplied by the Alchemist. {LOC_CSC_APOTHECARIES_STAGE_4_UNIVERSITY_EFFECT}'   ),
-        (   'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_NAVIGATION_SCHOOL_CHAPTER_CSCHAIN_',   'Students compare preparations supplied by the Alchemist. {LOC_CSC_APOTHECARIES_STAGE_4_UNIVERSITY_EFFECT}'   );
+        (   Prefix,                                                                    Overview   )
+VALUES  (   'LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_HOLY_SITE_CHAPTER_CSCHAIN_',            '+1 [ICON_Faith] Faith from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. A Shrine can establish an Incense Bearer at {LOC_CSC_APOTHECARIES_STAGE_2_UNLOCK_NAME}.'   ),
+        (   'LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_LAVRA_CHAPTER_CSCHAIN_',                '+1 [ICON_Faith] Faith from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. A Shrine can establish an Incense Bearer at {LOC_CSC_APOTHECARIES_STAGE_2_UNLOCK_NAME}.'   ),
+        (   'LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_COMMERCIAL_HUB_CHAPTER_CSCHAIN_',       '+1 [ICON_Science] Science from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. The Market buys medicines from the Apothecary.'   ),
+        (   'LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_SUGUBA_CHAPTER_CSCHAIN_',               '+1 [ICON_Science] Science from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. The Market buys medicines from the Apothecary.'   ),
+        (   'LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_ENCAMPMENT_CHAPTER_CSCHAIN_',           '+1 [ICON_Science] Science from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. An Armory can establish a Surgeon at {LOC_CSC_APOTHECARIES_STAGE_3_UNLOCK_NAME}.'   ),
+        (   'LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_IKANDA_CHAPTER_CSCHAIN_',               '+1 [ICON_Science] Science from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. An Armory can establish a Surgeon at {LOC_CSC_APOTHECARIES_STAGE_3_UNLOCK_NAME}.'   ),
+        (   'LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_THANH_CHAPTER_CSCHAIN_',                '+1 [ICON_Science] Science from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. An Armory can establish a Surgeon at {LOC_CSC_APOTHECARIES_STAGE_3_UNLOCK_NAME}.'   ),
+        (   'LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_CAMPUS_CHAPTER_CSCHAIN_',               '+1 [ICON_Science] Science from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. A University can establish a Pharmacologist at {LOC_CSC_APOTHECARIES_STAGE_4_UNLOCK_NAME}.'   ),
+        (   'LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_SEOWON_CHAPTER_CSCHAIN_',               '+1 [ICON_Science] Science from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. A University can establish a Pharmacologist at {LOC_CSC_APOTHECARIES_STAGE_4_UNLOCK_NAME}.'   ),
+        (   'LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_OBSERVATORY_CHAPTER_CSCHAIN_',          '+1 [ICON_Science] Science from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. A University can establish a Pharmacologist at {LOC_CSC_APOTHECARIES_STAGE_4_UNLOCK_NAME}.'   ),
+        (   'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_ARMORY_CHAPTER_CSCHAIN_',               'The garrison relies on supplies from local shops.'   ),
+        (   'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_SHRINE_CHAPTER_CSCHAIN_',               'The Herbalist prepares incense for worship.'   ),
+        (   'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_UNIVERSITY_CHAPTER_CSCHAIN_',           'Students compare preparations supplied by the Alchemist.'   ),
+        (   'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_MADRASA_CHAPTER_CSCHAIN_',              'Students compare preparations supplied by the Alchemist.'   ),
+        (   'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_ALCHEMICAL_SOCIETY_CHAPTER_CSCHAIN_',   'Students compare preparations supplied by the Alchemist.'   ),
+        (   'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_NAVIGATION_SCHOOL_CHAPTER_CSCHAIN_',    'Students compare preparations supplied by the Alchemist.'   );
 INSERT OR IGNORE INTO LocalizedText
         (   Language,   Tag,   Text   )
 SELECT 'en_US', Prefix || 'TITLE', 'Supply Chains' FROM CSC_ApothecaryPartners;

@@ -1857,6 +1857,8 @@ OR BuildingType IN (SELECT CivUniqueBuildingType FROM BuildingReplaces WHERE Rep
 UPDATE Buildings
 SET Description = CASE
 	WHEN Description IS NULL OR Description='' THEN 'LOC_CSC_BAKERS_STAGE_3_EFFECT'
+	-- Other Quarters may have appended keys already. Nested braces render blank in Civ VI.
+	WHEN Description GLOB '{*' THEN Description || '{LOC_CSC_BAKERS_STAGE_3_EFFECT}'
 	ELSE '{' || Description || '}' || '{LOC_CSC_BAKERS_STAGE_3_EFFECT}'
 END
 WHERE BuildingType='BUILDING_MARKET'

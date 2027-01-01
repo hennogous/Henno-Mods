@@ -103,14 +103,14 @@ def customer_catalogue(root):
             LEFT JOIN CSC_QuarterWonderServices w ON w.HostType=t.PartnerBuildingType
             WHERE t.SpatialRule='ADJACENT_OWNED'
         """))
-        # Civilization-specific buildings are in the game's BuildingReplaces table,
+        # Unique and game-mode buildings are in the game's BuildingReplaces table,
         # which is unavailable in the separate localization database.
         for parent, replacements in {
             "MARKET": ("SUKIENNICE",),
             "TEMPLE": ("PRASAT", "STAVE_CHURCH"),
             "AMPHITHEATER": ("MARAE",),
             "ZOO": ("THERMAL_BATH",),
-            "UNIVERSITY": ("MADRASA", "NAVIGATION_SCHOOL"),
+            "UNIVERSITY": ("MADRASA", "NAVIGATION_SCHOOL", "ALCHEMICAL_SOCIETY"),
         }.items():
             if "BUILDING_" + parent in customers:
                 customers.update(("BUILDING_" + key, "BUILDINGS") for key in replacements)
@@ -145,19 +145,23 @@ def validate_market(texts, sales):
     expected = ("For each [ICON_Citizen] Citizen in this city, the Market receives "
                 + ", ".join(receipts[:-1]) + " and " + receipts[-1]
                 + ", providing +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold to each in return.")
-    service = ("At Medieval Faires, a Market adjacent to a supplied Bakery establishes an "
-               "{LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_NAME} service in the Commercial Hub.")
+    service = texts.get("LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_DESCRIPTION", "")
     base = "LOC_PEDIA_BUILDINGS_PAGE_BUILDING_MARKET_CHAPTER_CSCHAIN_"
     page = texts.get(base + "PARA_1", "")
-    paragraphs = page.split("[NEWLINE][NEWLINE]")
-    if (len(paragraphs) != 3 or "Bakery's supply chain ends at the Market" not in paragraphs[0]
-            or "city's meeting place" not in paragraphs[0] or paragraphs[1:] != [expected, service]):
-        failures.append("Market needs one introduction, one shared transaction and the Innkeeper paragraph")
+    if ("[NEWLINE]" in page or "Bakery's supply chain ends at the Market" not in page
+            or "city's meeting place" not in page or texts.get("LOC_CSC_MARKET_EXCHANGES_PEDIA") != expected):
+        failures.append("Market needs one introduction and one shared transaction")
     for building in ("MARKET", "SUKIENNICE"):
         prefix = f"LOC_PEDIA_BUILDINGS_PAGE_BUILDING_{building}_CHAPTER_CSCHAIN_"
         chapter = {key[len(prefix):]: value for key, value in texts.items() if key.startswith(prefix)}
         if chapter != {"TITLE": "Supply Chains", "PARA_1": page}:
             failures.append(f"{building} must have exactly the shared Market chapter")
+        prefix = f"LOC_PEDIA_PAGE_BUILDING_{building}_CHAPTER_CSCSERVICES_"
+        rule = service.replace("At Medieval Faires, a Market adjacent",
+                               f"At Medieval Faires:[NEWLINE]A {building.title()} adjacent")
+        if ("{LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_NAME}" not in rule
+                or texts.get(prefix + "TITLE") != "Services" or texts.get(prefix + "PARA_1") != rule):
+            failures.append(f"{building} needs its own Innkeeper Service rule")
     return failures
 
 

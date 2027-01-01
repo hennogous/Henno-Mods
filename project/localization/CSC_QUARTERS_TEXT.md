@@ -379,9 +379,8 @@ Supply Chains
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_MARKET_CHAPTER_CSCHAIN_PARA_1
 The Bakery's supply chain ends at the Market, where the people of the city gather to buy their daily bread. As the city's meeting place, the Market also offers every other producer of Consumer Goods an opportunity to sell its wares, from the Tailor's garments to the Apothecary's remedies.
 
+## LOC_CSC_MARKET_EXCHANGES_PEDIA
 For each [ICON_Citizen] Citizen in this city, the Market receives +0.1 [ICON_Food] Food from each adjacent Bakery, +0.1 [ICON_Culture] Culture from each adjacent Tailor and +0.1 [ICON_Science] Science from each adjacent Apothecary, providing +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold to each in return.
-
-At Medieval Faires, a Market adjacent to a supplied Bakery establishes an {LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_NAME} service in the Commercial Hub.
 
 ## Shared Market chapter for the Sukiennice
 mode: raw

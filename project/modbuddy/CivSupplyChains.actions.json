@@ -1760,6 +1760,16 @@
         ]
       },
       {
+        "type": "UpdateText",
+        "id": "CSC_ServicePediaText",
+        "properties": {
+          "LoadOrder": "16001"
+        },
+        "files": [
+          "Text/CSC_ServicePedia_TEXT.sql"
+        ]
+      },
+      {
         "type": "UpdateDatabase",
         "id": "ModSupport_6T_ExtendedEras",
         "properties": {

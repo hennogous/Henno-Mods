@@ -1,5 +1,8 @@
 """Civilopedia-only Services, with tooltip text kept intact."""
+import itertools
+import re
 import sqlite3
+import sys
 import unittest
 from pathlib import Path
 
@@ -8,79 +11,105 @@ try:
 except ImportError:
     LuaRuntime = None
 
-MOD = Path(__file__).resolve().parents[4] / "Civ Supply Chains"
-CUSTOMERS = {
-    "LIGHTHOUSE": "2",
-    "TEMPLE": "3_TEMPLE",
-    "STAVE_CHURCH": "3_TEMPLE",
-    "PRASAT": "3_TEMPLE",
-    "AMPHITHEATER": "4_AMPHITHEATER",
-    "MARAE": "4_AMPHITHEATER",
-    "BOLSHOI_THEATRE": "4_BOLSHOI",
-    "BROADWAY": "4_BROADWAY",
-    "SYDNEY_OPERA_HOUSE": "4_SYDNEY",
+ROOT = Path(__file__).resolve().parents[4]
+MOD = ROOT / "Civ Supply Chains"
+sys.path.insert(0, str(ROOT / "project/tools/quarter_contracts"))
+from quarter_checks.design_text import effective_text, text_actions
+
+MAKERS = {
+    "BAKERS": ("WATER_MILL", "WIND_MILL", "BAKERY", "CAFE"),
+    "TAILORS": ("TEXTILE_WORKSHOP", "TAILOR", "FASHION_HOUSE"),
+    "APOTHECARIES": ("HERBALIST", "APOTHECARY", "ALCHEMIST"),
 }
-MAKERS = ("CSC_TAILORS_TEXTILE_WORKSHOP", "CSC_TAILORS_TAILOR", "CSC_TAILORS_FASHION_HOUSE")
+CUSTOMERS = {
+    "BAKERS": {"GRANARY": "2_EFFECT", "MARKET": "3_EFFECT", "ZOO": "4_EFFECT_ENTER",
+               "FERRIS_WHEEL": "4_EFFECT_WATER"},
+    "TAILORS": {"LIGHTHOUSE": "2_EFFECT", "TEMPLE": "3_TEMPLE_EFFECT",
+                "AMPHITHEATER": "4_AMPHITHEATER_EFFECT", "BOLSHOI_THEATRE": "4_BOLSHOI_EFFECT",
+                "BROADWAY": "4_BROADWAY_EFFECT", "SYDNEY_OPERA_HOUSE": "4_SYDNEY_EFFECT"},
+    "APOTHECARIES": {"SHRINE": "2_EFFECT", "ARMORY": "3_ARMORY_EFFECT", "UNIVERSITY": "4_UNIVERSITY_EFFECT"},
+}
+REPLACEMENTS = {
+    "SUKIENNICE": "MARKET", "THERMAL_BATH": "ZOO", "MADRASA": "UNIVERSITY",
+    "NAVIGATION_SCHOOL": "UNIVERSITY", "STAVE_CHURCH": "TEMPLE", "PRASAT": "TEMPLE",
+    "MARAE": "AMPHITHEATER",
+    "ALCHEMICAL_SOCIETY": "UNIVERSITY",
+}
 
 
-def localized(*extra):
-    db = sqlite3.connect(":memory:")
-    try:
-        db.execute("CREATE TABLE LocalizedText(Language TEXT,Tag TEXT,Text TEXT,PRIMARY KEY(Language,Tag))")
-        for script in ("Text/CSC_QUARTERS_TEXT", "Text/CSC_BAKERS_TEXT", "Text/CSC_TAILORS_TEXT", *extra):
-            db.executescript((MOD / (script + ".sql")).read_text(encoding="utf-8-sig"))
-        return dict(db.execute("SELECT Tag,Text FROM LocalizedText WHERE Language='en_US'"))
-    finally:
-        db.close()
+def descriptions(garden):
+    tags = {}
+    for quarter, buildings in MAKERS.items():
+        for building in buildings:
+            page = f"CSC_{quarter}_{building}"
+            suffix = "_GARDEN" if garden and building == "CAFE" else ""
+            tags[page] = f"LOC_BUILDING_{page}_DESCRIPTION{suffix}"
+        for page, effect in CUSTOMERS[quarter].items():
+            tags[page] = f"LOC_CSC_{quarter}_STAGE_{effect}"
+    for page, base in REPLACEMENTS.items():
+        tags[page] = tags[base]
+    if garden:
+        tags["LEU_CONSERVATORY"] = "LOC_CSC_BAKERS_STAGE_4_EFFECT_GARDEN"
+    return tags
 
 
 class BuildingServicesTests(unittest.TestCase):
     def test_description_and_chapter_partition(self):
-        for extra in ((), ("Text/CSC_TAILORS_MC_MODE_TEXT", "ModSupport/ModSupport_6T_TEXT")):
-            loc = localized(*extra)
-            for page in (*MAKERS, *CUSTOMERS):
-                with self.subTest(page=page, extra=extra):
+        actions = text_actions(ROOT)
+        variants = ("ModSupport_LGD", "ModSupport_6T", "Monopolies_Mode")
+        for flags in itertools.product((False, True), repeat=len(variants)):
+            enabled = {key for key, active in zip(variants, flags) if active}
+            garden, eras, industry = flags
+            loc = effective_text(actions, enabled)
+            pages = descriptions(garden)
+            self.assertEqual({k for k in loc if k.endswith("_CHAPTER_CSCSERVICES_TITLE")},
+                             {f"LOC_PEDIA_PAGE_BUILDING_{p}_CHAPTER_CSCSERVICES_TITLE" for p in pages})
+            for page, tag in pages.items():
+                with self.subTest(page=page, enabled=enabled):
                     suffix = "BUILDING_" + page
                     prefix = "LOC_PEDIA_PAGE_" + suffix + "_CHAPTER_CSCSERVICES_"
                     self.assertEqual(loc[prefix + "TITLE"], "Services")
                     body = loc[prefix + "PARA_1"]
-                    unlock, descriptions = body.split("[NEWLINE]", 1)
+                    unlock, descriptions_text = body.split("[NEWLINE]", 1)
                     self.assertRegex(unlock, r"^At .+:$")
-                    services = descriptions.split("[NEWLINE][NEWLINE]")
-                    self.assertEqual(len(services), 4 if page == MAKERS[2] else 1)
+                    services = descriptions_text.split("[NEWLINE][NEWLINE]")
+                    counts = {"CSC_TAILORS_FASHION_HOUSE": 4, "CSC_BAKERS_CAFE": 3 if garden else 2}
+                    self.assertEqual(len(services), counts.get(page, 1))
                     self.assertNotIn("[ICON_BULLET]", body)
                     self.assertTrue(all(line and line == line.strip() and "[NEWLINE]" not in line
                                         for line in services))
-                    if "STAGE_3_UNLOCK" in body:
-                        self.assertEqual(loc["LOC_CSC_TAILORS_STAGE_3_UNLOCK_NAME"],
-                                         "Patronage" if extra else "Divine Right")
-                    if page in MAKERS:
-                        tag = "LOC_" + suffix + "_DESCRIPTION"
-                        if page != MAKERS[1]:
-                            self.assertEqual("Industry" in loc[tag + "_PEDIA"], bool(extra))
-                    else:
-                        tag = "LOC_CSC_TAILORS_STAGE_" + CUSTOMERS[page] + "_EFFECT"
-                        if page != "LIGHTHOUSE":
-                            self.assertEqual(loc[tag + "_APPEND_PEDIA"], "[NEWLINE][NEWLINE]" + loc[tag + "_PEDIA"])
+                    if page == "CSC_TAILORS_TAILOR":
+                        self.assertEqual(unlock, "At Patronage:" if eras else "At Divine Right:")
+                    if page in ("CSC_TAILORS_TEXTILE_WORKSHOP", "CSC_TAILORS_FASHION_HOUSE"):
+                        self.assertEqual("Industry" in loc[tag + "_PEDIA"], industry)
+                    if tag + "_APPEND" in loc:
+                        self.assertEqual(loc[tag + "_APPEND_PEDIA"], "[NEWLINE][NEWLINE]" + loc[tag + "_PEDIA"])
                     # All and only the original Service clauses move to the new chapter.
                     before = loc[tag].split("[NEWLINE]")
                     jobs = [line for line in before if " establishes " in line]
                     self.assertEqual(len(jobs), len(services))
                     for original, service in zip(jobs, services):
-                        self.assertEqual(original.split(", ", 1)[-1].lower() if original.startswith("At ")
-                                         else original.lower(), service.lower())
+                        if original.startswith("At "):
+                            heading, original = original.split(", ", 1)
+                            self.assertEqual(unlock, heading + ":")
+                        else:
+                            self.assertIn(unlock, before)
+                        if page in REPLACEMENTS:
+                            customer = REPLACEMENTS[page].title()
+                            article = "an " if customer == "Amphitheater" else "a "
+                            replacement = "an " if page == "ALCHEMICAL_SOCIETY" else "a "
+                            original = original.replace(article + customer, replacement + page.replace("_", " ").title())
+                        self.assertEqual(original.lower(), service.lower())
                     regular = [line for line in before if line and line not in jobs and not line.startswith("At ")]
-                    self.assertEqual(loc[tag + "_PEDIA"].split("[NEWLINE]"), regular)
-                    section = "WONDERS" if CUSTOMERS.get(page) in ("4_BOLSHOI","4_BROADWAY","4_SYDNEY") else "BUILDINGS"
+                    self.assertEqual(loc[tag + "_PEDIA"].removeprefix("[NEWLINE][NEWLINE]").split("[NEWLINE]"), regular)
+                    section = "WONDERS" if page in ("BOLSHOI_THEATRE", "BROADWAY", "SYDNEY_OPERA_HOUSE") else "BUILDINGS"
                     story = loc[f"LOC_PEDIA_{section}_PAGE_{suffix}_CHAPTER_CSCHAIN_PARA_1"]
                     self.assertNotIn("_EFFECT}", story)
                     self.assertNotIn(" establishes ", story)
-            self.assertNotIn("LOC_PEDIA_PAGE_BUILDING_MARKET_CHAPTER_CSCSERVICES_TITLE", loc)
 
-    @unittest.skipIf(LuaRuntime is None, "requires Lupa")
-    def test_pedia_hook_preserves_other_text(self):
+    def pedia(self):
         lua = LuaRuntime()
-        loc = localized()
+        loc = effective_text(text_actions(ROOT), set())
         lua.globals().has = loc.__contains__
         lua.execute("""
             function include() end
@@ -93,16 +122,52 @@ class BuildingServicesTests(unittest.TestCase):
             Locale = {HasTextKey = has}
         """)
         lua.execute((MOD / "Lua_UI/Pedia/CivilopediaPage_CSC_QuarterDistricts.lua").read_text(encoding="utf-8-sig"))
-        ui = lua.globals()
+        return lua.globals()
+
+    @unittest.skipIf(LuaRuntime is None, "requires Lupa")
+    def test_market_keys_stay_flat_for_tooltips_and_share_one_pedia_sale(self):
+        ui = self.pedia()
+        updates = []
+        for quarter in MAKERS:
+            sql = (MOD / "Data" / f"CSC_Q_{quarter}.sql").read_text(encoding="utf-8-sig")
+            statements = [s for s in re.findall(r"UPDATE Buildings\s+SET Description[^;]+;", sql)
+                          if "'BUILDING_MARKET'" in s]
+            self.assertEqual(len(statements), 1)
+            updates.extend(statements)
+        with sqlite3.connect(":memory:") as db:
+            db.executescript("""
+                CREATE TABLE Buildings(BuildingType TEXT, Description TEXT);
+                CREATE TABLE BuildingReplaces(CivUniqueBuildingType TEXT, ReplacesBuildingType TEXT);
+                INSERT INTO BuildingReplaces VALUES ('BUILDING_SUKIENNICE','BUILDING_MARKET');
+                INSERT INTO Buildings VALUES ('BUILDING_MARKET',NULL),('BUILDING_SUKIENNICE',NULL);
+            """)
+            for order in itertools.permutations(updates):
+                for base in (None, "LOC_ORIGINAL", "{LOC_ORIGINAL}{LOC_OTHER_MOD}"):
+                    db.execute("UPDATE Buildings SET Description=?", (base,))
+                    for statement in order:
+                        db.execute(statement)
+                    for page, keys in db.execute("SELECT * FROM Buildings"):
+                        self.assertNotIn("{{", keys)  # Civ VI renders nested localization keys as blank.
+                        self.assertEqual(keys.count("LOC_CSC_"), 3)
+                        ui.section, ui.page = "BUILDINGS", page
+                        prefix = "" if not base else ("{LOC_ORIGINAL}" if base == "LOC_ORIGINAL" else base) + "[NEWLINE][NEWLINE]"
+                        self.assertEqual(ui.AddChapter("LOC_UI_PEDIA_DESCRIPTION", keys),
+                                         prefix + "{LOC_CSC_MARKET_EXCHANGES_PEDIA}")
+
+    @unittest.skipIf(LuaRuntime is None, "requires Lupa")
+    def test_pedia_hook_preserves_other_text(self):
+        ui = self.pedia()
         for section, page, key in [
+            ("BUILDINGS", "GRANARY", "LOC_CSC_BAKERS_STAGE_2_EFFECT"),
+            ("BUILDINGS", "UNIVERSITY", "LOC_CSC_APOTHECARIES_STAGE_4_UNIVERSITY_EFFECT_APPEND"),
             ("BUILDINGS", "LIGHTHOUSE", "LOC_CSC_TAILORS_STAGE_2_EFFECT"),
             ("BUILDINGS", "TEMPLE", "LOC_CSC_TAILORS_STAGE_3_TEMPLE_EFFECT_APPEND"),
             ("WONDERS", "BROADWAY", "LOC_CSC_TAILORS_STAGE_4_BROADWAY_EFFECT_APPEND"),
-            ("BUILDINGS", MAKERS[2], "LOC_BUILDING_CSC_TAILORS_FASHION_HOUSE_DESCRIPTION"),
+            ("BUILDINGS", "CSC_TAILORS_FASHION_HOUSE", "LOC_BUILDING_CSC_TAILORS_FASHION_HOUSE_DESCRIPTION"),
         ]:
             ui.section, ui.page = section, "BUILDING_" + page
             for value in (key, "{LOC_OTHER_DESCRIPTION}[NEWLINE][NEWLINE]{" + key + "}"):
                 self.assertEqual(ui.AddChapter("LOC_UI_PEDIA_DESCRIPTION", value), value.replace(key, key + "_PEDIA"))
                 self.assertEqual(ui.AddChapter("HISTORY", value), value)
-            ui.page = "BUILDING_MARKET"
+            ui.page = "BUILDING_LIBRARY"
             self.assertEqual(ui.AddChapter("LOC_UI_PEDIA_DESCRIPTION", key), key)

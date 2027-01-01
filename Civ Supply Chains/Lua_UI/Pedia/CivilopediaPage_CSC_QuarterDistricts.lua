@@ -167,6 +167,21 @@ function AddParagraphs(paragraphs)
     if not DrawListChapter(nil, paragraphs) then return addParagraphs(paragraphs) end
 end
 
+-- Only combine a complete set of Market sales. Whichever Quarter loads
+-- first can have a bare effect if there was no original description.
+local function MarketDescription(text)
+    if not Locale.HasTextKey("LOC_CSC_MARKET_EXCHANGES_PEDIA") then return text end
+    local combined = text
+    for _, quarter in ipairs({"TAILORS", "APOTHECARIES"}) do
+        local key = "LOC_CSC_" .. quarter .. "_STAGE_3_MARKET_EFFECT"
+        local previous = combined
+        combined = combined:gsub("{" .. key .. "_APPEND}", ""):gsub("{" .. key .. "}", "")
+        if combined == previous then return text end
+    end
+    local prefix = combined:match("^{LOC_CSC_BAKERS_STAGE_3_EFFECT}") and "" or "[NEWLINE][NEWLINE]"
+    return combined:gsub("{LOC_CSC_BAKERS_STAGE_3_EFFECT}", prefix .. "{LOC_CSC_MARKET_EXCHANGES_PEDIA}")
+end
+
 -- The native Building layout (also used by wonders) passes Buildings.Description
 -- directly to AddChapter before reading its registered chapters. Substitute
 -- just our text keys here, leaving the full production tooltip, the vanilla
@@ -175,12 +190,16 @@ local addChapter = AddChapter
 function AddChapter(header, paragraphs)
     if header and DrawListChapter(header, paragraphs) then return end
     if header == "LOC_UI_PEDIA_DESCRIPTION" and type(paragraphs) == "string"
-        and paragraphs:find("_TAILORS_", 1, true) then
+        and paragraphs:find("_CSC_", 1, true) then
         local section, page = GetCurrentPage()
         if (section == "BUILDINGS" or section == "WONDERS")
             and GetChapterHeader(section, page, "CSCSERVICES") then
+            if paragraphs:find("{LOC_CSC_BAKERS_STAGE_3_EFFECT}", 1, true) then
+                paragraphs = MarketDescription(paragraphs)
+            end
             paragraphs = paragraphs:gsub("LOC_[%w_]+", function(tag)
-                if tag:find("_TAILORS_", 1, true) and Locale.HasTextKey(tag .. "_PEDIA") then
+                if (tag:match("^LOC_BUILDING_CSC_") or tag:match("^LOC_CSC_"))
+                    and Locale.HasTextKey(tag .. "_PEDIA") then
                     return tag .. "_PEDIA"
                 end
                 return tag

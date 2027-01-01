@@ -274,10 +274,11 @@ class BuildingDescriptionVariantTests(unittest.TestCase):
         ):
             with self.subTest(building=building):
                 page = texts[f"LOC_PEDIA_BUILDINGS_PAGE_BUILDING_{building}_CHAPTER_CSCHAIN_PARA_1"]
-                if building == "LIGHTHOUSE":
-                    self.assertNotIn("STAGE_2_EFFECT", page)
-                    page = (texts["LOC_CSC_TAILORS_STAGE_2_EFFECT_PEDIA"] + "[NEWLINE]"
-                            + texts["LOC_PEDIA_PAGE_BUILDING_LIGHTHOUSE_CHAPTER_CSCSERVICES_PARA_1"])
+                self.assertNotIn("_EFFECT", page)
+                self.assertNotIn(" establishes ", page)
+                effect = "TAILORS_STAGE_2_EFFECT" if building == "LIGHTHOUSE" else "BAKERS_STAGE_4_EFFECT_ENTER"
+                page = (texts[f"LOC_CSC_{effect}_PEDIA"] + "[NEWLINE]"
+                        + texts[f"LOC_PEDIA_PAGE_BUILDING_{building}_CHAPTER_CSCSERVICES_PARA_1"])
                 for tag, name in texts.items():
                     if tag.endswith("_NAME") and "_SERVICE" in tag:
                         page = page.replace("{" + tag + "}", name)
@@ -314,6 +315,8 @@ class BuildingDescriptionVariantTests(unittest.TestCase):
         self.assertEqual(texts["LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_NAME"], "Innkeeper")
         for building in ("MARKET", "SUKIENNICE"):
             tag = prefix + building + chapter
+            rule = f"LOC_PEDIA_PAGE_BUILDING_{building}_CHAPTER_CSCSERVICES_PARA_1"
+            self.assertTrue(validate_market({**texts, rule: ""}, sales))
             for key, value in ((tag, page + "[NEWLINE][NEWLINE]Extra sale"), (tag[:-1] + "2", "Extra sale")):
                 with self.subTest(key=key):
                     self.assertTrue(validate_market({**texts, key: value}, sales))
@@ -324,12 +327,9 @@ class BuildingDescriptionVariantTests(unittest.TestCase):
         sales.append(("BUILDING_CSC_TEST_SELLER", "YIELD_FAITH"))
         texts["LOC_BUILDING_CSC_TEST_SELLER_NAME"] = "Test Seller"
         self.assertTrue(validate_market(texts, sales))
-        for building in ("MARKET", "SUKIENNICE"):
-            tag = f"LOC_PEDIA_BUILDINGS_PAGE_BUILDING_{building}_CHAPTER_CSCHAIN_PARA_1"
-            intro, sale, service = texts[tag].split("[NEWLINE][NEWLINE]")
-            sale = sale.replace(" and +0.1", ", +0.1", 1)
-            sale = sale.replace(", providing", " and +0.1 [ICON_Faith] Faith from each adjacent Test Seller, providing")
-            texts[tag] = "[NEWLINE][NEWLINE]".join((intro, sale, service))
+        tag = "LOC_CSC_MARKET_EXCHANGES_PEDIA"
+        sale = texts[tag].replace(" and +0.1", ", +0.1", 1)
+        texts[tag] = sale.replace(", providing", " and +0.1 [ICON_Faith] Faith from each adjacent Test Seller, providing")
         self.assertEqual(validate_market(texts, sales), [])
 
     def test_customer_district_pages_lead_with_the_local_yield(self):

@@ -358,8 +358,6 @@ Supply Chains
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_GRANARY_CHAPTER_CSCHAIN_PARA_1
 The Granary stands as the final stop for flour before it reaches the city's bakers. A bustling storehouse of grain and flour, it purchases the milled output from an adjacent Water Mill or Wind Mill, ensuring a constant supply of the raw materials needed to feed your populace.
 
-At Feudalism, an adjacent supplied Water Mill or Wind Mill can establish a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service here.
-
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_BAKERS_BAKERY_CHAPTER_CSCHAIN_TITLE
 Supply Chains
 
@@ -423,17 +421,11 @@ Supply Chains
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_ZOO_CHAPTER_CSCHAIN_PARA_1
 Some visitors to the Zoo also enjoy refreshments from the adjacent Café.
 
-At {LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME}, an adjacent supplied Café can establish a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service in this district.
-
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_THERMAL_BATH_CHAPTER_CSCHAIN_TITLE
 Supply Chains
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_THERMAL_BATH_CHAPTER_CSCHAIN_PARA_1
 Between dips in the pools, visitors to the Thermal Bath gather over coffee and pastries from the adjacent Café.
-
-+1 [ICON_Culture] Culture from each adjacent Café for every 5 [ICON_Citizen] Citizens in this city, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
-
-At {LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME}, a Thermal Bath adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service in the Entertainment Complex.
 
 ## LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_WATER_ENTERTAINMENT_COMPLEX_CHAPTER_CSCHAIN_TITLE
 Supply Chains
@@ -456,8 +448,6 @@ Supply Chains
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_FERRIS_WHEEL_CHAPTER_CSCHAIN_PARA_1
 Some visitors to the Ferris Wheel also enjoy refreshments from the adjacent Café.
-
-At {LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME}, an adjacent supplied Café can establish a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service in this district.
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_CHAPTER_CSCHAIN_TITLE
 Supply Chains

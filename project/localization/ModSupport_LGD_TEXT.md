@@ -97,8 +97,6 @@ Supply Chains
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_LEU_CONSERVATORY_CHAPTER_CSCHAIN_PARA_1
 The Conservatory completes the Garden side of the Bakers' Quarter service chain, much as the Zoo and Ferris Wheel complete the Entertainment and Water Park sides.
 
-At {LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME}, an adjacent supplied Café can establish a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME} service in this Garden: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Café, plus +1 [ICON_Citizen] Citizen slot in the district.
-
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_CHAPTER_CSCHAIN_TITLE
 Supply Chains
 
@@ -112,3 +110,24 @@ Historical Context
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_CHAPTER_HISTORY_PARA_1
 Public gardens became more than pleasant green spaces when growing cities had the wealth and leisure to maintain them as destinations. Conservatories added spectacle: rare plants, glasshouse engineering, careful climates, and a steady stream of curious visitors. Cafés made those visits longer and more social, turning a stroll among plants into an afternoon out. The horticulturist is the quiet professional behind that transformation, keeping the living attraction alive while the city learns to treat leisure as part of urban life.
+
+## Conservatory Civilopedia Services
+mode: raw
+
+```sql
+-- The Conservatory hosts only the Horticulturist. The shared pass reads the
+-- updated civic list above for the three Services on the supplier's page.
+INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
+SELECT 'en_US', D.Tag || '_PEDIA', REPLACE(D.Text, '[NEWLINE][NEWLINE]' || S.Text, '')
+FROM LocalizedText D JOIN LocalizedText S ON S.Language = D.Language
+WHERE D.Language = 'en_US' AND D.Tag = 'LOC_CSC_BAKERS_STAGE_4_EFFECT_GARDEN'
+  AND S.Tag = 'LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_DESCRIPTION';
+
+INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
+VALUES ('en_US', 'LOC_PEDIA_PAGE_BUILDING_LEU_CONSERVATORY_CHAPTER_CSCSERVICES_TITLE', 'Services');
+
+INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
+SELECT 'en_US', 'LOC_PEDIA_PAGE_BUILDING_LEU_CONSERVATORY_CHAPTER_CSCSERVICES_PARA_1',
+       REPLACE(Text, ', a Conservatory', ':[NEWLINE]A Conservatory')
+FROM LocalizedText WHERE Language = 'en_US' AND Tag = 'LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_DESCRIPTION';
+```

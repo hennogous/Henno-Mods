@@ -21,6 +21,7 @@ on:
       - 'Civ Supply Chains/Data/CSC_*.sql'
       - 'Civ Supply Chains/Lua_UI/Adjacencies/*.sql'
       - 'Civ Supply Chains/Lua_UI/HistoricMoments/*.lua'
+      - 'Civ Supply Chains/Lua_UI/Pedia/*.lua'
       - 'Civ Supply Chains/Lua_UI/ArtProperties/CSC_ArtProperties.lua'
       - 'Civ Supply Chains/Lua_UI/TradeRoutes/*.lua'
       - 'Civ Supply Chains/Lua_UI/CSC_*.lua'
@@ -64,6 +65,7 @@ jobs:
           python -m unittest discover -s project/tools/quarter_contracts/tests -p test_design_source.py
           python -m unittest discover -s project/tools/quarter_contracts/tests -p test_mapped_resource_pedia.py
           python -m unittest discover -s project/tools/quarter_contracts/tests -p test_building_description_variants.py
+          python -m unittest discover -s project/tools/quarter_contracts/tests -p test_building_service_pedia.py
       - name: Install Astro dependencies
         working-directory: docs/site
         run: npm ci

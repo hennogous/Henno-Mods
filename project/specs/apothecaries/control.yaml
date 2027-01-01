@@ -10,7 +10,8 @@ locked_sources:
   # 29 Dec: city-local Quarter construction replaces empire-wide copy scaling.
   # Splendid and Thriving Bakers’ Quarter Moments and notifications.
   # 31 Dec: Storekeeper enables flour sales at Feudalism.
-  sha256: 0f30f8a3fe83a2c0cb27bcc8ea966a2a9605ae17d0c9b2c6e01751dd6c6100dd
+  # 1 Jan: Keep the three Market tooltip contributions at one level.
+  sha256: 9ea4109cee639b5e6e65c07c35748c9d11c081903860277cc6d22ac569c3ee70
 - path: Civ Supply Chains/Data/CSC_Q_BAKERS_GOLD.sql
   role: gameplay_reference_gold
   sha256: aa5ecf1cf0cc4e4381135814f13ab4228bed9c6ccfd3e4ff3a0a6a29fa2c428f
@@ -24,7 +25,8 @@ locked_sources:
   role: localization_reference
   # Splendid and Thriving Bakers’ Quarter Moments and notifications.
   # 31 Dec: Mill descriptions and Service notifications describe flour exports.
-  sha256: 04d3a0ac4a301d3abac871c700ae34bb517f18321019137de7e77ecb6838b8bf
+  # 1 Jan: Separate customer Services from Supply Chains narratives.
+  sha256: c15640c29fce4d87a2e16e7aa689413f65fb7634b2775156e7d0d527ef2912fc
 contract_approvals:
   design_transcription:
     path: project/specs/apothecaries/design.yaml
