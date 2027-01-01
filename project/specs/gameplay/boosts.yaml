@@ -1,5 +1,5 @@
 source: design/gameplay/boosts.md
-# Extended Eras sets the base percentage on either tree. See Gameplay in design/extras/compatibility.md.
+# Extended Eras sets the base percentage on either tree. See Grand Eras in design/gameplay-integrations.md.
 extended_eras_percent: 25
 # Entries refer to the final target, after any Grand Eras tree migration.
 standard:

@@ -10,7 +10,7 @@ function iconFor(term, offset, text, context) {
   if (/\{\{\w+\}\}\s*$/.test(before)) return
   if (term === "Base" || term === "Specialty") {
     if (!/^ (?:(?:or|and) Specialty )?Materials?\b/.test(after)) return
-    if (context === "compatibility" || (context === "glossary" && before)) return
+    if (context === "glossary" && before) return
     return term === "Base" ? "base" : "spec"
   }
   if (term === "Sales District") return "sales"
@@ -52,10 +52,10 @@ export function renderIcons(text, render) {
 }
 
 export function decorate($, context, render) {
-  // The Compatibility resource list discusses Gold deposits. Other tables
+  // The resource mod list discusses Gold deposits. Other tables
   // describe gameplay effects and use the same yield icons as ordinary prose.
   const resources =
-    context === "compatibility"
+    context === "gameplay-integrations"
       ? $("h3").filter((_, el) => $(el).text().trim() === "Resources").nextUntil("h2,h3")
       : $()
   $("p, li, td, strong, em, a, blockquote")

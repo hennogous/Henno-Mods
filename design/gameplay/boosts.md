@@ -1,6 +1,6 @@
 ## Eurekas and Inspirations
 
-On the standard research trees, the following objectives replace the usual Eurekas and Inspirations. See [[extras/compatibility#grand-eras|Grand Eras]] for the alternative objectives.
+On the standard research trees, the following objectives replace the usual Eurekas and Inspirations. See [[design/gameplay-integrations#grand-eras|Grand Eras]] for the alternative objectives.
 
 | Technology or Civic | Boost requirement |
 | --- | --- |

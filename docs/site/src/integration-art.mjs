@@ -50,7 +50,7 @@ export function illustrateIntegrations($, designs) {
       width, height, alt,
     })
 
-  const table = $("#pantheons").nextUntil("h2", "table")
+  const table = $("#pantheons").nextUntil("h2,h3", "table")
   const beliefs = $('<ul class="pantheons"></ul>')
   table.find("tbody tr").each((_, row) => {
     const cells = $(row).children("td")
@@ -63,7 +63,7 @@ export function illustrateIntegrations($, designs) {
   table.replaceWith(beliefs)
 
   const people = []
-  const lists = $("#great-people").nextUntil("h2", "ul").addClass("great-people")
+  const lists = $("#great-people").nextUntil("h2,h3", "ul").addClass("great-people")
   lists.children("li").each((_, item) => {
     const row = $(item)
     const name = row.children("strong").first().text()

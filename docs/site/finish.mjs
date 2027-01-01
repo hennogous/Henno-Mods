@@ -158,13 +158,16 @@ for (const dir of fs.readdirSync("dist/static/schematics", { withFileTypes: true
 }
 
 // Keep historical .html bookmarks, query strings and heading fragments on Pages.
-function redirect(file, url) {
+function redirect(file, url, fragments) {
+  const destination = fragments
+    ? `const [page,hash]=${JSON.stringify(fragments)}[location.hash]||[${JSON.stringify(url)},location.hash];location.replace(page+location.search+hash)`
+    : `location.replace(${JSON.stringify(url)}+location.search+location.hash)`
   emit(
     file,
     `<!doctype html><html lang="en"><meta charset="utf-8"><title>Civ Supply Chains</title>
 ${tabIcons}
 <link rel="canonical" href="${site + url}">
-<script>location.replace(${JSON.stringify(url)}+location.search+location.hash)</script>
+<script>${destination}</script>
 <meta http-equiv="refresh" content="0;url=${url}"><a href="${url}">Continue to the design docs</a></html>`,
   )
 }
@@ -192,6 +195,16 @@ for (const suffix of [".html", "/index.html"])
   redirect("design/glossary" + suffix, base + "extras/glossary/")
 // Materials now includes the retired Quarter overview's introduction.
 const extrasFolders = ["extras", ...legacyFolders]
+// Pages never receives the fragment, so dispatch the old UI bookmark in the browser.
+const gameplay = base + "design/gameplay-integrations/"
+for (const folder of extrasFolders) {
+  for (const suffix of [".html", "/index.html"]) {
+    redirect(folder + "/compatibility" + suffix, gameplay, {
+      "#ui": [base + "design/user-interface/", "#mods"],
+      "#gameplay": [gameplay, "#mods"],
+    })
+  }
+}
 for (const old of ["quarters", ...extrasFolders.map((folder) => folder + "/materials")]) {
   for (const suffix of [".html", "/index.html"]) redirect(old + suffix, base + "design/materials/")
 }

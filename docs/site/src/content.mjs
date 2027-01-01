@@ -24,7 +24,6 @@ const sources = [
   "quarters/tailors",
   "quarters/apothecaries",
   "extras/glossary",
-  "extras/compatibility",
   // Keep the Tailors story, map and sales tools in source for later.
 ]
 const slug = (file) => file.replace(/(^|\/)index$/, "")
@@ -65,16 +64,16 @@ const documents = sources.flatMap((file) => {
   if (!title || draft) throw Error("Remove draft or untitled page from navigation: " + file)
   const doc = { file, name, title: title.replaceAll("'", "’"), markdown: match[2] }
   if (file === "design/gameplay-integrations") {
-    doc.markdown = [
-      doc.markdown,
+    // Nest the standalone design documents one level below Standard game.
+    const standard = [
       ...gameplay("pantheons", "Pantheons"), boosts,
       ...gameplay("policies", "Economic policies", "Governor promotions"), roster,
-      ...gameplay("historic-moments", "Historic Moments"), "---", credit.slice(credit.indexOf("\n")),
-    ].map((text) => text.trim()).filter(Boolean).join("\n\n")
-  }
-  if (file === "extras/compatibility") {
-    doc.markdown = doc.markdown.replace("<!-- Grand Eras objectives from gameplay/boosts.md -->",
-      grandEras.slice(grandEras.indexOf("\n")).trim())
+      credit.slice(credit.indexOf("\n")), ...gameplay("historic-moments", "Historic Moments"),
+    ].map((text) => text.trim().replace(/^##+ /gm, "#$&")).join("\n\n")
+    doc.markdown = doc.markdown
+      .replace("<!-- Standard game rules from gameplay/ -->", () => standard)
+      .replace("<!-- Grand Eras objectives from gameplay/boosts.md -->",
+        () => grandEras.slice(grandEras.indexOf("\n")).trim())
   }
   if (file === "design/social-classes")
     return { ...doc, file: framework + "/social-classes", parent: framework }
@@ -111,11 +110,11 @@ const files = documents.map((doc) => doc.file)
 
 // Guilds has three different replacements. Index the published compatibility
 // table by what it unlocks, never by the standard research name alone.
-const compatibility = documents.find((doc) => doc.file === "extras/compatibility")
-const research = marked.lexer(compatibility.markdown).find(
+const integrations = documents.find((doc) => doc.file === "design/gameplay-integrations")
+const research = marked.lexer(integrations.markdown).find(
   (token) => token.type === "table" && token.header[2]?.text === "Grand Eras unlock",
 )
-if (!research) throw Error("Missing Grand Eras unlock table in design/extras/compatibility.md")
+if (!research) throw Error("Missing Grand Eras unlock table in design/gameplay-integrations.md")
 export const grandEraUnlocks = new Map()
 for (const [subjects, standard, replacement] of research.rows) {
   if (!/^[A-Za-z ]+$/.test(replacement.text))
@@ -220,7 +219,7 @@ for (const { file, name, title, markdown, navTitle, anchor, parent } of document
       anchor = slugger.slug(text)
     $(el).attr("id", anchor)
     // Keep individual mods and groups of Great People out of the chapter bar.
-    if (el.tagName === "h4" || (["compatibility", "gameplay-integrations"].includes(key) && el.tagName === "h3")) return
+    if (el.tagName === "h4" || (["user-interface", "gameplay-integrations"].includes(key) && el.tagName === "h3")) return
     sections.push({ anchor, label: text.replace(/^\d+\. /, "") })
   })
   if (key === "materials") {

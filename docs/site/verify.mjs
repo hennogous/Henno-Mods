@@ -76,7 +76,7 @@ assert.equal(annotate("Gold earns +1 Gold", "resources"), "Gold earns +1 {{gold}
 assert.equal(annotate("{{faith}} Faith and Tourism"), "{{faith}} Faith and {{tourism}} Tourism")
 const iconSample = load(`<h3>Resources</h3><p>Gold is a Specialty Material.</p>
   <h2>UI</h2><table><tr><th>Gold</th><td>Production and <strong>Gold</strong></td></tr></table>`)
-decorate(iconSample, "compatibility", key => `<img alt="" src="${key}">`)
+decorate(iconSample, "gameplay-integrations", key => `<img alt="" src="${key}">`)
 assert.equal(iconSample('p img[src="gold"], th img').length, 0)
 assert.deepEqual(iconSample("td img").toArray().map(img => img.attribs.src), ["production", "gold"])
 assert.equal(annotate("Base cost"), "Base cost")
@@ -129,7 +129,7 @@ function checkLinks($, file) {
 }
 assert.deepEqual(
   pages.filter((p) => p.group === "extras").map((p) => p.key),
-  ["glossary", "compatibility"],
+  ["glossary"],
 )
 assert.equal(
   pages.findIndex((p) => p.id === "design/materials"),
@@ -139,10 +139,21 @@ assert.equal(pages.find((p) => p.id === "design/materials").title, "Materials")
 const integrations = pages[pages.findIndex((p) => p.id === "design/materials") + 1]
 assert.equal(integrations.id, "design/gameplay-integrations")
 assert.equal(integrations.parent, undefined)
-assert.deepEqual(integrations.sections.map(s => s.anchor), [
-  "pantheons", "eurekas-and-inspirations", "economic-policies", "governor-promotions", "great-people", "historic-moments",
-])
 const gameplay = load(read("design/gameplay-integrations/index.html"))
+const ui = load(read("design/user-interface/index.html"))
+for (const [article, standard, mods] of [
+  [gameplay, ["setup--multiplayer", "ai", "pantheons", "eurekas-and-inspirations", "economic-policies",
+    "governor-promotions", "great-people", "historic-moments", "monopolies--corporations"],
+    ["resources", "grand-eras", "extended-eras", "better-balanced-game", "city-lights", "garden-district", "ai-mods"]],
+  [ui, ["supply-chains-lenses", "reading-the-map", "services-in-the-city", "trade-routes"], []],
+]) {
+  for (const [section, ids] of [["standard-game", standard], ["mods", mods]]) {
+    const topics = article("#" + section).nextUntil("h2", "h3")
+    for (const id of ids) assert.equal(topics.filter("#" + id).length, 1, id)
+  }
+}
+assert.match(ui("#mods").nextUntil("h2").text(), /More Lenses[\s\S]*Real Great People[\s\S]*Better Trade Screen/)
+assert.equal(gameplay(".reference a[href$='id=900089445']").length, 0)
 const cards = gameplay("#economic-policies").nextAll(".table").first().find("tbody tr")
 const promotions = gameplay("#governor-promotions").nextAll(".table").first().find("tbody tr")
 assert.equal(cards.length, 7)
@@ -162,7 +173,7 @@ assert.doesNotMatch(read("design/supply-chain-framework/stage-4/index.html"), /C
 const oldExtras = ["reference"]
 if (!fs.existsSync("dist/INDEX.HTML")) oldExtras.push("Extras")
 for (const folder of oldExtras) {
-  for (const key of ["", "glossary/", "compatibility/"]) {
+  for (const key of ["", "glossary/"]) {
     const redirect = load(read(folder + "/" + key + "index.html"))
     const target = "extras/" + key
     assert.equal(redirect("link[rel=canonical]").attr("href"), urlFor(target))
@@ -170,13 +181,19 @@ for (const folder of oldExtras) {
     assert(redirect("script").text().includes("+location.search+location.hash"))
   }
 }
-const compatibility = load(read("extras/compatibility/index.html"))
+for (const folder of ["extras", ...oldExtras]) {
+  for (const suffix of [".html", "/index.html"]) {
+    const redirect = load(read(folder + "/compatibility" + suffix))
+    assert.equal(redirect("link[rel=canonical]").attr("href"), urlFor("design/gameplay-integrations/"))
+    assert(redirect("script").text().includes('"#ui":["' + base + 'design/user-interface/","#mods"]'))
+  }
+}
 // Check the full markup, including gallery captions and alternate text.
-for (const path of ["extras/compatibility", "design/gameplay-integrations"]) {
+for (const path of ["design/user-interface", "design/gameplay-integrations"]) {
   assert.doesNotMatch(read(path + "/index.html"), /Assize of Bread|Cloth Halls|Pharmacopoeias|Export Bounties|Army Commissariat/i)
 }
 assert.match(read("design/supply-chain-framework/stage-4/index.html"), /National Market/)
-const grandEras = compatibility("#grand-eras").nextUntil("h3").text()
+const grandEras = gameplay("#grand-eras").nextUntil("h3").text()
 for (const name of ["Alchemy", "Spinning Wheel", "Refrigeration", "Consumerism", "Market Rights", "Li Shizhen"])
   assert(grandEras.includes(name), "Missing Grand Eras rule for " + name)
 assert(!fs.existsSync("dist/archive") && !fs.existsSync("dist/design/archive"))
@@ -369,12 +386,12 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
       )
     }
   }
-  if (path === "extras/compatibility/") {
+  if (path === "design/user-interface/" || path === "design/gameplay-integrations/") {
     assert.deepEqual(
       $(".tabs a")
         .toArray()
         .map((el) => $(el).text().trim()),
-      ["Setup & multiplayer", "Gameplay", "UI", "AI"],
+      ["Standard game", "Mods"],
     )
   }
   if (path === "design/gameplay-integrations/") {
@@ -462,7 +479,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
   const extras = $("aside nav[aria-label=Extras] a")
   assert.deepEqual(
     extras.toArray().map((el) => el.attribs.href),
-    [base + "extras/glossary/", base + "extras/compatibility/"],
+    [base + "extras/glossary/"],
   )
   const links = JSON.parse($(".schematic figure svg").attr("data-graph") || "null")
   const connections = (id, opts) => related(links, id, opts)

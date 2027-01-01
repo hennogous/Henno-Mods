@@ -31,7 +31,7 @@ Shared rendering lives in [site/src/quarters](site/src/quarters/). The Markdown 
 
 ## Icon artwork
 
-The Quarter settings read the Grand Eras unlock table in [Compatibility](../design/extras/compatibility.md). Each subject uses its own row or shares one with other subjects separated by commas and “and”. Only the Alchemist changes research type, from a Civic to a Technology.
+The Quarter settings read the Grand Eras unlock table in [Gameplay Integrations](../design/gameplay-integrations.md#grand-eras). Each subject uses its own row or shares one with other subjects separated by commas and “and”. Only the Alchemist changes research type, from a Civic to a Technology.
 
 The [Grand Eras icons](site/assets/images/grand-eras/) follow JNR’s `Project6T/Eras/Icons/6T_Icons.sql`. Export the 160 px slots as lossless WebP, with spaces in the research name replaced by hyphens. Each atlas has eight columns and uses zero-based indices.
 
@@ -43,7 +43,7 @@ The [Grand Eras icons](site/assets/images/grand-eras/) follow JNR’s `Project6T
 | Gathering Storm `XP2_Civics160` | 1 Merchant Leagues, 4 Estates, 10 Patronage |
 | Gathering Storm `XP2_Tech160` | 1 Medicine |
 
-The [five gameplay designs](../design/gameplay/) supply Gameplay Integrations. Its original Markdown file now holds just the page title. Astro inserts the Grand Eras section from boosts.md in Compatibility and the Supply Chains notes from great-people.md in the cards. The cards use the mod’s [English Civilopedia localization](../project/localization/CSC_GreatPeople_TEXT.md) for biographies, Pioneer ability names and artwork titles. See [gameplay validation](../project/tools/gameplay_contracts/README.md).
+The [five gameplay designs](../design/gameplay/) supply Gameplay Integrations. Edit setup, game modes and mod support in gameplay-integrations.md and UI mod support in user-interface.md. Astro inserts the standard rules and Grand Eras objectives at the two Markdown comment markers in gameplay-integrations.md and the Supply Chains notes from great-people.md in the cards. The cards use the mod’s [English Civilopedia localization](../project/localization/CSC_GreatPeople_TEXT.md) for biographies, Pioneer ability names and artwork titles. See [gameplay validation](../project/tools/gameplay_contracts/README.md).
 
 The Gameplay Integrations page uses lossless WebP exports of the mod's Pantheon, Real Great People and Historic Moment textures. To refresh them, run `node export-integration-art.mjs "<pantheons>" "<great-people>" "<moments>"` in `docs/site` with FFmpeg on the path. Each argument points at the relevant checkout’s `Civ Supply Chains` folder. Use the same folder three times once all the textures are together. Check the atlas slot order against the icon SQL before exporting. Commit the WebP files in `assets/images/integrations/` so Pages can build independently of the mod worktrees.
 

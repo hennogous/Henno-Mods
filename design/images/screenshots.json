@@ -732,15 +732,10 @@
     ],
     "exports": [
       "porto-sales",
-      "salvador-routes",
       "porto-exports"
     ],
     "interface": [
       "tailors-lens",
-      {
-        "id": "salvador-services",
-        "label": "City info stack"
-      },
       "li-shizhen"
     ],
     "trade-and-policies": [

@@ -849,7 +849,7 @@
   width: 100%;
   height: auto;
 }
-.inline-image ~ :is(h2, h3) {
+.inline-image ~ :is(h2, h3, h4) {
   clear: right;
 }
 .reference .pantheons {

@@ -71,7 +71,7 @@ function unlockName(id) {
 function grandEras(subject, standard) {
   const replacement = grandEraUnlocks.get(subject)
   if (replacement && replacement.standard !== standard)
-    throw Error("Check the Grand Eras compatibility row for " + subject)
+    throw Error("Check the Grand Eras row in design/gameplay-integrations.md for " + subject)
   return replacement
 }
 const yieldKey = (name) => name.replace(/^YIELD_/, "").toLowerCase()
