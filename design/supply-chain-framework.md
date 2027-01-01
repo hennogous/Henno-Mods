@@ -29,7 +29,7 @@ In order to simplify gameplay with this mod later on, many strategic decisions h
 
 Policies such as Town Charters can double the adjacency bonuses a district receives from Quarters. See [[design/gameplay-integrations#economic-policies|economic policies]] and [[design/gameplay-integrations#governor-promotions|Governor promotions]] for ways to change production, purchases and trade.
 
-This adjacency-driven configuration then sets up the more detailed transactions between supply chain actors that unfold as the player progresses through the build trees of the respective districts, as well as the tech / civic trees. Decisions in the middle part of the gameplay of the mod (stages 2-5) are therefore mostly driven by opportunity cost, prioritisation of further investment in Quarters, along with specialist management, rather than detailed micro-management of transactions for each Quarter in a potentially wide empire.
+This adjacency-driven configuration then sets up the more detailed transactions between supply chain actors that unfold as the player progresses through the build trees of the respective districts, as well as the tech / civic trees. Decisions in the middle part of the gameplay of the mod (stages 2-4) are therefore mostly driven by opportunity cost, prioritisation of further investment in Quarters, along with specialist management, rather than detailed micro-management of transactions for each Quarter in a potentially wide empire.
 
 <!-- gallery: adjacency -->
 
@@ -85,18 +85,27 @@ The mod introduces the concept of a transaction as an atomic pattern for the yie
 
 * Stages 2, 3 and 4 of supply chains are implemented as buildings inside of 8 new districts called Quarters, each dedicated to the goods supply chain of a specific industry, e.g. Baking or Textiles.
 * All Quarters unlock at Craftsmanship and have a maintenance cost of 1 Gold.
-* Each city can build one Quarter of each type, each Quarter uses a district slot.
-* On Standard speed, the first Quarter in each city costs 60 Production. Each additional Quarter in that city takes about 30 more Production to build than the previous one, before other bonuses.
+* Each city can build one Quarter of each type, and each Quarter consumes a district slot.
+
+#### Construction cost
+
+* On Standard speed, the first Quarter in each city costs 60 Production. Each additional Quarter in that city takes 30 more Production to build than the previous one, before other bonuses.
    * Only the number of Quarters in that city matters. The game era, build order and Quarters in other cities have no effect.
    * The city builds each additional Quarter more slowly. The listed cost stays the same, as do purchase prices in Gold or Faith.
+
+#### Yields & Specialists
 
 * While all Quarters gain Production and Gold yields from their activities, each Quarter has a main yield focus, e.g. Food for the Bakers' Quarter.
    * Buildings in the Quarter will provide this yield type as their main value proposition, although there is some thematic variance representing a part of the industry's evolution through the ages.
    * Specialists provide the base yield of the Quarter, as well as a thematic yield.
 
+### Planning a Quarter
+
 * Quarters interact with upstream and downstream links in their supply chain in two steps:
 
-1. Adjacency bonuses are initially used to abstractly represent the interaction between the Quarter and other game elements that are adjacent to it.
+#### 1. Adjacencies
+
+Adjacency bonuses are initially used to abstractly represent the interaction between the Quarter and other game elements that are adjacent to it.
    * These flat yields help small cities and reflect the Quarter's potential for production and trade.
    * District adjacencies are bi-directional in order to guide the placement of both the Quarter and other districts, as adjacent districts are key to productive Quarters once the later stages of the supply chain are constructed.
 
@@ -105,15 +114,17 @@ The mod introduces the concept of a transaction as an atomic pattern for the yie
    * +1 Gold from each adjacent Sales District, and +1 of the Quarter's main yield in return.
       * The Gold represents a guild's charter fee. The return yield can vary with the goods sold. For example, a Harbor receives +1 Production from the Tailors' Quarter.
       * The Commercial Hub is a Sales District for every Quarter because the Market buys all consumer goods. Unique districts count as the districts they replace.
-      * With City Lights:
-         * +1 Production from each adjacent Rural Community, and +1 of the Quarter's main yield in return.
-         * +1 Gold from each adjacent Urban Borough, and +1 of the Quarter's main yield in return.
+    * With City Lights:
+       * +1 Production from each adjacent Rural Community, and +1 of the Quarter's main yield in return.
+       * +1 Gold from each adjacent Urban Borough, and +1 of the Quarter's main yield in return.
    * +1 Production from each adjacent Quarter that supplies goods this Quarter needs, and +1 Gold in return.
-   * +1 Production from every 2 adjacent River segments. The Bakers' Quarter requires a Water Mill for this bonus. A Wind Mill grants +1 Production on Hills instead.
+   * +1 Production from every 2 adjacent River segments. The Bakers' Quarter requires a Water Mill for this bonus, while a Wind Mill grants +1 Production on Hills instead.
 
-2. Transactions between actors (suppliers, processors and customers) in the supply chain are then used as the basis for more detailed relationships, and are generally implemented as yields on adjacent buildings that are part of the transaction.
+#### 2. Transactions
 
-   Adjacent buildings can trade without improved materials. Stage 2 buildings buy from adjacent Base Materials improvements. Stage 4 buildings buy from adjacent Specialty Materials improvements. Liang’s Putting-Out System extends both purchases to two tiles. The requirements for local supply stay the same.
+Transactions between actors (suppliers, processors and customers) in the supply chain are then used as the basis for more detailed relationships, and are generally implemented as yields on adjacent buildings that are part of the transaction.
+
+Adjacent buildings can trade without improved materials. Stage 2 buildings buy from adjacent Base Materials improvements. Stage 4 buildings buy from adjacent Specialty Materials improvements. Liang’s Putting-Out System extends both purchases to two tiles. The requirements for local supply stay the same.
 
 <!-- gallery: placement -->
 

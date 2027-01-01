@@ -33,9 +33,9 @@ This mod grows the just-one-more-turn feeling of Civ with a toolbox for telling 
 In a sense, the mod is inspired by the Industry and Corporations concepts in the Monopolies & Corporations (M&C) game mode, which is optional but recommended when playing with this mod. The mod however reworks some concepts and goes to a deeper level of complexity by introducing structured supply chains in Quarter districts for 8 industries:
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_INTRODUCTION_CHAPTER_CONTENT_PARA_5
-- [ICON_Bullet] Baking (implemented)
-- [ICON_Bullet] Textiles (implemented)
-- [ICON_Bullet] Medicine (implemented)
+- [ICON_Bullet] Baking
+- [ICON_Bullet] Textiles
+- [ICON_Bullet] Medicine
 - [ICON_Bullet] Masonry (upcoming)
 - [ICON_Bullet] Woodworking (upcoming)
 - [ICON_Bullet] Metalworking (upcoming)
@@ -53,18 +53,19 @@ Each industry supply chain follows a structured progression with 5 distinct stag
 - 2. Intermediate goods processing
 - 3. Consumer goods production
 - 4. Specialty goods production
-- 5. Goods sales
+- 5. Services
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_FRAMEWORK_CHAPTER_CONTENT_PARA_3
 This structure is the basis for understanding the mechanics of the entire mod. While there are some thematic variations in how this framework is implemented, it's about 80% consistent across the 8 Quarters.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_FRAMEWORK_CHAPTER_STRATEGY_TITLE
-High-level gameplay design
+Adjacencies
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_FRAMEWORK_CHAPTER_STRATEGY_PARA_1
-- [ICON_Bullet] In order to simplify gameplay with this mod later on, especially for the AI, a lot of strategic decisions have been frontloaded into the placement of Quarters. This is the main reason for the extensive use of adjacencies to guide players to place their Quarters adjacent to resources that feed the supply chain (stage 1), as well as the districts with which each Quarter later interacts.
-- [ICON_Bullet] Adjacencies from specific resources employ a custom adjacency system that allows for more granular control of adjacencies.
-- [ICON_Bullet] This adjacency-driven configuration then sets up the more detailed transactions between supply chain actors that unfold as the player progresses through the build trees of the respective districts, as well as the tech / civic trees. Decisions in the middle part of the gameplay of the mod (stages 2-5) are therefore mostly driven by opportunity cost, prioritisation of further investment in Quarters, along with specialist management, rather than detailed micro-management of transactions for each Quarter in a potentially wide empire.
+- [ICON_Bullet] In order to simplify gameplay with this mod later on, many strategic decisions have been frontloaded into the placement of Quarters. This is the main reason for the extensive use of adjacencies to guide players to place their Quarters adjacent to resources that feed the supply chain (stage 1), as well as the districts with which each Quarter later interacts.
+- [ICON_Bullet] Adjacencies from specific resources employ a custom adjacency system that allows for more granular control of adjacencies. This system is based on Ruivo's excellent Modular Adjacency Bonuses mod, so a big thanks to them for their support and excellent work!
+- [ICON_Bullet] Policies such as Town Charters can double the adjacency bonuses a district receives from Quarters.
+- [ICON_Bullet] This adjacency-driven configuration then sets up the more detailed transactions between supply chain actors that unfold as the player progresses through the build trees of the respective districts, as well as the tech / civic trees. Decisions in the middle part of the gameplay of the mod (stages 2-4) are therefore mostly driven by opportunity cost, prioritisation of further investment in Quarters, along with specialist management, rather than detailed micro-management of transactions for each Quarter in a potentially wide empire.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_TRANSACTIONS_CHAPTER_CONTENT_TITLE
 Transactions
@@ -93,12 +94,6 @@ Supply is the output of the Seller's response to demand, i.e. the goods produced
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_TRANSACTIONS_CHAPTER_YIELDS_PARA_3
 Payment for provided Supply is implemented as a [ICON_Gold] Gold yield bonus to the Seller.
 
-## LOC_PEDIA_CONCEPTS_PAGE_CSC_TRANSACTIONS_CHAPTER_BALANCE_TITLE
-The value of a transaction
-
-## LOC_PEDIA_CONCEPTS_PAGE_CSC_TRANSACTIONS_CHAPTER_BALANCE_PARA_1
-The ratio between Demand, Supply and Payment is used to represent some economic principles, e.g. the relative value of consumer goods vs specialty goods.
-
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_MATERIALS_CHAPTER_CONTENT_TITLE
 Stage 1: Materials extraction
 
@@ -110,27 +105,25 @@ Stage 1: Materials extraction
 - [ICON_Bullet] Standard game luxuries retain their standard [ICON_Amenities] Amenity effects, with Quarters offering supplementary local / regional amenities to provide further happiness management options.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_MATERIALS_CHAPTER_SUPPLIED_TITLE
-What does supplied mean?
+What does "supplied" mean?
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_MATERIALS_CHAPTER_SUPPLIED_PARA_1
-- [ICON_Bullet] Stages 2 and 3 need an adjacent improved [ICON_CSC_BASE] Base Material for supply. Stage 4 also needs an adjacent improved [ICON_CSC_SPEC] Specialty Material.
-- [ICON_Bullet] A Wheat Farm beside the Quarter supplies a Bakery. Add an improved Coffee resource to supply a Café too.
+- Some supply chain effects require that the buildings have their own local supply of Materials in order to act as reliable goods producer. Stages 2 and 3 need an adjacent improved [ICON_CSC_BASE] Base Material to count as supplied, while a Stage 4 also needs an adjacent improved [ICON_CSC_SPEC] Specialty Material.
+- [ICON_Bullet] A "supplied Bakery" is therefore a Bakery that has an improved Wheat Farm adjacent to it. Since the Water Mill / Wind Mill is a prerequisite for constructing the Bakery, this will result in a fully functioning chain from Wheat Farm, to Mill, to Bakery.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_MATERIALS_CHAPTER_DEMAND_TITLE
-Demand for Materials
+Materials Transactions
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_MATERIALS_CHAPTER_DEMAND_PARA_1
 - [ICON_Bullet] [ICON_CSC_BASE] Base Materials improvements: +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each adjacent stage 2 building, and +1 of the Quarter's main yield in return.
-- [ICON_Bullet] In Monopolies & Corporations, all three yields increase to +2 for an Industry or +3 for a Corporation.
 - [ICON_Bullet] [ICON_CSC_SPEC] Specialty Materials improvements: +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each adjacent stage 4 building, and +1 of the Quarter's main yield in return.
-- [ICON_Bullet] In Monopolies & Corporations, all three yields increase to +2 for an Industry or +3 for a Corporation.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_MATERIALS_CHAPTER_MONOPOLIES_TITLE
 Monopolies & Corporations
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_MATERIALS_CHAPTER_MONOPOLIES_PARA_1
-- [ICON_Bullet] When the Monopolies & Corporations game mode is enabled, a mod setting becomes available that removes city-wide bonuses from Industry and Corporations improvements, as these bonuses are replaced by the effects of the Quarters.
-- [ICON_Bullet] With this setting enabled, Industries and Corporations now serve as highly productive and profitable sources of [ICON_CSC_BASE] Base and [ICON_CSC_SPEC] Specialty Materials to Quarters instead.
+- [ICON_Bullet] When the Monopolies & Corporations game mode is enabled, a mod setting becomes available (on by default) that removes city-wide bonuses from Industry and Corporations improvements, as these bonuses are replaced by the effects of the Quarters.
+- [ICON_Bullet] With this setting enabled, Industries and Corporations now serve as highly productive and profitable sources of [ICON_CSC_BASE] Base and [ICON_CSC_SPEC] Specialty Materials to Quarters instead: all three yields from transactions with Materials improvements increase to +2 for an Industry or +3 for a Corporation.
 - [ICON_Bullet] [ICON_Tourism] Tourism from resource Monopolies remains unchanged by this mod, regardless of whether the resource is used by a Quarter or not.
 
 ## LOC_CSC_QUARTER_FIRST_CONSTRUCTION
@@ -148,10 +141,14 @@ Quarters
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_QUARTERS_CHAPTER_CONTENT_PARA_1
 - [ICON_Bullet] Stages 2, 3 and 4 of supply chains are implemented as buildings inside of 8 new districts called Quarters, each dedicated to the goods supply chain of a specific industry, e.g. Baking or Textiles.
 - [ICON_Bullet] All Quarters unlock at Craftsmanship and have a maintenance cost of 1 [ICON_Gold] Gold.
-- [ICON_Bullet] Each Quarter takes up a district slot. A city can build each type only once.
+- [ICON_Bullet] Each city can build one Quarter of each type, and each Quarter consumes a district slot.
 
-## LOC_PEDIA_CONCEPTS_PAGE_CSC_QUARTERS_CHAPTER_CONTENT_PARA_2
-- [ICON_Bullet] The first Quarter in each city builds at normal speed. The second receives -33% [ICON_Production] Production and the third receives -50%, in any order. Neither the game era nor Quarters in other cities affect construction.
+## LOC_PEDIA_CONCEPTS_PAGE_CSC_QUARTERS_CHAPTER_CONSTRUCTION_TITLE
+Construction cost
+
+## LOC_PEDIA_CONCEPTS_PAGE_CSC_QUARTERS_CHAPTER_CONSTRUCTION_PARA_1
+- [ICON_Bullet] On Standard speed, the first Quarter in each city costs 60 [ICON_Production] Production. Each additional Quarter in that city takes 30 more [ICON_Production] Production to build than the previous one, before other bonuses.
+- [ICON_Bullet] Only the number of Quarters in that city matters. The game era, build order and Quarters in other cities have no effect.
 - [ICON_Bullet] The listed cost stays the same. On Standard speed, the first three Quarters take about 60, 90 and 120 [ICON_Production] Production before other bonuses. The penalty does not affect [ICON_Gold] Gold or [ICON_Faith] Faith purchases.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_QUARTERS_CHAPTER_YIELDS_TITLE
@@ -168,7 +165,6 @@ Planning a Quarter
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_QUARTERS_CHAPTER_PLACEMENT_PARA_1
 Quarters interact with upstream and downstream links in their supply chain in two steps:
 
-
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_QUARTERS_CHAPTER_PLACEMENT_PARA_2
 Adjacency bonuses are initially used to abstractly represent the interaction between the Quarter and other game elements that are adjacent to it.
 - [ICON_Bullet] These flat yields help small cities and reflect the Quarter's potential for production and trade.
@@ -179,15 +175,12 @@ Adjacency bonuses
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_QUARTERS_CHAPTER_ADJACENCIES_PARA_1
 - [ICON_Bullet] +1 [ICON_Production] Production from each adjacent [ICON_CSC_BASE] Base or [ICON_CSC_SPEC] Specialty Materials resource in this supply chain.
-- [ICON_Bullet] Both improved and unimproved resources count.
-- [ICON_Bullet] +1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Sales District, and +1 of the Quarter's main yield in return.
-- [ICON_Bullet] The [ICON_Gold] Gold represents a guild's charter fee. The return yield can vary with the goods sold. For example, a Harbor receives +1 [ICON_Production] Production from the Tailors' Quarter.
-- [ICON_Bullet] The Commercial Hub is a [ICON_CSC_SALES] Sales District for every Quarter because the Market buys all consumer goods. Unique districts count as the districts they replace.
-- [ICON_Bullet] With City Lights:
+- [ICON_Bullet] +1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Sales District, and +1 of the Quarter's main yield in return. [ICON_Bullet] The [ICON_Gold] Gold represents a guild's charter fee. The return yield can vary with the goods sold. For example, a Harbor receives +1 [ICON_Production] Production from the Tailors' Quarter. [ICON_Bullet] The Commercial Hub is a [ICON_CSC_SALES] Sales District for every Quarter because the Market buys all consumer goods. Unique districts count as the districts they replace.
+- With City Lights:
 - [ICON_Bullet] +1 [ICON_Production] Production from each adjacent [ICON_CSC_GOODS] Rural Community, and +1 of the Quarter's main yield in return.
 - [ICON_Bullet] +1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Urban Borough, and +1 of the Quarter's main yield in return.
 - [ICON_Bullet] +1 [ICON_Production] Production from each adjacent Quarter that supplies goods this Quarter needs, and +1 [ICON_Gold] Gold in return.
-- [ICON_Bullet] +1 [ICON_Production] Production from every 2 adjacent River segments. The Bakers' Quarter requires a Water Mill for this bonus. A Wind Mill grants +1 [ICON_Production] Production on Hills instead.
+- [ICON_Bullet] +1 [ICON_Production] Production from every 2 adjacent River segments. The Bakers' Quarter requires a Water Mill for this bonus, while a Wind Mill grants +1 [ICON_Production] Production on Hills instead.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_QUARTERS_CHAPTER_RELATIONSHIPS_TITLE
 Building transactions
