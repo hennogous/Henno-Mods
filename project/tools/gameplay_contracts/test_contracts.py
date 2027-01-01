@@ -33,6 +33,32 @@ class ContractTests(unittest.TestCase):
             ('GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR','TAX_COLLECTOR_ADJUST_CITIZEN_GPT')""",
             "replacement MERCHANT_TAX_COLLECTOR")
 
+    def test_city_lights_keeps_consumer_credit_and_customs_house(self):
+        # City Lights replaces the vanilla description after CSC_CommonText.
+        # Replay that order so a change to the base wording also checks its CL variant.
+        promotion = "LOC_GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR_DESCRIPTION"
+        house = "LOC_IMP_CL_CUSTOMES_HOUSE_DESCRIPTION"
+        mod = v.ROOT / "Civ Supply Chains"
+        with sqlite3.connect(":memory:") as loc:
+            loc.execute("CREATE TABLE LocalizedText(Language,Tag,Text,PRIMARY KEY(Language,Tag))")
+            loc.executescript(v.read(mod / "Text/CSC_ALL_TEXT.sql"))
+
+            def text(tag):
+                return loc.execute("SELECT Text FROM LocalizedText WHERE Language='en_US' AND Tag=?",
+                                   (tag,)).fetchone()[0]
+
+            base = text(promotion)
+            self.assertNotIn("Customs House", base)
+            loc.executemany("INSERT OR REPLACE INTO LocalizedText VALUES ('en_US',?,?)", [
+                (promotion, "+2 Gold per Citizen. Allows the Customs House."),
+                (house, "Requires Tax Collector and a Borough."),
+            ])
+            loc.executescript(v.read(mod / "ModSupport/ModSupport_CL_TEXT.sql"))
+            self.assertTrue(text(promotion).startswith(base + "[NEWLINE]"))
+            self.assertIn("Customs House", text(promotion))
+            self.assertIn("Borough", text(promotion))
+            self.assertEqual(text(house), "Requires Consumer Credit and a Borough.")
+
     def test_consumer_credit_cannot_pay_extra_gold(self):
         self.rejects("policies", """UPDATE ModifierArguments SET Value='YIELD_GOLD'
             WHERE Name='YieldType' AND ModifierId='MOD_CSC_BAKERS_MARKET_CREDIT_BIT_1'""",

@@ -82,6 +82,19 @@ FROM CSC_CL_SUPPLY_CHAIN_PEDIA;
 DROP TABLE CSC_CL_SUPPLY_CHAIN_PEDIA;
 ```
 
+## LOC_GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR_DESCRIPTION
+Customers in this city earn +100% of the Quarter's main yield from adjacent consumer goods purchases. Their suppliers earn +100% [ICON_Production] Production. [ICON_Gold] Gold is unchanged.[NEWLINE]Allows the Customs House in this city if it has a Borough.
+
+## City Lights Customs House promotion reference
+mode: raw
+
+```sql
+UPDATE LocalizedText
+SET Text = replace(Text, 'Tax Collector', 'Consumer Credit')
+WHERE Tag = 'LOC_IMP_CL_CUSTOMES_HOUSE_DESCRIPTION'
+  AND Language = 'en_US';
+```
+
 ## LOC_BUILDING_COREXA_TIER2_SCI_DESCRIPTION
 mode: update
 
