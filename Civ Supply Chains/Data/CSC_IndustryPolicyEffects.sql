@@ -43,13 +43,31 @@ SELECT 'INSTITUTE_' || Bit, 'MECHANICS_INSTITUTES', 'CSC_SERVICE_HOSTS_BIT_' || 
        'MODIFIER_PLAYER_DISTRICTS_ADJUST_YIELD_CHANGE', 2 * Bit, 'YieldType', 'YIELD_SCIENCE'
 FROM CSC_CardBits WHERE Bit <= 128;
 
--- One input per improvement, including an Industry or Corporation. Two
--- rings can contain 18 purchases. Keep the bonus separate from payments.
-INSERT INTO CSC_CardSteps
-SELECT 'SCHOOL_' || T.TransactionId || '_' || Bit, 'INDUSTRIAL_SCHOOLS', T.TransactionId || '_INPUT_BIT_' || Bit, 1,
-       'MODIFIER_PLAYER_DISTRICTS_ADJUST_YIELD_CHANGE', Bit, 'YieldType', Y.YieldType
+-- Each eligible purchase contributes one bonus, including an Industry or
+-- Corporation. The Quarter plot holds the count bits (up to 18 in two rings).
+-- Gate the policy there, then pay the actual buying building just as the
+-- ordinary material input does. City Details can thus report one building
+-- total without adding an unexplained non-adjacency district yield.
+CREATE TEMP TABLE CSC_SchoolPurchases AS
+SELECT 'SCHOOL_' || T.TransactionId || '_' || Bit AS Step,
+       T.TransactionId || '_INPUT_BIT_' || Bit AS Property,
+       T.ProducerBuildingType AS BuildingType, Y.YieldType, Bit AS Amount
 FROM CSC_MaterialTransactions T JOIN CSC_MaterialTransactionYields Y USING (TransactionId)
 CROSS JOIN CSC_CardBits WHERE Y.LegKey = 'INPUT_ORDINARY' AND Bit <= 16;
+
+INSERT INTO CSC_CardSteps
+SELECT Step, 'INDUSTRIAL_SCHOOLS', Property, 1, 'MODIFIER_CSC_PLAYER_DISTRICTS_ATTACH_MODIFIER',
+       NULL, 'ModifierId', 'MOD_CSC_CARD_' || Step || '_BUILDING'
+FROM CSC_SchoolPurchases;
+
+INSERT INTO Modifiers (ModifierId, ModifierType)
+SELECT 'MOD_CSC_CARD_' || Step || '_BUILDING', 'MODIFIER_BUILDING_YIELD_CHANGE'
+FROM CSC_SchoolPurchases;
+INSERT INTO ModifierArguments (ModifierId, Name, Value)
+SELECT 'MOD_CSC_CARD_' || Step || '_BUILDING', 'BuildingType', BuildingType FROM CSC_SchoolPurchases
+UNION ALL SELECT 'MOD_CSC_CARD_' || Step || '_BUILDING', 'YieldType', YieldType FROM CSC_SchoolPurchases
+UNION ALL SELECT 'MOD_CSC_CARD_' || Step || '_BUILDING', 'Amount', Amount FROM CSC_SchoolPurchases;
+DROP TABLE CSC_SchoolPurchases;
 
 -- Guild Charters uses the two Veterancy modifiers, including alternative Mills.
 CREATE TEMP TABLE CSC_ConstructionCards AS

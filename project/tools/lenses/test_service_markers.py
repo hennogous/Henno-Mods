@@ -177,6 +177,7 @@ def test_quarter_tooltip(runtime):
                 [plotYield]={EffectType='EFFECT_ADJUST_PLOT_YIELD'},
             },
             Modifiers={
+                MOD_CSC_CARD_SCHOOL_WHEAT_2_BUILDING={ModifierType='BUILDING'},
                 [source]={ModifierType='ATTACH'},
                 [marketRate]={ModifierType='POP',SubjectRequirementSetId='BUYER'},
                 [sellerRate]={ModifierType='POP',SubjectRequirementSetId='SELLER'},
@@ -331,13 +332,14 @@ def test_quarter_tooltip(runtime):
             -- must still count this payment only once.
             {payProd..'_ATTACH',101,{103},{ModifierId=payProd}},
             {payProd,103,{103},{Amount='1',YieldType=prod}},
+            {'MOD_CSC_CARD_SCHOOL_WHEAT_2_BUILDING',103,{103},{Amount='2',YieldType=food,BuildingType=bakery}},
         }
         GameEffects={
-            GetModifiers=function() return {1,2,3,4,5,6,7,8,9,10,11} end,
+            GetModifiers=function() return {1,2,3,4,5,6,7,8,9,10,11,12} end,
             GetModifierDefinition=function(i) return {Id=effects[i][1],Arguments=effects[i][4]} end,
             GetModifierOwner=function(i) return effects[i][2] end,
             GetModifierSubjects=function(i) return effects[i][3] end,
-            GetModifierActive=function(i) return i~=5 end,
+            GetModifierActive=function(i) return i~=5 and (i~=12 or card==3) end,
             GetObjectType=function(id) return id==101 and 'LOC_MODIFIER_OBJECT_BUILDING' or 'LOC_MODIFIER_OBJECT_DISTRICT' end,
             GetObjectString=function(id)
                 local ids={[101]=1,[102]=2,[103]=1,[104]=3}
@@ -365,10 +367,10 @@ def test_quarter_tooltip(runtime):
         card=2
         local workers=CSC_QuarterTooltip.Format(tooltipSnapshot,'BAKERS',0)
         assert(workers:find('4 [ICON_Production] Production[NEWLINE]2 [ICON_Gold] Gold',1,true),workers)
-        card=3
+        card=3;tooltipSnapshot.effects=nil
         local schools=CSC_QuarterTooltip.Format(tooltipSnapshot,'BAKERS',0)
-        assert(schools~=text and schools:find('5 [ICON_Gold] Gold',1,true),schools)
-        card=nil
+        assert(schools:find('6.5 [ICON_Food] Food',1,true) and schools:find('5 [ICON_Gold] Gold',1,true),schools)
+        card=nil;tooltipSnapshot.effects=nil
         assert(CSC_QuarterTooltip.Format(tooltipSnapshot,'BAKERS',0)==text)
         assert(not text:find("Hidden ",1,true),text)
         assert(text:find("Bakers' Quarter",1,true),text)
@@ -709,6 +711,8 @@ def test_pin_controls(lua):
         local report="Quarter report"
         CSC_QuarterTooltip={Format=function(snapshot,key,index)
             assert(snapshot.key==key and #snapshot.markers==3 and index==2)
+            assert(snapshot.effects==nil, "policy change left stale building yields")
+            snapshot.effects={}
             return report
         end}
         quarter.ServiceButton.hover()

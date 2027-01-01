@@ -39,7 +39,11 @@ class ContractTests(unittest.TestCase):
 
     def test_policy_checks_specialty_input_rate(self):
         self.rejects("policies", """UPDATE ModifierArguments SET Value=2 WHERE Name='Amount'
-            AND ModifierId = 'MOD_CSC_CARD_SCHOOL_SPEC_1'""", "INDUSTRIAL_SCHOOLS payouts")
+            AND ModifierId = 'MOD_CSC_CARD_SCHOOL_SPEC_1_BUILDING'""", "INDUSTRIAL_SCHOOLS payouts")
+
+    def test_policy_pays_the_purchasing_building(self):
+        self.rejects("policies", """UPDATE ModifierArguments SET Value='MILL' WHERE Name='BuildingType'
+            AND ModifierId = 'MOD_CSC_CARD_SCHOOL_SPEC_1_BUILDING'""", "school recipients")
 
     def test_grand_eras_does_not_use_standard_boost(self):
         self.rejects("boosts", """UPDATE Boosts SET NumItems=1

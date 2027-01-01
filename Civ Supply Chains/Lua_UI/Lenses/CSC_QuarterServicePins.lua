@@ -165,7 +165,11 @@ end
 -- ledgers immediately so the next hover reads the newly active bonuses,
 -- even if the lens has not published another marker snapshot.
 local function OnPolicyChanged()
-    if owners.Lens then owners.Lens.tooltips = {} end
+    if owners.Lens then
+        owners.Lens.tooltips = {}
+        -- The next hover must also rescan the active building modifiers.
+        owners.Lens.effects = nil
+    end
 end
 
 local function OnPlayerChanged()

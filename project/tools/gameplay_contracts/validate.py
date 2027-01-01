@@ -248,6 +248,17 @@ def policies(db, spec, md, loc, grand):
             expected = {f"GUILD_{kind}_DISTRICT_CSC_{q}_QUARTER": (card["percent"], None)
                         for q in QUARTERS for kind in ("BUILDING","DISTRICT")}
         elif key == "INDUSTRIAL_SCHOOLS":
+            recipients = dict(db.execute("""SELECT P.ModifierId, B.Value FROM PolicyModifiers P
+                JOIN Modifiers R ON R.ModifierId=P.ModifierId
+                JOIN ModifierArguments A ON A.ModifierId=R.ModifierId AND A.Name='ModifierId'
+                JOIN Modifiers M ON M.ModifierId=A.Value
+                JOIN ModifierArguments B ON B.ModifierId=M.ModifierId AND B.Name='BuildingType'
+                WHERE P.PolicyType=? AND R.ModifierType='MODIFIER_CSC_PLAYER_DISTRICTS_ATTACH_MODIFIER'
+                AND M.ModifierType='MODIFIER_BUILDING_YIELD_CHANGE'""", (policy,)))
+            expect("school recipients", recipients, {
+                f"MOD_CSC_CARD_SCHOOL_{material}_{1<<i}": building
+                for material, building in db.execute("SELECT TransactionId,ProducerBuildingType FROM CSC_MaterialTransactions")
+                for i in range(5)})
             expected = {f"SCHOOL_{material}_{1<<i}": (card["main"] * (1<<i), y)
                         for material, y in db.execute("SELECT TransactionId,YieldType FROM CSC_MaterialTransactionYields")
                         for i in range(5)}

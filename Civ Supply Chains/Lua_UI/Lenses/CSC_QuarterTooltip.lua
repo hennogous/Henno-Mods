@@ -611,13 +611,8 @@ function T.Format(snapshot, key, index)
         Add(specialists, "YIELD_GOLD", workers)
     end
     Add(transactions, "YIELD_PRODUCTION", 2 * (plot:GetProperty("CSC_INTERNAL_SALES") or 0))
-    if Active(city, "INDUSTRIAL_SCHOOLS") then
-        for row in GameInfo.CSC_MaterialTransactionYields() do
-            if row.LegKey == "INPUT_ORDINARY" then
-                Add(transactions, row.YieldType, plot:GetProperty(row.TransactionId .. "_INPUT") or 0)
-            end
-        end
-    end
+    -- Transactions already includes Industrial Schools through its native
+    -- building yields. Adding the purchase counts again would double it.
     local maintenance = district.Maintenance or 0
     amenities = amenities + (district.Entertainment or 0)
     local buildings = city:GetBuildings()

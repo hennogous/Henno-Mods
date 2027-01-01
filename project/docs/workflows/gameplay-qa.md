@@ -73,6 +73,44 @@ post-purchase values after a second removal and restoration.
 This tests ordinary improvements on turn one. Capture, save/reload and
 Industry or Corporation scaling were outside this comparison.
 
+### Putting-Out System and policy attribution, 1 January 2027
+
+DX11, Gathering Storm, the same Tiny Continents seeds as above and 18
+enabled mods including Grand Eras, City Lights and Sukritact's Simple UI
+Adjustments. FireTuner supplied civics, population, Gold, resources,
+improvements and buildings. Use normal city purchases for the outer plots.
+The first demo used direct grants and all six distant payment effects had
+zero subjects. No seller SQL change was needed.
+
+In the fresh game Rio settled at 1157. Its Bakers' Quarter at 1218 had a Wind
+Mill and Cafe. Wheat 1217 came with settlement. Purchase 1277 and 1278,
+then Wheat 1337 and 1339 and Cocoa 1159. Before Liang established, only 1217
+received payment, even with both policies. On turn six all four improvements
+were worked and all eight payment effects had one subject apiece. Each distant
+improvement gained 1 Production and 1 Gold. Each entry below reports gross
+yields. The ledger includes the internal Mill-to-Cafe sale.
+
+| Policies with Liang | Food from Mill / Cafe | City Food | Worked tile Production / Gold | Ledger transactions, Food / Production / Gold |
+| --- | --- | ---: | --- | --- |
+| Neither | 3 / 2 | 28 | 16 / 9 | 5 / 5 / 5 |
+| Rural Crafts | 3 / 2 | 28 | 20 / 9 | 5 / 9 / 5 |
+| Industrial Schools | 6 / 3 | 32 | 16 / 9 | 9 / 5 / 5 |
+| Both | 6 / 3 | 32 | 20 / 9 | 9 / 9 / 5 |
+
+Removing each policy reversed its effect. Sukritact's district panel reads
+the native building yields and computes Other Bonuses as district yield
+minus adjacency. The Quarter showed zero district Food throughout. Each
+policy payment now targets the purchasing building. The ledger reads the
+same active building effects once and invalidates its cached effects on a
+policy change.
+
+Check timing separately. Immediately after establishment the native building
+totals still read 1 / 1 while the ledger had all four purchases. They caught
+up on the policy recalculation. Direct FireTuner policy changes with City
+Details already open also left stale rows. Reselecting the city after the
+swap showed the correct values. Normal government-screen navigation was
+not tested for that refresh delay.
+
 ## Industry and Corporation scaling
 
 On 31 December 2026 a second DX11 game used the same seeds, CSC `4dad3b99`,
