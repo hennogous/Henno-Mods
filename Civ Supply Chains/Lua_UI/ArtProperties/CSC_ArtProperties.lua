@@ -114,7 +114,11 @@ local function publishServices(city)
     end
     local center = Map.GetPlot(city:GetX(), city:GetY());
     if center then
-        bits(center, "CSC_ACTIVE_SERVICES", services, 128);
+        -- Keep the local census independent of Pingala. Moving him must
+        -- clear Tourism even when the number of Services stays constant.
+        setFact(center, "CSC_ACTIVE_SERVICES", services);
+        local exhibitions = (city:GetProperty("CSC_GREAT_EXHIBITIONS") or 0) > 0;
+        bits(center, "CSC_EXHIBITED_SERVICES", exhibitions and services or 0, 128);
         bits(center, "CSC_SERVICE_HOSTS", districts, 128);
     end
 end
@@ -451,6 +455,11 @@ if Events.DistrictRemovedFromMap ~= nil then
 					refreshSuppliers(plot, entry, false, wasExtended);
 				end
 			end
+			-- A city center can be removed and its plot reused for another
+			-- district. Clear its local Tourism and host count before reuse.
+			setFact(plot, "CSC_ACTIVE_SERVICES", 0);
+			bits(plot, "CSC_EXHIBITED_SERVICES", 0, 128);
+			bits(plot, "CSC_SERVICE_HOSTS", 0, 128);
 			setFact(plot, "CSC_INTERNAL_SALES", 0);
 			for _, bit in ipairs({1,2,4,8,16,32,64,128}) do setFact(plot, "CSC_QUARTER_WORKERS_BIT_" .. bit, 0); end
 			setFact(plot, "CSC_QUARTER_WORKERS", 0);

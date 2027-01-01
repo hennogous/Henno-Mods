@@ -1,6 +1,6 @@
-# [Economic policies and Governors, 1 January](../project/docs/workflows/economic-policies-20270101.md)
+# [Governor replacements, 1 January](../project/docs/workflows/governor-replacements-20270101.md)
 
-Use the eight Economic cards and three additive Governor effects in design/gameplay/policies.md. Liang changes purchases only. Test promotion in place as well as reassignment. Preserve local supply for Services and exports and leave transaction Gold rates to Taxes & Politics.
+Use the seven Economic cards and four replacement promotions in design/gameplay/policies.md. This supersedes the earlier additive design. Keep the four vanilla tree positions. Great Exhibitions belongs to Pingala alone. Use the customer city's population for Reyna's three-Citizen sale step on both sides. Prices stay unchanged. Liang's reach affects purchases only. Dismiss the Wonder movie before reading Governor events in FireTuner.
 
 # [Gameplay QA, 31 December](../project/docs/workflows/gameplay-qa-20261231.md)
 

@@ -136,18 +136,24 @@ class MultiplayerHardeningTests(unittest.TestCase):
                 CSC_RefreshCityArtProperties(customer)
                 assert((customer.center:GetProperty('CSC_SERVICE_HOSTS') or 0)==districts)
                 assert((customer.center:GetProperty('CSC_ACTIVE_SERVICES') or 0)==services)
-                assert((customer.center:GetProperty('CSC_ACTIVE_SERVICES_BIT_2') or 0)==math.floor(services/2))
+                local exhibits=(customer.properties.CSC_GREAT_EXHIBITIONS or 0)>0 and services or 0
+                assert((customer.center:GetProperty('CSC_EXHIBITED_SERVICES') or 0)==exhibits)
+                assert((customer.center:GetProperty('CSC_EXHIBITED_SERVICES_BIT_2') or 0)==math.floor(exhibits/2))
             end
             -- Two sources for one occupation still count once.
             host.CSC_HOST_BUILDING_CSC_A_SERVICE=2
             check(1,1)
             host.CSC_HOST_BUILDING_CSC_B_SERVICE=1
             check(1,2)
+            host.CSC_GREAT_EXHIBITIONS=1
+            check(1,2)
             host.CSC_HOST_BUILDING_CSC_C_SERVICE=1
             host.WONDER_READY=1
             check(1,3)
             host.CSC_HOST_BUILDING_CSC_A_SERVICE=0
             host.CSC_HOST_BUILDING_CSC_B_SERVICE=0
+            check(0,1)
+            host.CSC_GREAT_EXHIBITIONS=0
             check(0,1)
             host.WONDER_READY=0
             check(0,0)
@@ -190,27 +196,36 @@ class MultiplayerHardeningTests(unittest.TestCase):
             Events.GovernorPromoted.Fire(0)
             assert(supplier:GetProperty(buyers)==1)
             assert(supplier:GetProperty(buyers..'_REMOTE')==site:GetIndex())
+            -- Stale city-center properties must not pay a later district.
+            site:SetProperty('CSC_EXHIBITED_SERVICES',1)
+            site:SetProperty('CSC_EXHIBITED_SERVICES_BIT_1',1)
             seller.districts[5]=nil
             Events.DistrictRemovedFromMap.Fire(0,5,9,0,0)
             assert(site:GetProperty('CSC_PUTTING_OUT')==0)
+            assert(site:GetProperty('CSC_EXHIBITED_SERVICES_BIT_1')==0)
             assert(supplier:GetProperty(buyers)==0)
             assert(supplier:GetProperty(buyers..'_REMOTE')==-1)
         ''')
 
-    def test_patronage_follows_the_customer_only(self):
+    def test_reyna_counts_sales_on_both_sides_using_only_customer_population(self):
         lua = world()
         load(lua, 'CustomerPopulationReturns/CSC_CustomerPopulationReturns.lua')
         lua.execute('''
-            local function check(factor)
+            local function check(count)
                 Events.GovernorChanged.Fire(0)
-                assert(customer:GetProperty('CSC_TAILORS_STAGE_4_AMPHITHEATER_CULTURE_RETURN')==2*factor)
-                assert(seller:GetProperty('CSC_TAILORS_STAGE_4_FASHION_HOUSE_RETURN')==4)
+                -- The Amphitheater and Broadway buy separately across a city boundary.
+                assert(customer:GetProperty('CSC_TAILORS_STAGE_4_AMPHITHEATER_CULTURE_RETURN')==count)
+                assert(seller:GetProperty('CSC_TAILORS_STAGE_4_FASHION_HOUSE_RETURN')==2*count)
             end
-            check(1)
-            customer.properties.CSC_COURT_PATRONAGE=1
             check(2)
-            customer.properties.CSC_COURT_PATRONAGE=0
-            seller.properties.CSC_COURT_PATRONAGE=1
+            customer.properties.CSC_CONSPICUOUS_CONSUMPTION=1
+            check(3)
+            customer.population=15
+            check(5)
+            customer.population=8
+            check(2)
+            customer.properties.CSC_CONSPICUOUS_CONSUMPTION=0
+            seller.properties.CSC_CONSPICUOUS_CONSUMPTION=1
             check(1)
         ''')
 

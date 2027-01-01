@@ -401,14 +401,14 @@ local function CSC_ScanStage4Transactions(cityStates, stateKeys)
 					local partner = plotKey and partners[plotKey];
 					if partner and not seen[plotKey] and partner.City:GetOwner() == city:GetOwner() then
 						seen[plotKey] = true;
-						-- Floor each customer's population before summing its stacks.
-						local quantity = math.floor((partner.City:GetPopulation() or 0) / transaction.Step) * transaction.Amount;
+						-- Reyna changes demand at the venue, including across city
+						-- borders. Both sides settle the same whole number of sales.
+						local demand = (partner.City:GetProperty("CSC_CONSPICUOUS_CONSUMPTION") or 0) > 0;
+						local step = demand and 3 or transaction.Step;
+						local quantity = math.floor((partner.City:GetPopulation() or 0) / step) * transaction.Amount;
 						for _, output in ipairs(transaction.Outputs) do
 							local recipient = output.Recipient == "SOURCE" and seller or partner;
-							-- Court Patronage follows the venue across city borders.
-							-- Multiplying quantity upstream would also pay the seller.
-							local patronage = output.Recipient == "PARTNER" and (partner.City:GetProperty("CSC_COURT_PATRONAGE") or 0) > 0;
-							recipient.Stage4Returns[output.Property] = (recipient.Stage4Returns[output.Property] or 0) + quantity * (patronage and 2 or 1);
+							recipient.Stage4Returns[output.Property] = (recipient.Stage4Returns[output.Property] or 0) + quantity;
 						end
 					end
 				end

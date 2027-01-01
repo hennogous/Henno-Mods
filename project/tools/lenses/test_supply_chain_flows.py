@@ -84,6 +84,22 @@ def test_supply_chain_flows(runtime, game=None):
             end
         end
 
+        -- A distant material can be bought under Liang. Sales into
+        -- distant customer districts remain ineligible.
+        flowWorld('BAKERS')
+        local remote=world[27]
+        material(remote,'BASE'); stage(2); assert(#links()==0)
+        q:SetProperty('CSC_PUTTING_OUT',1)
+        only(remote.index,q.index,'BASE','YIELD_FOOD')
+        remote.pillaged=true; assert(#links()==0); remote.pillaged=false
+        remote.owner=1; assert(#links()==0); remote.owner=0
+        material(remote,'SPEC'); stage(4)
+        only(remote.index,q.index,'SPEC','YIELD_FOOD')
+        q:SetProperty('CSC_PUTTING_OUT',0); assert(#links()==0)
+        q:SetProperty('CSC_PUTTING_OUT',1); stage(3)
+        venue(remote,'DISTRICT_COMMERCIAL_HUB','BUILDING_MARKET')
+        assert(#links()==0)
+
         for _,key in ipairs({'BAKERS','TAILORS'}) do
             flowWorld(key); material(base,'BASE'); material(spec,'SPEC')
             assert(#links()==0) -- Improved resources alone do not have a buyer.

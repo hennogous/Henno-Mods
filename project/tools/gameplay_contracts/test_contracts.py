@@ -28,6 +28,15 @@ class ContractTests(unittest.TestCase):
         self.rejects("pantheons", """UPDATE RequirementSets SET RequirementSetType='REQUIREMENTSET_TEST_ALL'
             WHERE RequirementSetId='REQSET_CSC_BAKERS_PANTHEON_MATERIAL'""", "Lady of the Hearth")
 
+    def test_replacements_cannot_stack_vanilla_modifiers(self):
+        self.rejects("policies", """INSERT INTO GovernorPromotionModifiers VALUES
+            ('GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR','TAX_COLLECTOR_ADJUST_CITIZEN_GPT')""",
+            "replacement MERCHANT_TAX_COLLECTOR")
+
+    def test_exhibitions_requires_local_services(self):
+        self.rejects("policies", """UPDATE RequirementArguments SET Value='CSC_ACTIVE_SERVICES_BIT_1'
+            WHERE Name='PropertyName' AND Value='CSC_EXHIBITED_SERVICES_BIT_1'""", "Great Exhibitions local Tourism")
+
     def test_policy_checks_specialty_input_rate(self):
         self.rejects("policies", """UPDATE ModifierArguments SET Value=2 WHERE Name='Amount'
             AND ModifierId = 'MOD_CSC_CARD_SCHOOL_SPEC_1'""", "INDUSTRIAL_SCHOOLS payouts")

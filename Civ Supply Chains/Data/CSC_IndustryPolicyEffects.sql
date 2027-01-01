@@ -3,7 +3,7 @@
 -- route snapshot when government changes because it changes eligibility.
 CREATE TEMP TABLE CSC_CardSteps (
     Step TEXT PRIMARY KEY,
-    Card TEXT NOT NULL,
+    Card TEXT,  -- NULL for Pingala's local Tourism steps.
     Property TEXT NOT NULL,
     Minimum INTEGER NOT NULL,
     ModifierType TEXT NOT NULL,
@@ -32,10 +32,11 @@ FROM CSC_CardBits CROSS JOIN
 WHERE Bit <= 128;
 
 -- A host city may have several active Services in the same district.
--- Publish the two counts independently. Tourism also includes Wonder hosts.
+-- Pingala counts each active occupation including Wonders. Mechanics’
+-- Institutes counts each host district once, regardless of Governor.
 INSERT INTO CSC_CardSteps
-SELECT 'EXHIBITION_' || Bit, 'GREAT_EXHIBITIONS', 'CSC_ACTIVE_SERVICES_BIT_' || Bit, 1,
-       'MODIFIER_PLAYER_DISTRICTS_ADJUST_TOURISM_CHANGE', 3 * Bit, NULL, NULL
+SELECT 'EXHIBITION_' || Bit, NULL, 'CSC_EXHIBITED_SERVICES_BIT_' || Bit, 1,
+       'MODIFIER_PLAYER_DISTRICTS_ADJUST_TOURISM_CHANGE', 5 * Bit, NULL, NULL
 FROM CSC_CardBits WHERE Bit <= 128
 UNION ALL
 SELECT 'INSTITUTE_' || Bit, 'MECHANICS_INSTITUTES', 'CSC_SERVICE_HOSTS_BIT_' || Bit, 1,
@@ -128,18 +129,42 @@ UNION ALL SELECT 'MOD_CSC_CARD_' || Step, Argument, Value FROM CSC_CardSteps WHE
 
 INSERT INTO PolicyModifiers
         (   PolicyType,   ModifierId   )
-SELECT 'POLICY_CSC_' || Card, 'MOD_CSC_CARD_' || Step FROM CSC_CardSteps;
+SELECT 'POLICY_CSC_' || Card, 'MOD_CSC_CARD_' || Step FROM CSC_CardSteps WHERE Card IS NOT NULL;
+
+-- Like Magnus's Production below, the local requirement is published only
+-- where the Governor is established. Changing policy slots has no effect.
+INSERT INTO TraitModifiers (TraitType, ModifierId)
+SELECT 'TRAIT_LEADER_MAJOR_CIV', 'MOD_CSC_CARD_' || Step FROM CSC_CardSteps WHERE Card IS NULL;
+DROP TABLE CSC_CardBits;
 
 DROP TABLE CSC_CardGates;
 DROP TABLE CSC_CardSteps;
 
--- Preserve the promotion tree and all original benefits. The governor owns
--- these properties for exactly the time the promotion is effective here.
+-- Preserve promotion IDs, prerequisites and icons. Detach only the Firaxis
+-- effects on these four nodes. Other users of the modifier rows are unaffected.
 CREATE TEMP TABLE CSC_GovernorBenefits (Promotion TEXT, Property TEXT);
 INSERT INTO CSC_GovernorBenefits VALUES
     ('GOVERNOR_PROMOTION_ZONING_COMMISSIONER', 'CSC_PUTTING_OUT'),
     ('GOVERNOR_PROMOTION_RESOURCE_MANAGER_INDUSTRIALIST', 'CSC_DIVISION_OF_LABOUR'),
-    ('GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR', 'CSC_COURT_PATRONAGE');
+    ('GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR', 'CSC_CONSPICUOUS_CONSUMPTION'),
+    ('GOVERNOR_PROMOTION_MERCHANT_CURATOR', 'CSC_GREAT_EXHIBITIONS');
+
+-- Gathering Storm assigns MERCHANT_CURATOR to Pingala.
+DELETE FROM GovernorPromotionModifiers
+WHERE GovernorPromotionType IN (SELECT Promotion FROM CSC_GovernorBenefits)
+  AND ModifierId IN (
+    'ZONING_COMMISSIONER_FASTER_DISTRICT_CONSTRUCTION',
+    'INDUSTRIALIST_COAL_POWER_PLANT_PRODUCTION',
+    'INDUSTRIALIST_NUCLEAR_POWER_PLANT_PRODUCTION',
+    'INDUSTRIALIST_OIL_POWER_PLANT_PRODUCTION',
+    'INDUSTRIALIST_RESOURCE_POWER_PROVIDED',
+    'TAX_COLLECTOR_ADJUST_CITIZEN_GPT',
+    'CURATOR_DOUBLE_LANDSCAPE_TOURISM', 'CURATOR_DOUBLE_MUSIC_TOURISM',
+    'CURATOR_DOUBLE_PORTRAIT_TOURISM', 'CURATOR_DOUBLE_RELIGIOUS_TOURISM',
+    'CURATOR_DOUBLE_SCULPTURE_TOURISM', 'CURATOR_DOUBLE_WRITING_TOURISM'
+  );
+
+-- Each property belongs to the city while its Governor is established.
 INSERT INTO Modifiers (ModifierId, ModifierType)
 SELECT 'MOD_' || Property, 'MODIFIER_SINGLE_CITY_ADJUST_PROPERTY' FROM CSC_GovernorBenefits;
 INSERT INTO ModifierArguments (ModifierId, Name, Value)

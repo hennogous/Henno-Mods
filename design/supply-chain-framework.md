@@ -113,7 +113,7 @@ The mod introduces the concept of a transaction as an atomic pattern for the yie
 
 2. Transactions between actors (suppliers, processors and customers) in the supply chain are then used as the basis for more detailed relationships, and are generally implemented as yields on adjacent buildings that are part of the transaction.
 
-   Adjacent buildings can trade without improved materials. Stage 2 buildings buy from adjacent Base Materials improvements. Stage 4 buildings buy from adjacent Specialty Materials improvements. Liang’s Zoning Commissioner extends both purchases to two tiles. The requirements for local supply stay the same.
+   Adjacent buildings can trade without improved materials. Stage 2 buildings buy from adjacent Base Materials improvements. Stage 4 buildings buy from adjacent Specialty Materials improvements. Liang’s Putting-Out System extends both purchases to two tiles. The requirements for local supply stay the same.
 
 <!-- gallery: placement -->
 
@@ -134,6 +134,7 @@ Procures various Base Materials from stage 1 suppliers and processes those into 
 
 * Stage 2 buildings sell intermediary goods to local producers and adjacent customers. A Water Mill or Wind Mill can supply only one Granary.
    * +1 Production and +1 Gold from the local stage 3 and stage 4 buildings, providing +1 of the Quarter's main yield to each in return.
+      * Magnus’s [[design/gameplay-integrations#governor-promotions|Division of Labour]] adds 2 Production to the stage 2 building for each of these sales.
    * +1 Production and +1 Gold from each adjacent customer building, and +1 of the customer's designated yield in return.
       * At the required technology or civic, a customer adjacent to a supplied stage 2 building establishes a Service.
       * The Service grants its benefit and adds one Citizen slot unless the host is the City Center.
@@ -200,7 +201,7 @@ Procures intermediary goods from a stage 2 supplier in the Quarter and various S
 * Stage 4 buildings sell specialty goods to select customers, including certain Wonders. Each customer receives the Quarter's main yield or a yield specific to its use of the goods.
 
    * +1 Production and +1 Gold from each adjacent customer building or Wonder for every 5 Citizens in its city, and +1 of the customer's designated yield in return.
-      * Both sides of the sale use the **customer city's population**. Count each customer separately.
+      * Both sides of the sale use the **customer city's population**. Count each customer separately. With Reyna’s [[design/gameplay-integrations#governor-promotions|Conspicuous Consumption]] in the customer city, both sides earn their yields for every 3 Citizens instead of every 5.
       * At the required technology or civic, the designated customer establishes a Service if the stage 4 building is supplied with both Base and Specialty Materials.
       * The Service grants its benefit and adds one Citizen slot unless the host is a Wonder.
       * The Service also provides +1 Great Person point per turn of the relevant type.
@@ -213,6 +214,8 @@ Procures intermediary goods from a stage 2 supplier in the Quarter and various S
 ## Stage 5: Services
 
 Services are the capstones of well-planned supply chains and represent how a stable goods economy enables a service economy. Services are implemented as an invisible building granted in the adjacent customer district once the appropriate supplier, customer, era unlock, and material-supply requirements are all met.
+
+Pingala’s [[design/gameplay-integrations#governor-promotions|Great Exhibitions]] grants +5 Tourism for each active Service hosted in his city. Services at Wonders count too.
 
 The customer building defines the destination and theme of the Service, while the supplied Quarter defines the industry that makes it viable. For example, a supplied Café can support:
 

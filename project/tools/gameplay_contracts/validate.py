@@ -194,6 +194,20 @@ def policies(db, spec, md, loc, grand):
     expect("promotion benefits", dict(db.execute("""SELECT GovernorPromotionType,Value
         FROM GovernorPromotionModifiers JOIN ModifierArguments USING(ModifierId) WHERE Name='Key'""")),
         {"GOVERNOR_PROMOTION_" + k: v for k,v in spec["governors"].items()})
+    for key, prop in spec["governors"].items():
+        promo = "GOVERNOR_PROMOTION_" + key
+        expect("replacement " + key, values(db, "SELECT ModifierId FROM GovernorPromotionModifiers WHERE GovernorPromotionType=?", promo), ["MOD_" + prop])
+        name = loc["LOC_" + promo + "_NAME"]
+        expect(name + " description", bool(loc["LOC_" + promo + "_DESCRIPTION"]), True)
+        expect(name + " promotion", "| **" + name + "** |" in md, True)
+    tourism = list(db.execute("""SELECT P.Value, CAST(A.Value AS INTEGER) FROM TraitModifiers T
+        JOIN Modifiers M USING(ModifierId) JOIN ModifierArguments A USING(ModifierId)
+        JOIN RequirementSetRequirements R ON R.RequirementSetId=M.SubjectRequirementSetId
+        JOIN RequirementArguments P USING(RequirementId)
+        WHERE T.TraitType='TRAIT_LEADER_MAJOR_CIV' AND M.ModifierType='MODIFIER_PLAYER_DISTRICTS_ADJUST_TOURISM_CHANGE'
+        AND M.ModifierId LIKE 'MOD_CSC_CARD_EXHIBITION_%' AND P.Name='PropertyName' AND A.Name='Amount'"""))
+    expect("Great Exhibitions local Tourism", sorted(tourism),
+           sorted((f"CSC_EXHIBITED_SERVICES_BIT_{1<<i}", 5 * (1<<i)) for i in range(8)))
     expect("policy cards", set(values(db, "SELECT PolicyType FROM Policies")),
            {"POLICY_CSC_" + k for k in spec["industry"]})
     industry = spec["industry"]
@@ -240,8 +254,6 @@ def policies(db, spec, md, loc, grand):
         elif key == "NATIONAL_MARKET":
             # Eligibility lives in the common route evaluator. No additive payments.
             expected = {}
-        elif key == "GREAT_EXHIBITIONS":
-            expected = {f"EXHIBITION_{1<<i}": (card["tourism"] * (1<<i), None) for i in range(8)}
         elif key == "MECHANICS_INSTITUTES":
             expected = {f"INSTITUTE_{1<<i}": (card["science"] * (1<<i), "YIELD_SCIENCE") for i in range(8)}
         else:

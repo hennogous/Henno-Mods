@@ -135,6 +135,16 @@ assert.equal(integrations.parent, undefined)
 assert.deepEqual(integrations.sections.map(s => s.anchor), [
   "pantheons", "eurekas-and-inspirations", "economic-policies", "governor-promotions", "great-people", "historic-moments",
 ])
+const gameplay = load(read("design/gameplay-integrations/index.html"))
+const cards = gameplay("#economic-policies").nextAll(".table").first().find("tbody tr")
+const promotions = gameplay("#governor-promotions").nextAll(".table").first().find("tbody tr")
+assert.equal(cards.length, 7)
+assert.doesNotMatch(cards.text(), /Great Exhibitions/)
+assert.equal(promotions.length, 4)
+for (const name of ["Putting-Out System", "Division of Labour", "Conspicuous Consumption", "Great Exhibitions"])
+  assert(promotions.text().includes(name), "Missing Governor promotion " + name)
+assert.doesNotMatch(read("design/supply-chain-framework/stage-3/index.html"), /Conspicuous Consumption/)
+assert.match(read("design/supply-chain-framework/stage-4/index.html"), /Conspicuous Consumption/)
 const oldExtras = ["reference"]
 if (!fs.existsSync("dist/INDEX.HTML")) oldExtras.push("Extras")
 for (const folder of oldExtras) {

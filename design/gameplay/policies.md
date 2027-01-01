@@ -11,27 +11,28 @@ Your choice of policy determines who gains most from a sale. A Cotton Plantation
 | **Industrial Schools** | The Enlightenment | Quarter buildings gain +1 of their Quarter’s main yield for each Materials purchase. |
 | **National Market** | Civil Engineering | Domestic Trade Routes can import specialty goods even when the origin city has the corresponding Quarter. |
 | **Mechanics’ Institutes** | Urbanization | +2 Science per district hosting at least one active Service. |
-| **Great Exhibitions** | Cultural Heritage | +3 Tourism per active Service. |
 
 ### How the bonuses add up
 
 * A Textile Workshop buying Cotton and a Fashion House buying Silk earn 2 extra Culture between them with Industrial Schools. Base and Specialty Materials both count. An Industry or Corporation still makes one sale per buyer.
 * A Market buying bread from two adjacent Bakeries gains 2 Amenities with Market Rights. The Bakeries can be in different cities.
 * National Market lets two cities with Tailors’ Quarters trade fashion. The exporting Fashion House still needs local supplies. Ordinary restrictions on clothing and flour remain in place.
-* A Holy Site hosting a Sacristan and an Incense Bearer earns 2 Science with Mechanics’ Institutes. Those two Services generate 6 Tourism with Great Exhibitions. A Service at a Wonder earns Tourism, but the Wonder does not count as a host district for Science.
+* A Holy Site hosting a Sacristan and an Incense Bearer earns 2 Science with Mechanics’ Institutes. Both Services share one district. A Service at a Wonder earns no Science from this policy.
 
 ## Governor promotions
 
-Three promotions gain an additional benefit while the Governor is established. Their usual benefits still apply.
+Four promotions replace their standard effects. Each applies only in the city where the Governor is established. Moving the Governor ends the benefit in the old city.
 
-| Governor | Promotion | Additional effect |
-| --- | --- | --- |
-| **Liang** | Zoning Commissioner | **Putting-Out System** lets Quarter buildings buy Materials from improvements up to two tiles away. |
-| **Magnus** | Industrialist | **Division of Labour** gives Stage 2 buildings +2 Production for each sale within their own Quarter. |
-| **Reyna** | Tax Collector | **Court Patronage** doubles the yields customers receive from specialty goods purchases in this city. |
+| Governor | Promotion | Replaces | Effect |
+| --- | --- | --- | --- |
+| Liang | **Putting-Out System** | Zoning Commissioner | Quarter buildings can buy Materials from improvements up to two tiles away. |
+| Magnus | **Division of Labour** | Industrialist | Stage 2 buildings gain +2 Production per sale within their own Quarter. |
+| Reyna | **Conspicuous Consumption** | Tax Collector | Customers buy specialty goods for every 3 Citizens instead of every 5. |
+| Pingala | **Great Exhibitions** | Curator | +5 Tourism per active Service, including Services at Wonders. |
 
-Liang’s extra reach applies to purchases. Adjacency bonuses, Services and exports still require adjacent tiles. Moving her ends the extra purchases.
+### Choosing a city
 
-A Mill selling flour to a Bakery and a Café earns 4 extra Production under Magnus. Deliveries to a Granary or a Trader do not count.
-
-Establish Reyna in the customer city. At 10 Citizens an Amphitheater buying from a Fashion House receives 4 Culture instead of 2. The Fashion House earns its usual Production and Gold.
+* **Liang** can connect a Mill to a Wheat Farm two tiles away. The Farm and Mill both earn their usual yields from the sale. Adjacency bonuses, Services and exports still require adjacent tiles.
+* **Magnus** rewards a Mill that supplies both a Bakery and a Café with 4 extra Production. Deliveries to a Granary or a Trader do not count.
+* **Reyna** belongs in the customer city. At 15 Citizens an Amphitheater buys five times from an adjacent Fashion House instead of three. It earns 5 Culture and the Fashion House earns 5 Production and 5 Gold, even across a city boundary. The price per sale stays the same.
+* **Pingala** rewards each active Service separately. The Sacristan and Incense Bearer in a single Holy Site generate 10 extra Tourism together. A second supplier for the same Service adds no further Tourism from this promotion.

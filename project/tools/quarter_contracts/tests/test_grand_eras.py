@@ -193,13 +193,12 @@ class GrandErasTests(unittest.TestCase):
             "POLICY_CSC_INDUSTRIAL_SCHOOLS": "CIVIC_THE_ENLIGHTENMENT",
             "POLICY_CSC_NATIONAL_MARKET": "CIVIC_CIVIL_ENGINEERING",
             "POLICY_CSC_MECHANICS_INSTITUTES": "CIVIC_URBANIZATION",
-            "POLICY_CSC_GREAT_EXHIBITIONS": "CIVIC_CULTURAL_HERITAGE",
         }
         db.executemany("DELETE FROM Policies WHERE PolicyType=?", [(card,) for card in expected])
         for path in ("Lua_UI/Adjacencies/CSC_AdjacencySchema.sql", "Data/CSC_Policies.sql"):
             db.executescript((ROOT / "Civ Supply Chains" / path).read_text(encoding="utf-8-sig"))
-        unlocks = """SELECT PolicyType,COALESCE(PrereqCivic,PrereqTech) FROM Policies
-            WHERE PolicyType IN (?,?,?,?,?,?,?,?) AND (PrereqCivic IS NULL) != (PrereqTech IS NULL)"""
+        unlocks = f"""SELECT PolicyType,COALESCE(PrereqCivic,PrereqTech) FROM Policies
+            WHERE PolicyType IN ({','.join('?' for _ in expected)}) AND (PrereqCivic IS NULL) != (PrereqTech IS NULL)"""
         self.assertEqual(dict(db.execute(unlocks, tuple(expected))), expected)
         db.executescript((ROOT / "Civ Supply Chains/ModSupport/ModSupport_6T.sql").read_text(encoding="utf-8-sig"))
         expected["POLICY_CSC_MARKET_RIGHTS"] = "CIVIC_6T_MERCHANT_LEAGUES"

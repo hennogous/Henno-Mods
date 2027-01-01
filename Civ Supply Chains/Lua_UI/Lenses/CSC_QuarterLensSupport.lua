@@ -451,7 +451,18 @@ function S.GetFlowLinks(key, entries)
             local owner = VisibleOwner(plot, playerID)
             local producerBuildings = owner and buildings(plot, owner)
             if producerBuildings then
-                for _, adjacent in ipairs(Map.GetAdjacentPlots(plot:GetX(), plot:GetY())) do
+                -- Liang extends purchases only. Distant venues never become
+                -- customers, and Service focus still traces adjacent supply.
+                local sites = Map.GetAdjacentPlots(plot:GetX(), plot:GetY())
+                if plot:GetProperty("CSC_PUTTING_OUT") == 1 then
+                    for _, supplier in ipairs(CSC_Adjacency.PlotsInBand(plot, 2, 2)) do
+                        local candidate = byPlot[supplier:GetIndex()]
+                        if candidate and (candidate.readyStyle == "BASE" or candidate.readyStyle == "SPEC") then
+                            sites[#sites + 1] = supplier
+                        end
+                    end
+                end
+                for _, adjacent in ipairs(sites) do
                     local neighbor = byPlot[adjacent:GetIndex()]
                     -- Cross-city exchanges are legal within one civilization.
                     -- Goods Providers grant adjacency only, without an arrow.
@@ -650,6 +661,10 @@ local function QuarterFocus(selection, data)
     for _, adjacent in ipairs(Map.GetAdjacentPlots(plot:GetX(), plot:GetY())) do
         local adjacentIndex = adjacent:GetIndex()
         if data.quarterNeighbors[adjacentIndex] then plots[adjacentIndex] = true end
+    end
+    -- Include actual second-ring purchases without extending the placement halo.
+    for _, link in ipairs(data.links) do
+        if link.target == index and link.kind ~= "SALE" then plots[link.source] = true end
     end
     local focus = {index = index, plots = plots, isQuarter = true}
     data.focusByQuarter[index] = focus

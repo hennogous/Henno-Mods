@@ -257,6 +257,7 @@ local mapEvents = {
     "DistrictAddedToMap", "DistrictBuildProgressChanged", "DistrictPillaged", "DistrictRemovedFromMap",
     "BuildingAddedToMap", "BuildingChanged", "BuildingRemovedFromMap", "BuildingPillaged",
     "TechCompleted", "CivicCompleted", "LocalPlayerTurnBegin",
+    "GovernorAssigned", "GovernorChanged", "GovernorPromoted", "GovernorEstablished", "GovernorEjected",
 }
 local serviceEvents = {"CityNameChanged", "CityPopulationChanged", "GovernmentPolicyChanged"}
 

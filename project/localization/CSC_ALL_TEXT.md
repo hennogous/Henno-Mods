@@ -110,11 +110,31 @@ Mechanics’ Institutes
 ## LOC_POLICY_CSC_MECHANICS_INSTITUTES_DESCRIPTION
 +2 [ICON_Science] Science per district hosting at least one active Service.
 
-## LOC_POLICY_CSC_GREAT_EXHIBITIONS_NAME
+### Governor promotions
+
+## LOC_GOVERNOR_PROMOTION_ZONING_COMMISSIONER_NAME
+Putting-Out System
+
+## LOC_GOVERNOR_PROMOTION_ZONING_COMMISSIONER_DESCRIPTION
+Quarter buildings in this city can buy Materials from up to two tiles away. Services and exports still require adjacent Materials.
+
+## LOC_GOVERNOR_PROMOTION_RESOURCE_MANAGER_INDUSTRIALIST_NAME
+Division of Labour
+
+## LOC_GOVERNOR_PROMOTION_RESOURCE_MANAGER_INDUSTRIALIST_DESCRIPTION
+Stage 2 buildings in this city gain +2 [ICON_Production] Production per sale within their own Quarter.
+
+## LOC_GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR_NAME
+Conspicuous Consumption
+
+## LOC_GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR_DESCRIPTION
+Customers in this city buy specialty goods for every 3 [ICON_Citizen] Citizens instead of every 5. Both sides earn the extra yields.
+
+## LOC_GOVERNOR_PROMOTION_MERCHANT_CURATOR_NAME
 Great Exhibitions
 
-## LOC_POLICY_CSC_GREAT_EXHIBITIONS_DESCRIPTION
-+3 [ICON_Tourism] Tourism per active Service.
+## LOC_GOVERNOR_PROMOTION_MERCHANT_CURATOR_DESCRIPTION
++5 [ICON_Tourism] Tourism per active Service in this city, including Services at Wonders.
 
 ### Historic Moments
 
@@ -146,14 +166,3 @@ Grapes
 
 ## LOC_CSC_AI_PLACEMENT_NAME
 Supply Chain Planning
-
-## Governor promotion additions
-mode: raw
-
--- Retain the localized promotion and any wording from earlier integrations.
-UPDATE LocalizedText SET Text = Text || '[NEWLINE][NEWLINE]Putting-Out System allows Quarter buildings in this city to buy Materials from up to two tiles away. Services and exports still require adjacent Materials.'
-WHERE Language = 'en_US' AND Tag = 'LOC_GOVERNOR_PROMOTION_ZONING_COMMISSIONER_DESCRIPTION';
-UPDATE LocalizedText SET Text = Text || '[NEWLINE][NEWLINE]Division of Labour gives Stage 2 buildings +2 [ICON_Production] Production per sale within their own Quarter.'
-WHERE Language = 'en_US' AND Tag = 'LOC_GOVERNOR_PROMOTION_RESOURCE_MANAGER_INDUSTRIALIST_DESCRIPTION';
-UPDATE LocalizedText SET Text = Text || '[NEWLINE][NEWLINE]Court Patronage doubles the yields customers in this city receive from specialty goods purchases.'
-WHERE Language = 'en_US' AND Tag = 'LOC_GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR_DESCRIPTION';
