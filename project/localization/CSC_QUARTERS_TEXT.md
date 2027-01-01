@@ -175,7 +175,9 @@ Adjacency bonuses
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_QUARTERS_CHAPTER_ADJACENCIES_PARA_1
 - [ICON_Bullet] +1 [ICON_Production] Production from each adjacent [ICON_CSC_BASE] Base or [ICON_CSC_SPEC] Specialty Materials resource in this supply chain.
-- [ICON_Bullet] +1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Sales District, and +1 of the Quarter's main yield in return. [ICON_Bullet] The [ICON_Gold] Gold represents a guild's charter fee. The return yield can vary with the goods sold. For example, a Harbor receives +1 [ICON_Production] Production from the Tailors' Quarter. [ICON_Bullet] The Commercial Hub is a [ICON_CSC_SALES] Sales District for every Quarter because the Market buys all consumer goods. Unique districts count as the districts they replace.
+- [ICON_Bullet] +1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Sales District, and +1 of the Quarter's main yield in return.
+- [ICON_Bullet] The [ICON_Gold] Gold represents a guild's charter fee. The return yield can vary with the goods sold. For example, a Harbor receives +1 [ICON_Production] Production from the Tailors' Quarter.
+- [ICON_Bullet] The Commercial Hub is a [ICON_CSC_SALES] Sales District for every Quarter because the Market buys all consumer goods. Unique districts count as the districts they replace.
 - With City Lights:
 - [ICON_Bullet] +1 [ICON_Production] Production from each adjacent [ICON_CSC_GOODS] Rural Community, and +1 of the Quarter's main yield in return.
 - [ICON_Bullet] +1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Urban Borough, and +1 of the Quarter's main yield in return.

@@ -437,11 +437,16 @@ class BuildingDescriptionVariantTests(unittest.TestCase):
         actual = []
         for chapter in chapters:
             entry = texts["LOC_PEDIA_CONCEPTS_PAGE_CSC_" + chapter + "_PARA_1"]
-            actual.extend(line.removeprefix("[ICON_Bullet] ") for line in entry.split("[NEWLINE]")
-                          if "in return." in line)
+            for line in entry.split("[NEWLINE]"):
+                if "in return." not in line:
+                    continue
+                exchange = line.removeprefix("[ICON_Bullet] ")
+                self.assertTrue(" from " in exchange and exchange.endswith(" in return."),
+                                f"{chapter}: put each exchange on its own Markdown bullet in "
+                                f"project/localization/CSC_QUARTERS_TEXT.md: {exchange}")
+                actual.append(exchange)
         expected = [game_icons(line.strip()[2:])
                     for line in page.splitlines() if line.strip().startswith("* ") and "in return." in line]
-        self.assertTrue(all(" from " in line and line.endswith(" in return.") for line in actual))
         self.assertEqual(actual, expected)
 
     def test_material_buyers_show_both_sides_and_mode_totals(self):

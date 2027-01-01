@@ -55,5 +55,5 @@ FROM CSC_QuarterConstructionPenalties;
 INSERT OR IGNORE INTO CivilopediaPageChapterParagraphs
         (   SectionId,   PageId,   ChapterId,   Paragraph,   SortIndex   )
 SELECT DISTINCT 'DISTRICTS', DistrictType, 'CSCCONSTRUCTION',
-        'LOC_PEDIA_CONCEPTS_PAGE_CSC_QUARTERS_CHAPTER_CONTENT_PARA_2', 1
+        'LOC_PEDIA_CONCEPTS_PAGE_CSC_QUARTERS_CHAPTER_CONSTRUCTION_PARA_1', 1
 FROM CSC_QuarterConstructionPenalties;

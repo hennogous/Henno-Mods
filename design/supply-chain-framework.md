@@ -109,16 +109,16 @@ Adjacency bonuses are initially used to abstractly represent the interaction bet
    * These flat yields help small cities and reflect the Quarter's potential for production and trade.
    * District adjacencies are bi-directional in order to guide the placement of both the Quarter and other districts, as adjacent districts are key to productive Quarters once the later stages of the supply chain are constructed.
 
+   * +1 Production from every 2 adjacent River segments. The Bakers' Quarter requires a Water Mill for this bonus, while a Wind Mill grants +1 Production on Hills instead.
    * +1 Production from each adjacent Base or Specialty Materials resource in this supply chain.
       * Both improved and unimproved resources count.
    * +1 Gold from each adjacent Sales District, and +1 of the Quarter's main yield in return.
       * The Gold represents a guild's charter fee. The return yield can vary with the goods sold. For example, a Harbor receives +1 Production from the Tailors' Quarter.
       * The Commercial Hub is a Sales District for every Quarter because the Market buys all consumer goods. Unique districts count as the districts they replace.
-    * With City Lights:
-       * +1 Production from each adjacent Rural Community, and +1 of the Quarter's main yield in return.
-       * +1 Gold from each adjacent Urban Borough, and +1 of the Quarter's main yield in return.
+   * With City Lights:
+      * +1 Production from each adjacent Rural Community, and +1 of the Quarter's main yield in return.
+      * +1 Gold from each adjacent Urban Borough, and +1 of the Quarter's main yield in return.
    * +1 Production from each adjacent Quarter that supplies goods this Quarter needs, and +1 Gold in return.
-   * +1 Production from every 2 adjacent River segments. The Bakers' Quarter requires a Water Mill for this bonus, while a Wind Mill grants +1 Production on Hills instead.
 
 #### 2. Transactions
 

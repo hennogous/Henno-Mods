@@ -65,9 +65,29 @@ class QuarterConstructionTests(unittest.TestCase):
             WHERE SectionId='DISTRICTS' AND ChapterId='CSCCONSTRUCTION'
         """).fetchall()
         self.assertCountEqual([page for page, _ in pages], TYPES)
-        for _, body in pages:
-            self.assertIn("-33%", body)
-            self.assertIn("-50%", body)
+        # Districts reuse the concept chapter. Its prose describes effective
+        # costs, while test_city_rates_in_every_order checks the actual rates.
+        for page, body in pages:
+            self.assertRegex(body, r"\b60\b", page)
+            self.assertRegex(body, r"\b30\b", page)
+
+    def test_overview_chapters_match_localization(self):
+        # Native Simple pages discover their text by layout chapter ID.
+        # A renamed chapter can otherwise silently disappear from the game.
+        layout = source("Text/CSC_QUARTERS_PEDIA.sql")
+        for statement in re.findall(r"INSERT OR REPLACE INTO CivilopediaPageLayoutChapters\b[^;]+;", layout):
+            self.db.execute(statement)
+        registered = set(self.db.execute("""
+            SELECT substr(PageLayoutId, length('CSC_OVERVIEW_')+1), ChapterId
+            FROM CivilopediaPageLayoutChapters WHERE PageLayoutId GLOB 'CSC_OVERVIEW_*'
+        """))
+        localized = {tuple(tag.removeprefix("LOC_PEDIA_CONCEPTS_PAGE_CSC_")
+                           .removesuffix("_TITLE").split("_CHAPTER_"))
+                     for tag, in self.db.execute("""
+                         SELECT Tag FROM LocalizedText
+                         WHERE Tag GLOB 'LOC_PEDIA_CONCEPTS_PAGE_CSC_*_CHAPTER_*_TITLE'
+                     """)}
+        self.assertEqual(registered, localized)
 
     def test_city_rates_in_every_order(self):
         rows = self.db.execute("""
