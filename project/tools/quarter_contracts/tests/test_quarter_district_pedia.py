@@ -60,6 +60,9 @@ class QuarterDistrictPediaTests(unittest.TestCase):
                 Compare = function(a, b) if a == b then return 0 elseif a < b then return -1 else return 1 end end,
             }
             function GetChapterBody() return { 'Stock chapter' } end
+            function AddChapter() return 'stock' end
+            function AddParagraphs() return 'stock' end
+            function ResetPageContent() return 'reset' end
             SetPlayer('ROME', 'TRAJAN')
         """)
         self.lua.globals().include = lambda name: self.lua.execute(
@@ -69,6 +72,56 @@ class QuarterDistrictPediaTests(unittest.TestCase):
     def chapter(self, page, chapter):
         result = self.lua.globals().GetChapterBody("DISTRICTS", page, chapter)
         return result[1] if result else None
+
+    def test_hanging_indents_in_both_columns_and_reset(self):
+        self.lua.execute("""
+            local key = 'LOC_PEDIA_CONCEPTS_PAGE_CSC_QUARTERS_CHAPTER_CONSTRUCTION_PARA_1'
+            local title = 'LOC_CSC_QUARTER_CONSTRUCTION_TITLE'
+            local section, page = 'CONCEPTS', 'CSC_QUARTERS'
+            function GetCurrentPage() return section, page end
+            function AddHeader(h) assert(h == title) end
+            function AddParagraph(k) assert(k == 'plain') end
+            Locale.Lookup = function(k)
+                assert(k == key)
+                return '[ICON_Bullet] Long rule[NEWLINE][COLOR:DarkBlue]    [ICON_Bullet][ENDCOLOR] Note'
+            end
+            local rows, group = {}, nil
+            Controls = {LeftColumnStack = {}, PageChaptersStack = {}}
+            InstanceManager = {}
+            function InstanceManager:new(style, root)
+                local pool = {}
+                function pool:ResetInstances() rows = {} end
+                function pool:GetInstance(parent)
+                    if root == 'Root' then
+                        group = {parent = parent, SetSizeY = function(self,y) self.height = y end}
+                        return {Root = group, TextStack = {SetHide = function() end}}
+                    end
+                    assert(parent == group)
+                    local c = {}
+                    function c:SetOffsetVal(x,y) self.x, self.y = x,y end
+                    function c:SetWrapWidth(w) self.right = self.x + w end
+                    function c:SetText(text) rows[text] = self end
+                    function c:GetSizeY() return self == rows['Long rule'] and 34 or 17 end
+                    return {Paragraph = c}
+                end
+                return pool
+            end
+            local function check(parent, right)
+                assert(group.parent == parent and group.height == 51)
+                assert(rows.Note.x > rows['Long rule'].x and rows.Note.y == 34)
+                assert(rows.Note.right == right and rows['Long rule'].right == right)
+                assert(ResetPageContent() == 'reset' and not next(rows))
+            end
+            AddParagraphs({key, 'plain'})
+            check(Controls.PageChaptersStack, 712)
+            section, page = 'DISTRICTS', 'DISTRICT_CSC_TAILORS_QUARTER'
+            AddChapter(title, {key})
+            check(Controls.LeftColumnStack, 440)
+            assert(AddChapter('Materials', {'[ICON_BULLET] Cotton'}) == 'stock')
+            section, page = 'BUILDINGS', 'BUILDING_LIBRARY'
+            assert(AddChapter('History', {key}) == 'stock')
+            assert(AddParagraphs({key}) == 'stock')
+        """)
 
     def test_base_lists_use_tags_and_leave_other_chapters_to_stock_renderer(self):
         self.lua.execute("""

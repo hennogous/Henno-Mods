@@ -82,12 +82,98 @@ function GetChapterBody(sectionId, pageId, chapterId)
     return { table.concat(lines, "[NEWLINE]") }
 end
 
+-- The stock renderer puts the entire paragraph in one Label. For CSC's
+-- framework lists, keep a paragraph-sized container in the native stack and
+-- give each bullet a separate label. The game still wraps the text, including
+-- its icons, at the width of the corresponding CivilopediaScreen.xml template.
+local listGroups, listLabels = nil, {}
+local resetPageContent = ResetPageContent
+function ResetPageContent()
+    for _, pool in pairs(listLabels) do pool:ResetInstances() end
+    if listGroups then listGroups:ResetInstances() end
+    return resetPageContent()
+end
+
+local function DrawList(text, narrow)
+    local stack = narrow and Controls.LeftColumnStack or Controls.PageChaptersStack
+    local style = narrow and "CivilopediaLeftColumnChapterParagraph" or "CivilopediaChapterParagraph"
+    local width = narrow and 420 or 692
+    -- Reuse the game's plain container, hiding its built-in heading and body.
+    -- Keep our pools separate so an ordinary page never inherits these offsets.
+    listGroups = listGroups or InstanceManager:new("CivilopediaLeftColumnHeaderBody", "Root", Controls.PageChaptersStack)
+    listLabels[style] = listLabels[style] or InstanceManager:new(style, "Paragraph", stack)
+    local group = listGroups:GetInstance(stack)
+    group.TextStack:SetHide(true)
+    local y = 0
+    local function label(str, x)
+        local control = listLabels[style]:GetInstance(group.Root).Paragraph
+        control:SetOffsetVal(20 + x, y)
+        control:SetWrapWidth(width - x)
+        control:SetText(str)
+        return control:GetSizeY()
+    end
+
+    local gap = label(" ", 0)
+    for line in (text .. "\n"):gmatch("([^\n]*)\n") do
+        if line == "" then
+            y = y + gap
+        else
+            -- The indented bullet already in the localization doubles as
+            -- the fallback for UIs that render these chapters themselves.
+            local x = 0
+            local body = line:match("^%[ICON_Bullet%]%s*(.*)")
+            if not body then
+                body = line:match("^%[COLOR:DarkBlue%]%s+%[ICON_Bullet%]%[ENDCOLOR%]%s*(.*)")
+                if body then x = 14 end
+            end
+            if body then
+                label("[ICON_Bullet]", x)
+                x = x + 24
+            end
+            y = y + label(body or line, x)
+        end
+    end
+    group.Root:SetSizeY(y)
+end
+
+local function DrawListChapter(header, paragraphs)
+    if type(paragraphs) ~= "table" then return false end
+    local section, page = GetCurrentPage()
+    local overview = section == "CONCEPTS" and page:match("^CSC_")
+    -- The three Quarter district pages reuse the overview's construction text.
+    if not overview and not (section == "DISTRICTS" and header == "LOC_CSC_QUARTER_CONSTRUCTION_TITLE") then
+        return false
+    end
+    local lists = {}
+    for i, key in ipairs(paragraphs) do
+        if key:match("^LOC_PEDIA_CONCEPTS_PAGE_CSC_") then
+            local text = Locale.Lookup(key)
+            if text:find("[ICON_Bullet]", 1, true) then
+                lists[i] = text:gsub("%[NEWLINE%]", "\n")
+            end
+        end
+    end
+    if not next(lists) then return false end
+    if header then AddHeader(header) end
+    for i, key in ipairs(paragraphs) do
+        if lists[i] then DrawList(lists[i], not overview) else AddParagraph(key) end
+    end
+    return true
+end
+
+-- Simple pages use AddParagraphs directly when the banner is also the title.
+local addParagraphs = AddParagraphs
+function AddParagraphs(paragraphs)
+    if not DrawListChapter(nil, paragraphs) then return addParagraphs(paragraphs) end
+end
+
 -- The native Building layout (also used by wonders) passes Buildings.Description
 -- directly to AddChapter before reading its registered chapters. Substitute
 -- just our text keys here, leaving the full production tooltip, the vanilla
 -- description and any other mod's additions untouched.
 local addChapter = AddChapter
 function AddChapter(header, paragraphs)
+    if header and DrawListChapter(header, paragraphs) then return end
     if header == "LOC_UI_PEDIA_DESCRIPTION" and type(paragraphs) == "string"
         and paragraphs:find("_TAILORS_", 1, true) then
         local section, page = GetCurrentPage()
