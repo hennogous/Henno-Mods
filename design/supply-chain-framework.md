@@ -167,7 +167,7 @@ Procures intermediary goods from a stage 2 supplier in the Quarter, and processe
 
    * +0.1 Production and +0.1 Gold from each adjacent Market or other eligible customer building per Citizen in its city, and +0.1 of the Quarter's main yield per Citizen to that city in return.
       * Unique buildings count as the buildings they replace at every stage.
-      * Both sides of the sale use the **customer city's population**. Count each customer separately.
+      * Both sides of the sale use the **customer city's population**. Count each customer separately. With Reyna’s [[design/gameplay-integrations#governor-promotions|Consumer Credit]] in the customer city, the customer receives +100% of the Quarter’s main yield and the supplier receives +100% Production. Gold stays the same.
       * At the required technology or civic, the designated customer establishes a Service if the stage 3 building is supplied.
       * The Service grants its benefit and adds one Citizen slot to the customer district.
       * The Service also provides +1 Great Person point per turn of the relevant type.
@@ -201,7 +201,7 @@ Procures intermediary goods from a stage 2 supplier in the Quarter and various S
 * Stage 4 buildings sell specialty goods to select customers, including certain Wonders. Each customer receives the Quarter's main yield or a yield specific to its use of the goods.
 
    * +1 Production and +1 Gold from each adjacent customer building or Wonder for every 5 Citizens in its city, and +1 of the customer's designated yield in return.
-      * Both sides of the sale use the **customer city's population**. Count each customer separately. With Reyna’s [[design/gameplay-integrations#governor-promotions|Conspicuous Consumption]] in the customer city, both sides earn their yields for every 3 Citizens instead of every 5.
+      * Both sides of the sale use the **customer city's population**. Count each customer separately.
       * At the required technology or civic, the designated customer establishes a Service if the stage 4 building is supplied with both Base and Specialty Materials.
       * The Service grants its benefit and adds one Citizen slot unless the host is a Wonder.
       * The Service also provides +1 Great Person point per turn of the relevant type.
@@ -215,7 +215,7 @@ Procures intermediary goods from a stage 2 supplier in the Quarter and various S
 
 Services are the capstones of well-planned supply chains and represent how a stable goods economy enables a service economy. Services are implemented as an invisible building granted in the adjacent customer district once the appropriate supplier, customer, era unlock, and material-supply requirements are all met.
 
-Pingala’s [[design/gameplay-integrations#governor-promotions|Great Exhibitions]] grants +5 Tourism for each active Service hosted in his city. Services at Wonders count too.
+Pingala’s [[design/gameplay-integrations#governor-promotions|Great Exhibitions]] grants +5 Tourism for each distinct specialty good produced locally or imported by an outgoing Trade Route. Multiple sources of the same good count once. See the collection in City Details under City Breakdown.
 
 The customer building defines the destination and theme of the Service, while the supplied Quarter defines the industry that makes it viable. For example, a supplied Café can support:
 

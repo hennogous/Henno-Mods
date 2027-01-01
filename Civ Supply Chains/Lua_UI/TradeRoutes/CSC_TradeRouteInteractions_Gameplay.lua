@@ -5,6 +5,7 @@ local REVISION = "CSC_TRADE_ROUTE_REVISION";
 -- This shared schema is also the mutation order. Bit flags are derived here rather
 -- than trusted as independent UI input. Each channel declares its counter width.
 include("CSC_TradeRouteCore");
+include("CSC_ExhibitionGoods");
 local definitions,problem=CSC_TradeRouteCore.ReadDefinitions(GameInfo);
 if not definitions then print('CSC_ROUTE_RECEIVER_UNAVAILABLE '..tostring(problem));return;end
 CSC_TradeRouteCore.BindResearch(definitions,GameInfo);
@@ -20,6 +21,16 @@ function ExposedMembers.CSC_ReadDomesticRouteGate(playerID, channelID)
     if not channel or not channel.domesticProperty or not player then return 0; end
     return player:GetProperty(channel.domesticProperty) or 0;
 end
+-- Direct building pillage and repair do not reliably emit BuildingChanged
+-- in the UI. Only invalidate its observation here. The host still sends the
+-- full revision-checked operation and gameplay never consumes a UI return.
+if GameEvents.BuildingPillageStateChanged then
+    GameEvents.BuildingPillageStateChanged.Add(function()
+        local routes = ExposedMembers.CSC_TradeRoutes
+        if routes and routes.RequestPillageRefresh then routes.RequestPillageRefresh() end
+    end)
+end
+
 local function integer(value)
     return type(value) == "number" and value >= 0 and value <= 2147483647 and value == math.floor(value);
 end
@@ -98,6 +109,7 @@ function CSC_SetBakersTradeRouteProperties(senderID, parameters)
             end
         end
     end
+    if CSC_ExhibitionGoods then CSC_ExhibitionGoods.Publish(city, plot); end
     -- Publish acknowledgement only after all flag writes; duplicates with this
     -- revision become no-ops on every peer, independent of UI event timing.
     set(city, REVISION, parameters.Revision + 1);

@@ -239,6 +239,21 @@
       {
         "tag": "Criteria",
         "attributes": {
+          "id": "NoBetterTradeScreenMod"
+        },
+        "children": [
+          {
+            "tag": "ModInUse",
+            "attributes": {
+              "inverse": "1"
+            },
+            "text": "8d4fa23a-ef43-440c-8422-2bec11f8f5d7"
+          }
+        ]
+      },
+      {
+        "tag": "Criteria",
+        "attributes": {
           "id": "BetterTradeScreenMod"
         },
         "children": [
@@ -1103,6 +1118,7 @@
           "Lua_UI/Lenses/CSC_QuarterLensSupport.lua",
           "Lua_UI/Lenses/PlotInfo_CSC_QuarterPlacement.lua",
           "Lua_UI/Notifications_Suk_MCUIS/CSC_ServicePresentation.lua",
+          "Lua_UI/Lenses/CSC_RaisedFlows.lua",
           "Lua_UI/Lenses/CSC_QuarterServicePins.lua",
           "Lua_UI/Lenses/CSC_BakersPlacementTerrain.lua",
           "Lua_UI/Lenses/CSC_QuarterTooltip.lua",
@@ -1114,6 +1130,7 @@
           "Textures/Moment_CSC_ThrivingBakers.dds",
           "Textures/Moment_CSC_ThrivingTailors.dds",
           "Textures/Moment_CSC_ThrivingApothecaries.dds",
+          "Textures/CSC_RaisedChevrons.dds",
           "Textures/CSC_ServiceMedallion.dds",
           "Textures/CSC_QuarterLensBacking.dds",
           "Textures/CSC_QuarterLensBackingGray.dds",
@@ -1122,6 +1139,8 @@
           "Textures/CSC_Pantheons_64.dds",
           "Textures/CSC_Pantheons_256.dds",
           "Lua_UI/TradeRoutes/CSC_TradeRouteCore.lua",
+          "Lua_UI/TradeRoutes/CSC_ExhibitionGoods.lua",
+          "Lua_UI/TradeRoutes/CSC_ExhibitionSupport.lua",
           "Lua_UI/TradeRoutes/CSC_TradeRouteFacts.lua"
         ],
         "properties": {
@@ -1414,6 +1433,29 @@
         },
         "files": [
           "Lua_UI/ArtProperties/CSC_ArtProperties.lua"
+        ]
+      },
+      {
+        "type": "AddUserInterfaces",
+        "id": "CSC_ExhibitionPanel",
+        "properties": {
+          "LoadOrder": "505",
+          "Context": "InGame"
+        },
+        "files": [
+          "Lua_UI/TradeRoutes/CSC_ExhibitionPanel.xml"
+        ]
+      },
+      {
+        "type": "ReplaceUIScript",
+        "id": "CSC_ExhibitionChooser",
+        "properties": {
+          "LoadOrder": "505",
+          "LuaContext": "TradeRouteChooser",
+          "LuaReplace": "Lua_UI/TradeRoutes/CSC_ExhibitionChooser.lua"
+        },
+        "criteria": [
+          "NoBetterTradeScreenMod"
         ]
       },
       {

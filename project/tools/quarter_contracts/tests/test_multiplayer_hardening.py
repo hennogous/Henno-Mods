@@ -22,6 +22,10 @@ def load(lua, name):
         sys.path.insert(0,str(ROOT/'project/tools/transactions'))
         from population_catalogue_fixture import bind_wonder_hosts
         bind_wonder_hosts(lua)
+    if name=='ArtProperties/CSC_ArtProperties.lua':
+        lua.execute("include = include or function() end")
+        lua.execute((LUA/'TradeRoutes/CSC_ExhibitionGoods.lua').read_text())
+        lua.execute("GameInfo.CSC_TradeRouteChannelFacts=fixtureInfo({}); GameInfo.CSC_TradeRouteChannels=fixtureInfo({})")
     if name.startswith('TradeRoutes/')and lua.eval('CSC_TradeRouteCore == nil'):
         sys.path.insert(0,str(ROOT/'project/tools/transactions'))
         from route_fixture import bind
@@ -136,9 +140,7 @@ class MultiplayerHardeningTests(unittest.TestCase):
                 CSC_RefreshCityArtProperties(customer)
                 assert((customer.center:GetProperty('CSC_SERVICE_HOSTS') or 0)==districts)
                 assert((customer.center:GetProperty('CSC_ACTIVE_SERVICES') or 0)==services)
-                local exhibits=(customer.properties.CSC_GREAT_EXHIBITIONS or 0)>0 and services or 0
-                assert((customer.center:GetProperty('CSC_EXHIBITED_SERVICES') or 0)==exhibits)
-                assert((customer.center:GetProperty('CSC_EXHIBITED_SERVICES_BIT_2') or 0)==math.floor(exhibits/2))
+                assert((customer.center:GetProperty('CSC_EXHIBITED_GOODS') or 0)==0)
             end
             -- Two sources for one occupation still count once.
             host.CSC_HOST_BUILDING_CSC_A_SERVICE=2
@@ -197,17 +199,17 @@ class MultiplayerHardeningTests(unittest.TestCase):
             assert(supplier:GetProperty(buyers)==1)
             assert(supplier:GetProperty(buyers..'_REMOTE')==site:GetIndex())
             -- Stale city-center properties must not pay a later district.
-            site:SetProperty('CSC_EXHIBITED_SERVICES',1)
-            site:SetProperty('CSC_EXHIBITED_SERVICES_BIT_1',1)
+            site:SetProperty('CSC_EXHIBITED_GOODS',1)
+            site:SetProperty('CSC_EXHIBITED_GOODS_BIT_1',1)
             seller.districts[5]=nil
             Events.DistrictRemovedFromMap.Fire(0,5,9,0,0)
             assert(site:GetProperty('CSC_PUTTING_OUT')==0)
-            assert(site:GetProperty('CSC_EXHIBITED_SERVICES_BIT_1')==0)
+            assert(site:GetProperty('CSC_EXHIBITED_GOODS_BIT_1')==0)
             assert(supplier:GetProperty(buyers)==0)
             assert(supplier:GetProperty(buyers..'_REMOTE')==-1)
         ''')
 
-    def test_reyna_counts_sales_on_both_sides_using_only_customer_population(self):
+    def test_consumer_credit_does_not_change_specialty_sales(self):
         lua = world()
         load(lua, 'CustomerPopulationReturns/CSC_CustomerPopulationReturns.lua')
         lua.execute('''
@@ -218,14 +220,14 @@ class MultiplayerHardeningTests(unittest.TestCase):
                 assert(seller:GetProperty('CSC_TAILORS_STAGE_4_FASHION_HOUSE_RETURN')==2*count)
             end
             check(2)
-            customer.properties.CSC_CONSPICUOUS_CONSUMPTION=1
-            check(3)
-            customer.population=15
-            check(5)
-            customer.population=8
+            customer.properties.CSC_CONSUMER_CREDIT=1
             check(2)
-            customer.properties.CSC_CONSPICUOUS_CONSUMPTION=0
-            seller.properties.CSC_CONSPICUOUS_CONSUMPTION=1
+            customer.population=15
+            check(3)
+            customer.population=8
+            check(1)
+            customer.properties.CSC_CONSUMER_CREDIT=0
+            seller.properties.CSC_CONSUMER_CREDIT=1
             check(1)
         ''')
 
@@ -336,6 +338,32 @@ class MultiplayerHardeningTests(unittest.TestCase):
         load(lua, 'TradeRoutes/CSC_TradeRouteInteractions_Gameplay.lua')
         load(lua, 'TradeRoutes/CSC_TradeRouteInteractions.lua')
         return lua
+
+    def test_imported_exhibit_waits_for_published_building_state(self):
+        lua = self.routes()
+        load(lua, 'TradeRoutes/CSC_ExhibitionGoods.lua')
+        lua.execute("""
+            customer.properties.CSC_GREAT_EXHIBITIONS=1
+            local function exhibits(n)
+                assert(customer.center:GetProperty('CSC_EXHIBITED_GOODS')==n)
+                assert(customer.center:GetProperty('CSC_EXHIBITED_GOODS_BIT_1')==n)
+            end
+            CSC_RefreshBakersTradeRouteProperties()
+            deliver()
+            exhibits(1)
+            for _,amount in ipairs({0,1}) do
+                GameEvents.BuildingPillageStateChanged.Fire(0,9,1,amount==0)
+                -- The first frame still sees the previous native supply.
+                routeUpdate(0)
+                assert(#queue==0)
+                seller.properties.CSC_TAILORS_FASHION_HOUSE_SUPPLIED=amount
+                Events.GameCoreEventPublishComplete.Fire()
+                routeUpdate(0)
+                exhibits(1-amount)
+                deliver()
+                exhibits(amount)
+            end
+        """)
 
     def test_grand_eras_route_discoveries(self):
         lua = world()

@@ -282,6 +282,7 @@ local function CSC_LoadStage3Transactions()
 				Outputs = outputs,
 				RequirePartnerDistrict = contract and (contract.PartnerDistrictMustFunction == true or contract.PartnerDistrictMustFunction == 1),
 			});
+			amountProperties[row.SellerReturnAmountProperty .. "_CREDIT"] = true;
 			populationProperties[row.SellerPopulationProperty] = true;
 			amountProperties[row.SellerReturnAmountProperty] = true;
 			if row.CustomerYieldAmountProperty ~= nil then
@@ -401,11 +402,7 @@ local function CSC_ScanStage4Transactions(cityStates, stateKeys)
 					local partner = plotKey and partners[plotKey];
 					if partner and not seen[plotKey] and partner.City:GetOwner() == city:GetOwner() then
 						seen[plotKey] = true;
-						-- Reyna changes demand at the venue, including across city
-						-- borders. Both sides settle the same whole number of sales.
-						local demand = (partner.City:GetProperty("CSC_CONSPICUOUS_CONSUMPTION") or 0) > 0;
-						local step = demand and 3 or transaction.Step;
-						local quantity = math.floor((partner.City:GetPopulation() or 0) / step) * transaction.Amount;
+						local quantity = math.floor((partner.City:GetPopulation() or 0) / transaction.Step) * transaction.Amount;
 						for _, output in ipairs(transaction.Outputs) do
 							local recipient = output.Recipient == "SOURCE" and seller or partner;
 							recipient.Stage4Returns[output.Property] = (recipient.Stage4Returns[output.Property] or 0) + quantity;
@@ -514,11 +511,20 @@ local function CSC_MarkStage3CustomerTransaction(cityStates, sellerRecord, pCust
 	if transaction.Market and cityStates[customerKey] then
 		cityStates[customerKey].MarketSuppliers[sellerState.City:GetID() .. ":" .. transaction.SellerDistrictIndex] = true;
 	end
+	-- Apply credit per customer before combining cities. Never multiply
+	-- the shared seller Production/Gold property or the population census.
+	local credit = (pCustomerCity:GetProperty("CSC_CONSUMER_CREDIT") or 0) > 0;
+	local amount = customerPopulation * transaction.Amount;
+	if credit then
+		local key = transaction.SellerReturnAmountProperty .. "_CREDIT";
+		local targets = sellerState.Stage3TargetYieldByProperty;
+		targets[key] = (targets[key] or 0) + amount;
+	end
 	for _, output in ipairs(transaction.Outputs) do
 		local recipient = output.Recipient == "SOURCE" and sellerState or cityStates[customerKey];
 		if recipient then
 			recipient.Stage3TargetYieldByProperty[output.Property] =
-				(recipient.Stage3TargetYieldByProperty[output.Property] or 0) + customerPopulation * transaction.Amount;
+				(recipient.Stage3TargetYieldByProperty[output.Property] or 0) + amount * ((credit and output.Recipient == "PARTNER") and 2 or 1);
 		end
 	end
 end

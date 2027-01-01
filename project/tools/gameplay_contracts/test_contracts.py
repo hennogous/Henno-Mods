@@ -33,9 +33,14 @@ class ContractTests(unittest.TestCase):
             ('GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR','TAX_COLLECTOR_ADJUST_CITIZEN_GPT')""",
             "replacement MERCHANT_TAX_COLLECTOR")
 
-    def test_exhibitions_requires_local_services(self):
+    def test_consumer_credit_cannot_pay_extra_gold(self):
+        self.rejects("policies", """UPDATE ModifierArguments SET Value='YIELD_GOLD'
+            WHERE Name='YieldType' AND ModifierId='MOD_CSC_BAKERS_MARKET_CREDIT_BIT_1'""",
+            "Consumer Credit Production only")
+
+    def test_exhibitions_require_distinct_goods(self):
         self.rejects("policies", """UPDATE RequirementArguments SET Value='CSC_ACTIVE_SERVICES_BIT_1'
-            WHERE Name='PropertyName' AND Value='CSC_EXHIBITED_SERVICES_BIT_1'""", "Great Exhibitions local Tourism")
+            WHERE Name='PropertyName' AND Value='CSC_EXHIBITED_GOODS_BIT_1'""", "Great Exhibitions local Tourism")
 
     def test_policy_checks_specialty_input_rate(self):
         self.rejects("policies", """UPDATE ModifierArguments SET Value=2 WHERE Name='Amount'

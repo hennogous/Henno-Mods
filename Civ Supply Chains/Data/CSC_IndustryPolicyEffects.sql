@@ -31,11 +31,10 @@ FROM CSC_CardBits CROSS JOIN
     (SELECT 'YIELD_PRODUCTION' AS YieldType, 2 AS Amount UNION ALL SELECT 'YIELD_GOLD', 1)
 WHERE Bit <= 128;
 
--- A host city may have several active Services in the same district.
--- Pingala counts each active occupation including Wonders. Mechanics’
--- Institutes counts each host district once, regardless of Governor.
+-- Great Exhibitions counts each specialty once, whether made or imported.
+-- Mechanics’ Institutes still counts distinct Service districts.
 INSERT INTO CSC_CardSteps
-SELECT 'EXHIBITION_' || Bit, NULL, 'CSC_EXHIBITED_SERVICES_BIT_' || Bit, 1,
+SELECT 'EXHIBITION_' || Bit, NULL, 'CSC_EXHIBITED_GOODS_BIT_' || Bit, 1,
        'MODIFIER_PLAYER_DISTRICTS_ADJUST_TOURISM_CHANGE', 5 * Bit, NULL, NULL
 FROM CSC_CardBits WHERE Bit <= 128
 UNION ALL
@@ -155,6 +154,37 @@ INSERT INTO TraitModifiers (TraitType, ModifierId)
 SELECT 'TRAIT_LEADER_MAJOR_CIV', 'MOD_CSC_CARD_' || Step FROM CSC_CardSteps WHERE Card IS NULL;
 DROP TABLE CSC_CardBits;
 
+-- Stage 3 normally pays Production and optional Gold from the same rate.
+-- Keep those rates intact. A separate Production-only rate covers the
+-- share sold to customers in Reyna's city, including across city borders.
+-- Match the existing per-population encoding (15 bits, units of 1/256).
+-- Markets and other customers of one producer share a single rate.
+CREATE TEMP TABLE CSC_CreditRates AS
+WITH RECURSIVE Bits(Bit) AS (
+    SELECT 1 UNION ALL SELECT 2 * Bit FROM Bits WHERE Bit < 16384
+)
+SELECT DISTINCT SellerReturnAmountProperty || '_CREDIT_BIT_' || Bit AS Flag, Bit
+FROM CSC_Stage3CustomerTransactions CROSS JOIN Bits;
+
+INSERT INTO Requirements (RequirementId, RequirementType)
+SELECT 'REQ_' || Flag, 'REQUIREMENT_PLOT_PROPERTY_MATCHES' FROM CSC_CreditRates;
+INSERT INTO RequirementArguments (RequirementId, Name, Value)
+SELECT 'REQ_' || Flag, 'PropertyName', Flag FROM CSC_CreditRates
+UNION ALL SELECT 'REQ_' || Flag, 'PropertyMinimum', 1 FROM CSC_CreditRates;
+INSERT INTO RequirementSets (RequirementSetId, RequirementSetType)
+SELECT 'REQSET_' || Flag, 'REQUIREMENTSET_TEST_ALL' FROM CSC_CreditRates;
+INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId)
+SELECT 'REQSET_' || Flag, 'REQ_' || Flag FROM CSC_CreditRates;
+INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId)
+SELECT 'MOD_' || Flag, 'MODIFIER_SINGLE_CITY_ADJUST_CITY_YIELD_PER_POPULATION', 'REQSET_' || Flag
+FROM CSC_CreditRates;
+INSERT INTO ModifierArguments (ModifierId, Name, Value)
+SELECT 'MOD_' || Flag, 'YieldType', 'YIELD_PRODUCTION' FROM CSC_CreditRates
+UNION ALL SELECT 'MOD_' || Flag, 'Amount', Bit / 256.0 FROM CSC_CreditRates;
+INSERT INTO DistrictModifiers (DistrictType, ModifierId)
+SELECT 'DISTRICT_CITY_CENTER', 'MOD_' || Flag FROM CSC_CreditRates;
+DROP TABLE CSC_CreditRates;
+
 DROP TABLE CSC_CardGates;
 DROP TABLE CSC_CardSteps;
 
@@ -164,7 +194,7 @@ CREATE TEMP TABLE CSC_GovernorBenefits (Promotion TEXT, Property TEXT);
 INSERT INTO CSC_GovernorBenefits VALUES
     ('GOVERNOR_PROMOTION_ZONING_COMMISSIONER', 'CSC_PUTTING_OUT'),
     ('GOVERNOR_PROMOTION_RESOURCE_MANAGER_INDUSTRIALIST', 'CSC_DIVISION_OF_LABOUR'),
-    ('GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR', 'CSC_CONSPICUOUS_CONSUMPTION'),
+    ('GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR', 'CSC_CONSUMER_CREDIT'),
     ('GOVERNOR_PROMOTION_MERCHANT_CURATOR', 'CSC_GREAT_EXHIBITIONS');
 
 -- Gathering Storm assigns MERCHANT_CURATOR to Pingala.
