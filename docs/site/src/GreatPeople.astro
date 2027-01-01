@@ -1,7 +1,7 @@
 ---
 import { readFileSync } from "node:fs"
 import { base, iconUrl } from "../settings.mjs"
-import { connections } from "./content.mjs"
+import { connections, inlineText } from "./content.mjs"
 import PediaCard from "./quarters/PediaCard.astro"
 
 const source = "../../project/localization/CSC_GreatPeople_TEXT.md"
@@ -79,7 +79,7 @@ const cards = Astro.props.people.map(person => {
       )}
       <div class="chapter">
         <h3>Supply Chains</h3>
-        <p>{connection}</p>
+        <p set:html={inlineText(connection)} />
       </div>
       <div class="chapter">
         <h3>Historical Context</h3>

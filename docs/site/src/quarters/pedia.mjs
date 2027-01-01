@@ -1,4 +1,5 @@
-import { textIcons } from "../content.mjs"
+import { inlineText, textIcons } from "../content.mjs"
+import { annotate, renderIcons } from "../icons.mjs"
 import { readFileSync } from "node:fs"
 import { DatabaseSync } from "node:sqlite"
 
@@ -62,13 +63,9 @@ export function pedia(q) {
   const code = q.id.toUpperCase()
   const buildings = [...q.producers, ...buyers]
   const inline = (s) =>
-    s
-      .replaceAll("&", "&amp;")
-      .replaceAll("<", "&lt;")
-      .replaceAll(">", "&gt;")
-      .replace(/\{\{(\w+)\}\}/g, (_, k) =>
-        textIcons[k] ? `<img class="y-icon" alt="" src="${textIcons[k]}">` : art(k, "y-icon"),
-      )
+    renderIcons(s, (k) =>
+      textIcons[k] ? `<img class="y-icon" alt="" src="${textIcons[k]}">` : art(k, "y-icon"),
+    )
   function list(items) {
     return (
       "<ul>" +
@@ -123,8 +120,9 @@ export function pedia(q) {
     focus: inline("{{" + q.focus + "}} " + q.focus[0].toUpperCase() + q.focus.slice(1)),
     civic: q.district.unlock,
     cost: keepAmounts(inline(q.district.cost + " {{production}} Production")),
-    construction:
+    construction: inlineText(
       "On Standard speed, each additional Quarter in the same city takes about 30 more Production to build than the previous one. The listed cost and purchase prices stay the same.",
+    ),
     maintenance: keepAmounts(inline(q.district.maintenance_gold + " {{gold}} Gold")),
   }
 
@@ -215,7 +213,10 @@ export function pedia(q) {
       paragraphs.push(...resolve(stem + i, narrative).split(/(?:\[NEWLINE\])+/))
     }
     if (!paragraphs.length) throw Error("Missing chapter " + stem)
-    return { heading: resolve(prefix + id + "_TITLE"), paragraphs }
+    return {
+      heading: resolve(prefix + id + "_TITLE"),
+      paragraphs: id === "CSCHAIN" ? paragraphs.map((p) => annotate(p)) : paragraphs,
+    }
   }
 
   function serviceChapters(customer) {

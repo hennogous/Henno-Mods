@@ -1,11 +1,11 @@
 import assert from "node:assert/strict"
 import fs from "node:fs"
 import { load } from "cheerio"
-import { base, site } from "./settings.mjs"
-import { pages, designs, tailorsDesign, framework, frameworkPages } from "./src/content.mjs"
+import { base, site, iconUrl } from "./settings.mjs"
+import { pages, designs, tailorsDesign, framework, frameworkPages, textIcons } from "./src/content.mjs"
 import { model } from "./src/quarters/quarters.mjs"
 import { galleries } from "./src/screenshots.mjs"
-import { annotate } from "./src/icons.mjs"
+import { annotate, decorate } from "./src/icons.mjs"
 import { evaluate } from "./src/quarters/map.js"
 import { sale } from "./src/quarters/shared.js"
 import { connections as related } from "./src/quarters/schematic-hover.js"
@@ -71,7 +71,14 @@ function checkQuarter(q, markdown) {
 }
 
 assert.equal(annotate("+1 Gold"), "+1 {{gold}} Gold")
-assert.equal(annotate("Gold (R2/SR)", "table"), "Gold (R2/SR)")
+assert.equal(annotate("Gold (R2/SR)"), "Gold (R2/SR)")
+assert.equal(annotate("Gold earns +1 Gold", "resources"), "Gold earns +1 {{gold}} Gold")
+assert.equal(annotate("{{faith}} Faith and Tourism"), "{{faith}} Faith and {{tourism}} Tourism")
+const iconSample = load(`<h3>Resources</h3><p>Gold is a Specialty Material.</p>
+  <h2>UI</h2><table><tr><th>Gold</th><td>Production and <strong>Gold</strong></td></tr></table>`)
+decorate(iconSample, "compatibility", key => `<img alt="" src="${key}">`)
+assert.equal(iconSample('p img[src="gold"], th img').length, 0)
+assert.deepEqual(iconSample("td img").toArray().map(img => img.attribs.src), ["production", "gold"])
 assert.equal(annotate("Base cost"), "Base cost")
 assert.equal(annotate("service in the City Center"), "service in the City Center")
 assert.equal(
@@ -141,6 +148,13 @@ const promotions = gameplay("#governor-promotions").nextAll(".table").first().fi
 assert.equal(cards.length, 7)
 assert.doesNotMatch(cards.text(), /Great Exhibitions/)
 assert.equal(promotions.length, 4)
+// Check the published effects without fixing their sentence structure or order.
+for (const row of cards.add(promotions).toArray()) {
+  const effect = gameplay(row).children("td").last()
+  const expected = [...annotate(effect.text()).matchAll(/\{\{(\w+)\}\}/g)].map(match => match[1])
+  const actual = effect.find("img.yield").toArray().map(img => img.attribs.src)
+  assert.deepEqual(actual, expected.map(key => textIcons[key] ?? iconUrl(key)), effect.text())
+}
 for (const name of ["Putting-Out System", "Division of Labour", "Conspicuous Consumption", "Great Exhibitions"])
   assert(promotions.text().includes(name), "Missing Governor promotion " + name)
 assert.doesNotMatch(read("design/supply-chain-framework/stage-3/index.html"), /Conspicuous Consumption/)
@@ -753,9 +767,12 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
       const normal = $(section).find(".rule-text > ul > li")
       assert(normal.length > 0)
       if (i === 0) {
-        const construction = $("#card-quarter .costs small").text().trim()
+        const costNote = $("#card-quarter .costs small")
+        const construction = costNote.text().trim().replace(/\s+/g, " ")
         assert.match(construction, /Standard speed.*same city.*about 30 more Production/)
-        assert.equal(panel.children("small").text(), construction)
+        assert.equal(panel.children("small").text().trim().replace(/\s+/g, " "), construction)
+        for (const note of [costNote, panel.children("small")])
+          assert.equal(note.find('img[src$="/icons/production.webp"]').length, 1)
         continue
       }
       const services = $(section).find(".rule-services")
