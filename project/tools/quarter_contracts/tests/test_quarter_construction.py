@@ -88,6 +88,13 @@ class QuarterConstructionTests(unittest.TestCase):
                          WHERE Tag GLOB 'LOC_PEDIA_CONCEPTS_PAGE_CSC_*_CHAPTER_*_TITLE'
                      """)}
         self.assertEqual(registered, localized)
+        # Civ VI drops colour-wrapped words from the map banner even though
+        # the same markup works in the body and in the navigation list.
+        for tag, title in self.db.execute("""
+            SELECT Tag, Text FROM LocalizedText
+            WHERE Tag GLOB 'LOC_PEDIA_CONCEPTS_PAGE_CSC_*_TITLE'
+        """):
+            self.assertNotIn("[COLOR:", title, tag)
 
     def test_city_rates_in_every_order(self):
         rows = self.db.execute("""
