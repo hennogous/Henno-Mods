@@ -14,8 +14,9 @@ Liang's Putting-Out System can add suppliers two tiles from a Quarter.
 Reyna's Regional Markets extends Stage 3 sales to customers two tiles from
 a Quarter. Read Reyna's property in the customer city, including sales across
 city boundaries. Both raised links appear in the ledger and Quarter focus.
-Service focus and the list of supported Services exclude raised sales, even
-when a second, adjacent seller establishes that Service. When the world UI
+Service focus and the ledger include a raised sale only when both the
+producer supply flag and the receiving district flag are active for that
+industry. A distant sale alone never creates a Service pin. When the world UI
 is ready, the lens sends the distant links to `CSC_RaisedFlows.lua` and leaves
 adjacent purchases and sales on the native overlay. If the renderer is
 unavailable, all links use the native overlay. Placement stays static.

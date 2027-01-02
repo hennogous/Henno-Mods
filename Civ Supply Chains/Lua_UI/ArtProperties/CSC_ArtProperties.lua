@@ -50,7 +50,7 @@ end
 -- The same synchronized refresh sees the exact Stage 4 activation and
 -- damaged producers. Publish these on the Quarter tile for native policies.
 -- The policy flags never depend on the cosmetic variant or a local UI.
-local quarterPlots, inputs, hosts = {}, {}, {};
+local quarterPlots, inputs, hosts, regionalHosts = {}, {}, {}, {};
 if GameInfo.CSC_MaterialTransactions then
     include("CSC_AdjacencyCore");
     for row in GameInfo.CSC_MaterialTransactions() do
@@ -58,7 +58,23 @@ if GameInfo.CSC_MaterialTransactions then
     end
     for row in GameInfo.Buildings() do
         if row.BuildingType:find("^BUILDING_CSC_.*SERVICE") and row.PrereqDistrict and row.PrereqDistrict ~= "DISTRICT_WONDER" then
-            hosts[#hosts+1] = { key = "CSC_HOST_" .. row.BuildingType, district = row.PrereqDistrict };
+            local host = { key = "CSC_HOST_" .. row.BuildingType, district = row.PrereqDistrict };
+            hosts[#hosts+1] = host;
+            local industry = row.BuildingType:match("^BUILDING_CSC_(.+)_STAGE_3_SERVICE$");
+            if industry and GameInfo.Districts[host.district] then
+                host.industry = industry;
+                host.open = "CSC_REGIONAL_" .. industry .. "_OPEN";
+                host.supply = "CSC_REGIONAL_" .. industry .. "_SUPPLIED";
+                host.sites = { GameInfo.Districts[host.district].Index };
+                for replacement in GameInfo.DistrictReplaces() do
+                    if replacement.ReplacesDistrictType == host.district then
+                        local unique = GameInfo.Districts[replacement.CivUniqueDistrictType];
+                        if unique then host.sites[#host.sites+1] = unique.Index; end
+                    end
+                end
+                table.sort(host.sites);
+                regionalHosts[#regionalHosts+1] = host;
+            end
         end
     end
     for row in GameInfo.CSC_QuarterWonderServices() do
@@ -100,6 +116,47 @@ local function bits(plot, key, amount, upper)
 end
 
 include("CSC_ExhibitionGoods");
+-- A venue repair can fire before its Service grant observer updates. Check
+-- the six adjacent tiles against the independent producer supply requirement
+-- instead. The native subject gate still requires the working customer. A
+-- distant supplier can never supply the adjacency needed for its own bonus.
+local function hasLocalSupplier(plot, owner, host)
+    local quarter = quarterPlots[host.industry];
+    if not quarter or not plot then return false; end
+    for direction = 0, 5 do
+        local neighbor = Map.GetAdjacentPlot(plot:GetX(), plot:GetY(), direction);
+        if neighbor and neighbor:GetOwner() == owner and neighbor:GetDistrictType() == quarter.district then
+            local source = Cities.GetPlotPurchaseCity(neighbor);
+            if source and source:GetOwner() == owner and (source:GetProperty(host.supply) or 0) > 0 then
+                return true;
+            end
+        end
+    end
+    return false;
+end
+
+-- Publish on the receiving district for native plot requirements, clearing
+-- the former city too when Reyna moves, including across a save/load.
+local function publishRegionalHosts(city, center)
+    if #regionalHosts == 0 then return; end
+    local active = (city:GetProperty("CSC_REGIONAL_MARKETS") or 0) > 0;
+    if not active and center:GetProperty("CSC_REGIONAL_CITY") ~= 1 then return; end
+    local districts = city:GetDistricts();
+    for _, host in ipairs(regionalHosts) do
+        for _, index in ipairs(host.sites) do
+            if districts:HasDistrict(index) then
+                local x,y = districts:GetDistrictLocation(index);
+                local plot = Map.GetPlot(x,y);
+                local district = districts:GetDistrictByType(index);
+                local open = active and district and district:IsComplete() and not district:IsPillaged()
+                    and hasLocalSupplier(plot, city:GetOwner(), host);
+                if plot then setFact(plot, host.open, open and 1 or 0); end
+            end
+        end
+    end
+    setFact(center, "CSC_REGIONAL_CITY", active and 1 or 0);
+end
+
 local function publishServices(city)
     local center = Map.GetPlot(city:GetX(), city:GetY());
     if center and CSC_ExhibitionGoods then CSC_ExhibitionGoods.Publish(city, center); end
@@ -115,6 +172,7 @@ local function publishServices(city)
         end
     end
     if center then
+        publishRegionalHosts(city, center);
         setFact(center, "CSC_ACTIVE_SERVICES", services);
         bits(center, "CSC_SERVICE_HOSTS", districts, 128);
     end
@@ -446,7 +504,9 @@ if Events.DistrictRemovedFromMap ~= nil then
 			end
 			-- A city center can be removed and its plot reused for another
 			-- district. Clear its local Tourism and host count before reuse.
-			setFact(plot, "CSC_ACTIVE_SERVICES", 0);
+			for _, host in ipairs(regionalHosts) do setFact(plot, host.open, 0); end
+            setFact(plot, "CSC_REGIONAL_CITY", 0);
+            setFact(plot, "CSC_ACTIVE_SERVICES", 0);
 			setFact(plot, "CSC_EXHIBITION_OPEN", 0);
 			bits(plot, "CSC_EXHIBITED_GOODS", 0, 128);
 			bits(plot, "CSC_SERVICE_HOSTS", 0, 128);

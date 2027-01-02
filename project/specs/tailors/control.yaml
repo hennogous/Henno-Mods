@@ -5,7 +5,7 @@ status: implementing
 locked_sources:
   - path: design/quarters/tailors.md
     role: canonical_design
-    sha256: 3f431fe49f2d55989b01338a93ef7c4264a1c9fc19f08cdab1200f0521b71006
+    sha256: 00937a67f521134bb11dbf8f33509181e0a4d654a531997f16fe82317af25d8c
   - path: Civ Supply Chains/Data/CSC_Q_BAKERS.sql
     role: gameplay_reference_core
     # Reviewed 17 November: shared SQL cleanup and seven-section reorganization; full database parity.
@@ -13,7 +13,7 @@ locked_sources:
     # Splendid and Thriving Bakers’ Quarter Moments and notifications.
     # 2 Jan: Storekeeper credits Granaries and Wholesale Trade enables exports.
     # 1 Jan: Keep the three Market tooltip contributions at one level.
-    sha256: ebf2993085f336f9e40b309a294095ebe27656de8c6162b7b5864a609961851b
+    sha256: 9ea4e272548d1e8e52c755c6b58a6148435e725cd2b41521a389e17c89a86b52
   - path: Civ Supply Chains/Data/CSC_Q_BAKERS_GOLD.sql
     role: gameplay_reference_gold
     sha256: 052575f04bf34bf35007a7073e2e76d4458007c99dee2fe89683f04d8367ff8e
@@ -30,7 +30,7 @@ locked_sources:
     # 2 Jan: Mill descriptions and Service notifications describe the Granary cap.
     # 1 Jan: Separate customer Services from Supply Chains narratives.
     # 2 Jan: Bakery description includes Regional Markets at ordinary rates.
-    sha256: 8187c23b78ec3b1be5350604b68fa4ce8b4c8024838539f3cd4b7ab30fa8e356
+    sha256: ceb86a76c75259363c050a3ad52faa49a2817429f6174d5e4c14ebc9c645cb12
 
 contract_approvals:
   design_transcription:

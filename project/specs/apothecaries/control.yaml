@@ -4,14 +4,14 @@ status: implementing
 locked_sources:
 - path: design/quarters/apothecaries.md
   role: canonical_design
-  sha256: c2135d4014009f8955b6dbacb2f69560d5f9f7084acdf51157d99f1bfeabdcca
+  sha256: 9d2398efaf48a4020d69a1694abd0b6b8bdbdf81a72e38dd05952bdbbd7661cd
 - path: Civ Supply Chains/Data/CSC_Q_BAKERS.sql
   role: gameplay_reference_core
   # 29 Dec: city-local Quarter construction replaces empire-wide copy scaling.
   # Splendid and Thriving Bakers’ Quarter Moments and notifications.
   # 2 Jan: Storekeeper credits Granaries and Wholesale Trade enables exports.
   # 1 Jan: Keep the three Market tooltip contributions at one level.
-  sha256: ebf2993085f336f9e40b309a294095ebe27656de8c6162b7b5864a609961851b
+  sha256: 9ea4e272548d1e8e52c755c6b58a6148435e725cd2b41521a389e17c89a86b52
 - path: Civ Supply Chains/Data/CSC_Q_BAKERS_GOLD.sql
   role: gameplay_reference_gold
   sha256: 052575f04bf34bf35007a7073e2e76d4458007c99dee2fe89683f04d8367ff8e
@@ -27,7 +27,7 @@ locked_sources:
   # 2 Jan: Mill descriptions and Service notifications describe the Granary cap.
   # 1 Jan: Separate customer Services from Supply Chains narratives.
   # 2 Jan: Bakery description includes Regional Markets at ordinary rates.
-  sha256: 8187c23b78ec3b1be5350604b68fa4ce8b4c8024838539f3cd4b7ab30fa8e356
+  sha256: ceb86a76c75259363c050a3ad52faa49a2817429f6174d5e4c14ebc9c645cb12
 contract_approvals:
   design_transcription:
     path: project/specs/apothecaries/design.yaml

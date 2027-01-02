@@ -549,7 +549,7 @@ local function SupportedServices(snapshot, key, index, city)
     local names = {}
     local properties = serviceProperties[key] or {}
     for _, link in ipairs(snapshot.links) do
-        if link.kind == "SALE" and not link.raised and link.source == index and link.stages then
+        if link.kind == "SALE" and (not link.raised or link.regionalService) and link.source == index and link.stages then
             for _, marker in ipairs(snapshot.markers) do
                 if marker.icon and marker.index == link.target and marker.stage and link.stages[marker.stage] then
                     -- The marker proves the exact customer has a live Service.
@@ -559,7 +559,7 @@ local function SupportedServices(snapshot, key, index, city)
                     if eligibility == nil and property and not marker.isWonder then
                         eligibility = city:GetProperty(property .. "_ART")
                     end
-                    if (tonumber(eligibility) or 0) > 0 then
+                    if link.regionalService or (tonumber(eligibility) or 0) > 0 then
                         local building = GameInfo.Buildings[marker.target]
                         if building then names[Locale.Lookup(building.Name)] = true end
                     end

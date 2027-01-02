@@ -83,7 +83,7 @@ DROP TABLE CSC_CL_SUPPLY_CHAIN_PEDIA;
 ```
 
 ## LOC_GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR_DESCRIPTION
-Customers in this city can buy consumer goods from Quarters up to 2 tiles away. Services and Market Rights still require adjacency.[NEWLINE]Allows the Customs House in this city if it has a Borough.
+Customers in this city can buy consumer goods from Quarters up to 2 tiles away. Supplied Quarters 2 tiles away also add their bonuses to Services maintained by adjacent suppliers.[NEWLINE]Allows the Customs House in this city if it has a Borough.
 
 ## City Lights Customs House promotion reference
 mode: raw

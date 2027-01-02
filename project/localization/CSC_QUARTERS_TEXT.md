@@ -275,7 +275,7 @@ Every stage 3 building sells consumer goods to the Market. Some also supply othe
 
 - [ICON_Bullet] +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold from each adjacent Market or other eligible customer building per [ICON_Citizen] Citizen in its city, and +0.1 of the Quarter's main yield per [ICON_Citizen] Citizen to that city in return.
 - [COLOR:DarkBlue]    [ICON_Bullet][ENDCOLOR] Unique buildings count as the buildings they replace at every stage.
-- [COLOR:DarkBlue]    [ICON_Bullet][ENDCOLOR] Both sides of the sale use the [COLOR:DarkBlue]customer city's population[ENDCOLOR]. Count each customer separately. With [COLOR:DarkBlue]Reyna’s Regional Markets[ENDCOLOR], customers in her city can buy consumer goods from Quarters up to 2 tiles away. Services and Market Rights still require adjacency.
+- [COLOR:DarkBlue]    [ICON_Bullet][ENDCOLOR] Both sides of the sale use the [COLOR:DarkBlue]customer city's population[ENDCOLOR]. Count each customer separately. With [COLOR:DarkBlue]Reyna’s Regional Markets[ENDCOLOR], customers in her city can buy consumer goods from Quarters up to 2 tiles away. Supplied Quarters at that distance also strengthen existing Services. An adjacent supplier is required to maintain each Service. Market Rights still counts only adjacent Quarters.
 
 - [ICON_Bullet] At the required technology or civic, the designated customer establishes a [COLOR:DarkBlue]Service[ENDCOLOR] if the stage 3 building is supplied.
 - [COLOR:DarkBlue]    [ICON_Bullet][ENDCOLOR] The Service grants its benefit and adds one [ICON_Citizen] Citizen slot to the customer district.

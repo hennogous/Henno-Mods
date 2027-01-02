@@ -4,8 +4,10 @@
 
 Regional Markets replaces Consumer Credit in the Tax Collector slot.
 Keep the same promotion ID and City Lights Customs House unlock.
-The buyer city's established Reyna changes reach only. Liang may independently
-extend the producing Quarter's purchases. Neither promotion extends Services.
+The buyer city's established Reyna extends ordinary sales and lets supplied
+producers add to an existing Stage 3 Service. Liang can independently extend
+the producing Quarter's purchases. Both still require adjacent supply for
+Service activation. The original trade tests below predate regional stacking.
 
 ## Implementation checks
 
@@ -14,8 +16,9 @@ extend the producing Quarter's purchases. Neither promotion extends Services.
   the adjacent payment path and customer population for both sides. A remote
   sale skips the Market Rights supplier count. The old credit multiplier is gone.
 - The lens uses the same range and Stage 3 restriction. Keep raised sales
-  in Quarter focus. Exclude them from Service focus and the list of
-  Services each Quarter supports. No intermediate plot is a participant.
+  in Quarter focus. In Service focus highlight a raised sale only if the
+  district and producer both qualify. Apply the same rule to the ledger.
+  No intermediate plot is a participant.
 - Lite checks the second ring in fixed order during building requests for a
   founded Quarter. Only Stage 3 requests can use those venues. A temporary
   assignment must not change permanent placement or forecast a Service.
@@ -25,7 +28,57 @@ extend the producing Quarter's purchases. Neither promotion extends Services.
   covered distances one to three, other owners, unequal populations, unique
   replacements, pillaging and ordinary specialty sales.
 
-## FireTuner checks
+## Regional Service stacking
+
+The late policy pass extends only the effect and Great Person point
+attachments in `CSC_RegionalRoots`. Reusing their IDs keeps the native
+Service notification, lens marker totals and Great Person points aligned.
+To register another Stage 3 Service, add its two attachment IDs and check
+the producer, customer and hidden Service naming against the SQL generator.
+The grant, slot, art, host observer and Market Rights remain local.
+
+The producer requires the original unlock and an adjacent improved Base
+Material. A distant sale can contribute only if the district has a working
+customer and Reyna is established there, and at least one adjacent Quarter
+of the same industry passes that supply check. The receiving district's
+`CSC_REGIONAL_*_OPEN` property records Reyna and local supply. The native
+customer requirement checks the working building separately. A remote
+supplier therefore cannot sustain its own Service.
+
+The first live trial exposed a timing issue. The Armory repair callback
+preceded the update of its grant observer, leaving healing at 10 rather
+than 20 until an unrelated event. Read the adjacent producer's independent
+`_SUPPLIED` property instead. The extra scan covers at most six neighbors
+per eligible host in the governed city. The city center tracks whether
+its district flags need clearing after reassignment. District removal
+clears the plot before reuse.
+
+### Stacking tests, DX11 with Grand Eras and City Lights
+
+The second run in `CSC-Governor-Replacements/stack02` used a local and
+a distant producer for each industry. At establishment the Innkeeper went
+from 2 to 4 Housing, Sacristan from 10% to 20% Faith and Surgeon from
+10 to 20 HP. Each had two Great Person point effects and one grant.
+The City Lights promotion description retained its Customs House clause.
+
+- Pillage and repair of the Armory, Temple and Market in isolation removed
+  and restored both contributions immediately. Pillaging the local Bakery
+  left only the sale from the distant Bakery. Removing and replacing the
+  improvements tested both local and distant supply.
+- On a distant Plantation change the UI context's raw healing property
+  could lag by one change. The gameplay value used to heal units and
+  the lens tooltip agreed at 10 and 20 HP. Check the gameplay property
+  when testing healing, not just a UI read of the property.
+- Focusing Sacristan or Surgeon highlighted the appropriate bridge at full
+  opacity and dimmed unrelated Market sales to 26/204. The ledger listed
+  the Service only while the producer contributed.
+- A third city added a second distant Bakery. Innkeeper gave 6 Housing
+  and 3 Great Merchant points, with one grant and one supplier for Market
+  Rights. Pillaging the adjacent Bakery removed all 6 Housing while both
+  distant sales remained. Repair restored the full stack. Moving Reyna
+  returned all three Services to their single-supplier values.
+
+## Original FireTuner checks
 
 Gathering Storm, DX11, 18 enabled mods including City Lights, Grand Eras
 and Sukritact’s Simple UI Adjustments. CE was off. The test used disposable

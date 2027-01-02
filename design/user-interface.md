@@ -17,7 +17,7 @@ Select a Quarter icon to isolate its suppliers and customers. Select it again to
 * **Green, purple or blue** marks the selected industry. An outline marks an empty Quarter. A filled tile has at least one building.
 * **Brown** marks Base Materials and **orange** marks Specialty Materials. An outline marks a resource you can still improve.
 * **Yellow** marks a customer district. The tile fills in when the customer building is present.
-* **White chevrons** show the direction goods travel. Raised chevrons cross the intervening tile when Liang extends a Materials purchase or Reyna extends a consumer goods sale. A **blue badge** marks an active Service at the customer. Select the badge to see its adjacent suppliers.
+* **White chevrons** show the direction goods travel. Raised chevrons cross the intervening tile when Liang extends a Materials purchase or Reyna extends a consumer goods sale. A **blue badge** marks an active Service at the customer. Select the badge to highlight its suppliers, including any raised sales that contribute to the Service under Regional Markets. Other sales stay dim.
 
 Select a Service badge to trace its supply. In Salvador da Bahia, select the Pharmacologist at the University. The Alchemist needs both the Cocoa Plantation and the Copper Mine, so both stay highlighted.
 

@@ -1,6 +1,6 @@
 # [Regional Markets, 2 January](../project/docs/workflows/regional-markets-20270102.md)
 
-Regional Markets supersedes Consumer Credit. Reyna governs the buyer. Liang governs the Quarter. Two-tile sales pay ordinary rates and never count for Services or Market Rights. Great Exhibitions appears only in the established, promoted Pingala city.
+Regional Markets supersedes Consumer Credit. Reyna governs the buyer. Liang governs the Quarter. Two-tile sales pay ordinary rates. Each supplied producer adds full bonuses to an existing Stage 3 Service under Reyna. Keep activation and Market Rights adjacent. The host observer can lag during repair, so check the adjacent producer’s independent supply flag. Great Exhibitions appears only in the established, promoted Pingala city.
 
 # [Wholesale Trade and Storekeeper, 2 January](../project/docs/workflows/wholesale-trade-20270102.md)
 

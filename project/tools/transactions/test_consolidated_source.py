@@ -23,6 +23,12 @@ class ConsolidatedSourceTests(unittest.TestCase):
                 for table in reference['tables']:
                     with self.subTest(config=key, table=table):
                         rows = [dict(row) for row in db.execute('SELECT * FROM ' + table)]
+                        if table == 'RequirementArguments':
+                            # The frozen reference predates the Innkeeper's
+                            # functioning Market check. Verify that exact row
+                            # before comparing every original requirement.
+                            rows.remove({'RequirementId': 'REQ_CSC_CITY_HAS_MARKET',
+                                         'Name': 'MustBeFunctioning', 'Value': '1'})
                         if table == 'CSC_TradeRouteChannels':
                             # The frozen two-Quarter catalogue predates the pioneer
                             # columns. Verify their old-channel semantics separately

@@ -60,7 +60,7 @@ Tailor
 ## LOC_BUILDING_CSC_TAILORS_TAILOR_DESCRIPTION
 - +1 [ICON_Culture] Culture from the local Textile Workshop, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 - +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold from each adjacent Temple or Market per [ICON_Citizen] Citizen in its city, and +0.1 [ICON_Culture] Culture per [ICON_Citizen] Citizen to that city in return.
-- With Reyna’s Regional Markets, Markets and Temples in her city can buy these goods from up to 2 tiles away at the same rates.
+- With Reyna’s Regional Markets, customers in her city can buy these goods from up to 2 tiles away at the same rates. A supplied Tailor 2 tiles away also adds its bonuses to an existing Sacristan.
 - At {LOC_CSC_TAILORS_STAGE_3_UNLOCK_NAME}, a Temple adjacent to a supplied Tailor establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME} service in the Holy Site: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Tailor, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each incoming trade route, and +1 [ICON_Culture] Culture and +1 [ICON_Amenities] Amenity to the origin city in return, if the Tailor is locally supplied and the origin city does not have a Tailors' Quarter.
 
@@ -120,7 +120,7 @@ text-prefix: [NEWLINE][NEWLINE]
 
 ## LOC_CSC_TAILORS_STAGE_3_EFFECT_DESCRIPTION
 - {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME}: {1_TotalAmount}% [ICON_Faith] Faith and {2_TotalStack} [ICON_GreatProphet] Great Prophet {3_TotalStackCount : plural 1?point; other?points;}.
-- Supply Chain: {3_TotalStackCount} supplied {3_TotalStackCount : plural 1?Tailor; other?Tailors;} [ICON_ARROW] adjacent Temple.
+- Supply Chain: {3_TotalStackCount} supplied {3_TotalStackCount : plural 1?Tailor; other?Tailors;} [ICON_ARROW] Temple.
 
 ## LOC_CSC_TAILORS_STAGE_3_EFFECT_DESCRIPTION_NEW
 a new {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME} service: {1_NewAmount}% [ICON_Faith] Faith, {2_NewStack} [ICON_GreatProphet] Great Prophet {3_StackCount : plural 1?point; other?points;} and +1 [ICON_Citizen] Citizen slot in the Holy Site

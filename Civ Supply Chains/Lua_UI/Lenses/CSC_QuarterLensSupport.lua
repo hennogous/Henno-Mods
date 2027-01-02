@@ -457,6 +457,14 @@ function S.GetFlowLinks(key, entries)
             local link = seen[id]
             link.stages = link.stages or {}
             link.stages[stage] = true
+            -- A sale can continue after the Service loses its local supplier.
+            -- Reuse both native gates, including the exact receiving district.
+            if raised and kind == "SALE" and stage == 3 then
+                local city = Cities.GetPlotPurchaseCity(Map.GetPlotByIndex(source))
+                local prefix = "CSC_REGIONAL_" .. key
+                link.regionalService = city and city.GetProperty and (city:GetProperty(prefix .. "_SUPPLIED") or 0) > 0
+                    and Map.GetPlotByIndex(target):GetProperty(prefix .. "_OPEN") == 1
+            end
         end
     end
     for _, entry in ipairs(entries) do
@@ -640,7 +648,7 @@ local function ServiceFocus(selection, markers, entries, links, quarter, cached)
     end
     local playerID = Game.GetLocalPlayer()
     for _, link in ipairs(links) do
-        if not link.raised and link.target == marker.index and link.stages and link.stages[marker.stage] and not producers[link.source] then
+        if (not link.raised or link.regionalService) and link.target == marker.index and link.stages and link.stages[marker.stage] and not producers[link.source] then
             local producer = Map.GetPlotByIndex(link.source)
             producers[link.source], plots[link.source] = true, true
             for _, adjacent in ipairs(Map.GetAdjacentPlots(producer:GetX(), producer:GetY())) do
@@ -718,7 +726,7 @@ local function DrawFlows(owner, key, links, focus)
             if focus.isQuarter then
                 focused = QuarterLinkPlot(link, focus.index) ~= nil
             elseif link.kind == "SALE" then
-                focused = not link.raised and link.target == focus.index and link.stages and link.stages[focus.stage]
+                focused = focus.producers[link.source] and link.target == focus.index and link.stages and link.stages[focus.stage]
             else
                 focused = focus.producers[link.target] and focus.plots[link.source]
                     and (link.kind == "BASE" or focus.stage == 4)

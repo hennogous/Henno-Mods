@@ -209,6 +209,54 @@ class MultiplayerHardeningTests(unittest.TestCase):
             assert(supplier:GetProperty(buyers..'_REMOTE')==-1)
         ''')
 
+    def test_regional_service_survives_repair_lag_but_needs_local_supply(self):
+        lua = world()
+        lua.execute('''
+            GameInfo.CSC_MaterialTransactions=fixtureInfo({})
+            GameInfo.CSC_QuarterWonderServices=fixtureInfo({})
+            GameInfo.Districts.DISTRICT_HOLY_SITE={Index=7}
+            GameInfo.DistrictReplaces=fixtureInfo({})
+            GameInfo.Buildings=fixtureInfo({
+                {Index=14,BuildingType='BUILDING_CSC_TAILORS_TAILOR',PrereqDistrict='DISTRICT_CSC_TAILORS_QUARTER'},
+                {Index=15,BuildingType='BUILDING_CSC_TAILORS_STAGE_3_SERVICE',PrereqDistrict='DISTRICT_HOLY_SITE'},
+            })
+            GameInfo.CSC_QuarterFlowBuildings=fixtureInfo({
+                {QuarterKey='TAILORS',Stage=3,BuildingType='BUILDING_CSC_TAILORS_TAILOR'},
+            })
+            addDistrict(customer,'DISTRICT_HOLY_SITE',1,1)
+            local districts=customer:GetDistricts()
+            districts.GetDistrictByType=function(_,i)
+                return {IsComplete=function()return true end, IsPillaged=function()return false end}
+            end
+            customer.GetDistricts=function()return districts end
+            venue=Map.GetPlot(1,1)
+            local producer=Map.GetPlot(0,0)
+            producer.GetOwner=function()return 0 end
+            producer.GetDistrictType=function()return 5 end
+            Map.GetAdjacentPlot=function(x,y,i)if i==3 then return producer end end
+            Cities={GetPlotPurchaseCity=function(p)assert(p==producer);return seller end}
+        ''')
+        load(lua, 'ArtProperties/CSC_ArtProperties.lua')
+        lua.execute('''
+            local function check(expected)
+                CSC_RefreshCityArtProperties(customer)
+                assert((venue:GetProperty('CSC_REGIONAL_TAILORS_OPEN') or 0)==expected)
+            end
+            seller.properties.CSC_REGIONAL_TAILORS_SUPPLIED=1
+            check(0)
+            -- A repaired Temple can still have a zero host count in this
+            -- callback. A stale grant after losing supply is the inverse.
+            customer.properties.CSC_REGIONAL_MARKETS=1
+            check(1)
+            customer.properties.CSC_HOST_BUILDING_CSC_TAILORS_STAGE_3_SERVICE=1
+            seller.properties.CSC_REGIONAL_TAILORS_SUPPLIED=0
+            check(0)
+            seller.properties.CSC_REGIONAL_TAILORS_SUPPLIED=1
+            check(1)
+            customer.properties.CSC_REGIONAL_MARKETS=0
+            check(0)
+        ''')
+
     def test_regional_markets_does_not_change_specialty_sales(self):
         lua = world()
         load(lua, 'CustomerPopulationReturns/CSC_CustomerPopulationReturns.lua')

@@ -128,6 +128,15 @@ def test_supply_chain_flows(runtime, game=None):
         remote:SetProperty('CSC_REGIONAL_MARKETS',1)
         only(q.index,remote.index,'SALE','YIELD_FOOD')
         assert(links()[1].raised and links()[1].stages[3])
+        -- Selling does not prove contribution. The customer needs its own
+        -- adjacent supplier and the distant seller needs local Materials.
+        assert(not links()[1].regionalService)
+        remote:SetProperty('CSC_REGIONAL_BAKERS_OPEN',1)
+        assert(not links()[1].regionalService)
+        q:SetProperty('CSC_REGIONAL_BAKERS_SUPPLIED',1)
+        assert(links()[1].regionalService)
+        remote:SetProperty('CSC_REGIONAL_BAKERS_OPEN',0)
+        assert(not links()[1].regionalService)
         remote.owner=1; assert(#links()==0); remote.owner=0
         remote.buildingPillaged[index('BUILDING_MARKET')]=true;assert(#links()==0)
         remote.buildingPillaged={}

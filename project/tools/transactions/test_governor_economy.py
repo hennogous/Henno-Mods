@@ -68,6 +68,46 @@ class GovernorEconomy(unittest.TestCase):
                 far[2]["city"].pop("CSC_REGIONAL_MARKETS")
                 self.assertEqual(far, distant)
 
+    def test_only_stage_three_service_rewards_use_the_regional_gate(self):
+        # Exercise the shipping attachments for all playable Quarters. These
+        # literal native rows precede the late, shared policy generator.
+        from population_catalogue_fixture import MOD, NATIVE, statements
+        import re
+        import sqlite3
+
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.executescript((MOD.parent / "project/tools/gameplay_contracts/fixture.sql").read_text())
+        db.execute("ALTER TABLE Requirements ADD COLUMN Inverse INTEGER DEFAULT 0")
+        for industry in ("BAKERS", "TAILORS", "APOTHECARIES"):
+            for stmt in statements((MOD / f"Data/CSC_Q_{industry}.sql").read_text(encoding="utf-8-sig")):
+                target = re.match(r"INSERT(?: OR IGNORE)? INTO (\w+)", stmt)
+                if target and target[1] in NATIVE and "VALUES" in stmt and "STAGE_3" in stmt:
+                    db.execute(stmt)
+        script = (MOD / "Data/CSC_IndustryPolicyEffects.sql").read_text(encoding="utf-8-sig")
+        before = dict(db.execute("SELECT ModifierId, OwnerRequirementSetId FROM Modifiers"))
+        db.executescript(script[script.index("CREATE TEMP TABLE CSC_RegionalRoots"):])
+        for industry in ("BAKERS", "TAILORS", "APOTHECARIES"):
+            key = "CSC_REGIONAL_" + industry
+            def rules(gate):
+                return {r[0] for r in db.execute(
+                    "SELECT RequirementId FROM RequirementSetRequirements WHERE RequirementSetId=?", (gate,))}
+            effects = db.execute("SELECT ModifierId,OwnerRequirementSetId FROM Modifiers "
+                                 "WHERE SubjectRequirementSetId=?", (key + "_VENUE",)).fetchall()
+            self.assertEqual(len(effects), 2)
+            for effect, owner in effects:
+                self.assertNotIn("SERVICE_ATTACH", effect)
+                self.assertEqual(owner, key + "_SUPPLY")
+                expected = rules(before[effect])
+                expected.remove("REQ_CSC_" + industry + "_HAS_ADJ_STAGE_3_SERVICE_CUSTOMER")
+                self.assertEqual(rules(owner), expected)
+                self.assertEqual(len(expected), 2)
+            self.assertEqual(rules(key + "_VENUE"), {key + "_LOCAL", key + "_REMOTE"})
+            distant = rules(key + "_DISTANT")
+            self.assertIn("REQ_CSC_SECOND_RING", distant)
+            self.assertIn(key + "_OPEN", distant)
+            self.assertEqual(len(distant), 4)
+
     def test_exhibition_and_previews(self):
         db = compile_catalogue()
         self.addCleanup(db.close)

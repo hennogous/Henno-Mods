@@ -6,7 +6,7 @@
 INSERT OR REPLACE INTO LocalizedText
         (   Language,   Tag,                                                           Text   )
 VALUES  (   'en_US',    'LOC_CLASS_CSC_GOODS_PROVIDER_NAME',                           '[ICON_CSC_GOODS] Rural Community'   ),
-        (   'en_US',    'LOC_GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR_DESCRIPTION',   'Customers in this city can buy consumer goods from Quarters up to 2 tiles away. Services and Market Rights still require adjacency.[NEWLINE]Allows the Customs House in this city if it has a Borough.'   );
+        (   'en_US',    'LOC_GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR_DESCRIPTION',   'Customers in this city can buy consumer goods from Quarters up to 2 tiles away. Supplied Quarters 2 tiles away also add their bonuses to Services maintained by adjacent suppliers.[NEWLINE]Allows the Customs House in this city if it has a Borough.'   );
 
 UPDATE LocalizedText
 SET Text = 'Effects apply to this city only.[NEWLINE][NEWLINE]Grants the Classical Borough +2 [ICON_PRODUCTION] Production for every adjacent unique Engineering district (Aqueduct, Dam, Canal, or Neighborhood). Allows the Prospectors'' Guild Urban improvement to be built by Builder units.[NEWLINE][NEWLINE]The Prospectors'' Guild provides +1 [ICON_Production] Production and an additional +1 [ICON_PRODUCTION] Production for every 2 adjacent districts. If built on a Mine or Quarry Strategic or Luxury resources, the city will gain use of that resource. Cannot be built adjacent to other Prospectors'' Guilds.'

@@ -168,6 +168,10 @@ for (const row of cards.add(promotions).toArray()) {
 }
 for (const name of ["Putting-Out System", "Wholesale Trade", "Regional Markets", "Great Exhibitions"])
   assert(promotions.text().includes(name), "Missing Governor promotion " + name)
+const regionalMarkets = promotions.filter((_, row) => gameplay(row).text().includes("Regional Markets")).text()
+assert.match(regionalMarkets, /2 tiles/)
+assert.match(regionalMarkets, /Services.*adjacent/i)
+assert.doesNotMatch(regionalMarkets, /Temples|Armories/)
 assert.match(read("design/supply-chain-framework/stage-3/index.html"), /Regional Markets/)
 assert.doesNotMatch(read("design/supply-chain-framework/stage-4/index.html"), /Regional Markets/)
 const oldExtras = ["reference"]

@@ -131,7 +131,7 @@ Supplied Stage 2 buildings in this city can export intermediary goods to incomin
 Regional Markets
 
 ## LOC_GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR_DESCRIPTION
-Customers in this city can buy consumer goods from Quarters up to 2 tiles away. Services and Market Rights still require adjacency.
+Customers in this city can buy consumer goods from Quarters up to 2 tiles away. Supplied Quarters 2 tiles away also add their bonuses to Services maintained by adjacent suppliers.
 
 ## LOC_GOVERNOR_PROMOTION_MERCHANT_CURATOR_NAME
 Great Exhibitions

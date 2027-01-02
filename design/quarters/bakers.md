@@ -59,7 +59,7 @@ The Water Mill has moved from the City Center to the Bakers' Quarter, and is onl
 * +1 Citizen slot, and +2 Food to Citizens in the Quarter.
 * +1 Amenity in the city.
 * +0.1 Production and +0.1 Gold from each adjacent Market per Citizen in its city, and +0.1 Food per Citizen to that city in return.
-* With Reyna’s Regional Markets, Markets in her city can buy these goods from up to 2 tiles away at the same rates.
+* With Reyna’s Regional Markets, customers in her city can buy these goods from up to 2 tiles away at the same rates. A supplied Bakery 2 tiles away also adds its bonuses to an existing Innkeeper.
 * At Medieval Faires, a Market adjacent to a supplied Bakery establishes an Innkeeper service in the Commercial Hub: +2 Housing and +1 Great Merchant point from each adjacent supplied Bakery, and +1 Citizen slot in the Commercial Hub.
 * +1 Production and +1 Gold from each incoming trade route, and +1 Food and +1 Amenity to the origin city in return, if the Bakery is locally supplied and the origin city does not have a Bakers' Quarter.
 

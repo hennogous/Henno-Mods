@@ -294,3 +294,72 @@ INSERT INTO ImprovementModifiers
         (   ImprovementType,   ModifierId   )
 SELECT I.ImprovementType, Root || '_OBSERVE' FROM CSC_CityObservers JOIN ImprovementModifiers I ON I.ModifierId = Root WHERE Kind = 'INPUT';
 DROP TABLE CSC_CityObservers;
+
+-- Regional Markets increases the benefits of a working Stage 3 Service.
+-- Keep the adjacent grant, its live host observer, slot and art gates intact.
+-- Extend just the benefit and Great Person attachments so the native effects
+-- and the notification / lens counts still use the same modifier identities.
+CREATE TEMP TABLE CSC_RegionalRoots (Industry TEXT, Benefit TEXT, Points TEXT);
+INSERT INTO CSC_RegionalRoots
+        (   Industry,         Benefit,                                                    Points   )
+VALUES  (   'BAKERS',         'MOD_CSC_BAKERS_STAGE_3_EFFECT_ATTACH_COMHUB',              'MOD_CSC_BAKERS_STAGE_3_GPP_ATTACH_COMHUB'   ),
+        (   'TAILORS',        'MOD_CSC_TAILORS_SACRISTAN_FAITH_ATTACH_HOLY_SITE',         'MOD_CSC_TAILORS_SACRISTAN_GPP_ATTACH_HOLY_SITE'   ),
+        (   'APOTHECARIES',   'MOD_CSC_APOTHECARIES_SURGEON_HEALING_ATTACH_ENCAMPMENT',   'MOD_CSC_APOTHECARIES_SURGEON_GPP_ATTACH_ENCAMPMENT'   );
+
+CREATE TEMP TABLE CSC_RegionalServices AS
+SELECT R.*, B.BuildingType, M.OwnerRequirementSetId AS Producer, M.SubjectRequirementSetId AS Customer,
+       'CSC_REGIONAL_' || R.Industry AS Prefix
+FROM CSC_RegionalRoots R JOIN Modifiers M ON M.ModifierId = R.Benefit
+JOIN BuildingModifiers B ON B.ModifierId = M.ModifierId;
+
+-- The producer still needs its unlock and adjacent improved Base Materials.
+-- Only the original customer adjacency test moves to the district side.
+INSERT INTO RequirementSets
+        (   RequirementSetId,   RequirementSetType   )
+SELECT Prefix || '_SUPPLY', 'REQUIREMENTSET_TEST_ALL' FROM CSC_RegionalServices
+UNION ALL SELECT Prefix || '_DISTANT', 'REQUIREMENTSET_TEST_ALL' FROM CSC_RegionalServices
+UNION ALL SELECT Prefix || '_VENUE', 'REQUIREMENTSET_TEST_ANY' FROM CSC_RegionalServices;
+INSERT INTO Requirements
+        (   RequirementId,   RequirementType   )
+SELECT Prefix || '_LOCAL', 'REQUIREMENT_REQUIREMENTSET_IS_MET' FROM CSC_RegionalServices
+UNION ALL SELECT Prefix || '_REMOTE', 'REQUIREMENT_REQUIREMENTSET_IS_MET' FROM CSC_RegionalServices
+UNION ALL SELECT Prefix || '_OPEN', 'REQUIREMENT_PLOT_PROPERTY_MATCHES' FROM CSC_RegionalServices;
+INSERT INTO RequirementArguments
+        (   RequirementId,   Name,   Value   )
+SELECT Prefix || '_LOCAL', 'RequirementSetId', Customer FROM CSC_RegionalServices
+UNION ALL SELECT Prefix || '_REMOTE', 'RequirementSetId', Prefix || '_DISTANT' FROM CSC_RegionalServices
+UNION ALL SELECT Prefix || '_OPEN', 'PropertyName', Prefix || '_OPEN' FROM CSC_RegionalServices
+UNION ALL SELECT Prefix || '_OPEN', 'PropertyMinimum', 1 FROM CSC_RegionalServices;
+INSERT INTO RequirementSetRequirements
+        (   RequirementSetId,   RequirementId   )
+SELECT Prefix || '_SUPPLY', S.RequirementId
+FROM CSC_RegionalServices R JOIN RequirementSetRequirements S ON S.RequirementSetId = R.Producer
+WHERE S.RequirementId <> 'REQ_CSC_' || Industry || '_HAS_ADJ_STAGE_3_SERVICE_CUSTOMER'
+UNION ALL
+SELECT Prefix || '_DISTANT', S.RequirementId
+FROM CSC_RegionalServices R JOIN RequirementSetRequirements S ON S.RequirementSetId = R.Customer
+JOIN Requirements Q ON Q.RequirementId = S.RequirementId
+WHERE Q.RequirementType <> 'REQUIREMENT_PLOT_ADJACENT_TO_OWNER'
+UNION ALL SELECT Prefix || '_DISTANT', 'REQ_CSC_SECOND_RING' FROM CSC_RegionalServices
+UNION ALL SELECT Prefix || '_DISTANT', Prefix || '_OPEN' FROM CSC_RegionalServices
+UNION ALL SELECT Prefix || '_VENUE', Prefix || '_LOCAL' FROM CSC_RegionalServices
+UNION ALL SELECT Prefix || '_VENUE', Prefix || '_REMOTE' FROM CSC_RegionalServices;
+UPDATE Modifiers
+SET OwnerRequirementSetId = (SELECT Prefix || '_SUPPLY' FROM CSC_RegionalServices WHERE ModifierId IN (Benefit, Points)),
+    SubjectRequirementSetId = (SELECT Prefix || '_VENUE' FROM CSC_RegionalServices WHERE ModifierId IN (Benefit, Points))
+WHERE ModifierId IN (SELECT Benefit FROM CSC_RegionalServices UNION ALL SELECT Points FROM CSC_RegionalServices);
+
+-- A regional supplier need not have its own adjacent customer. Expose its
+-- supply gate to the adjacent-supplier check and ledger without changing art.
+INSERT INTO Modifiers
+        (   ModifierId,   ModifierType,   OwnerRequirementSetId   )
+SELECT Prefix || '_SUPPLIED', 'MODIFIER_SINGLE_CITY_ADJUST_PROPERTY', Prefix || '_SUPPLY' FROM CSC_RegionalServices;
+INSERT INTO ModifierArguments
+        (   ModifierId,   Name,   Value   )
+SELECT Prefix || '_SUPPLIED', 'Key', Prefix || '_SUPPLIED' FROM CSC_RegionalServices
+UNION ALL SELECT Prefix || '_SUPPLIED', 'Amount', 1 FROM CSC_RegionalServices;
+INSERT INTO BuildingModifiers
+        (   BuildingType,   ModifierId   )
+SELECT BuildingType, Prefix || '_SUPPLIED' FROM CSC_RegionalServices;
+DROP TABLE CSC_RegionalServices;
+DROP TABLE CSC_RegionalRoots;
