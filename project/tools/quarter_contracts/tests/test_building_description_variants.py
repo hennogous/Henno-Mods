@@ -15,8 +15,27 @@ sys.path.insert(0, str(ROOT / "project/tools/quarter_contracts"))
 import loc_md_to_sql as LOC
 import validate_localization_patterns as PATTERNS
 from quarter_checks.design_text import (
-    BUILDINGS, game_icons, customer_catalogue, effective_text, resolve_unlocks, text_actions, validate_customer_pages, validate_market,
+    BUILDINGS, customer_catalogue, effective_text, resolve_unlocks, text_actions, validate_customer_pages, validate_market,
 )
+
+
+def framework_exchange(line):
+    """Compare the two sides of an exchange independently of its introduction."""
+    plain = re.sub(r"\[ICON_[^\]]+\]", "", line).replace("*", "").replace("’", "'")
+    plain = " ".join(plain.casefold().split()).rstrip(".")
+    # Stage 1 names the receiving improvement before the first yield. Other
+    # stages often start with an editorial label such as "Purchases inputs as".
+    match = re.fullmatch(r"(.*?)([+-]\d.*?) from (.*?)([+-]\d.*)", plain)
+    if not match:
+        raise ValueError(f"Expected yields on both sides of the exchange: {line}")
+    lead, received, source, returned = match.groups()
+    if not re.search(r"\b(?:base|specialty|stage|if|unless|with|without|only|per|each|adjacent|local)\b|\d", lead):
+        lead = ""
+    source = re.sub(r",? (?:and|providing) $", "", source)
+    source = re.sub(r"^the (stage \d and stage \d buildings) in the quarter$",
+                    r"the local \1", source)
+    # Preserve the return recipient, scaling and any conditions after the amounts.
+    return lead.strip(" :"), received, source, returned
 
 
 class BuildingDescriptionVariantTests(unittest.TestCase):
@@ -445,7 +464,7 @@ class BuildingDescriptionVariantTests(unittest.TestCase):
                         continue
                     exchange = line.strip().replace("[ICON_TradeRoute] Trade Route", "trade route")
                     self.assertIn(" from ", exchange, chapter)
-                    actual[chapter.split("_CHAPTER_")[0]].append(exchange)
+                    actual[chapter.split("_CHAPTER_")[0]].append(framework_exchange(exchange))
                 i += 1
         stages = {"1": "MATERIALS", "2-4": "QUARTERS", "2": "INTERMEDIARY",
                   "3": "CONSUMER", "4": "SPECIALTY"}
@@ -455,17 +474,20 @@ class BuildingDescriptionVariantTests(unittest.TestCase):
             heading = re.match(r"^## Stage (\d(?:-\d)?)\b", line)
             if heading:
                 section = stages.get(heading[1])
-            if line.strip().startswith(("* ", "- ", "+ ")) and "in return" in line:
+            if line.strip().startswith(("* ", "- ", "+ ")) and "in return" in line.casefold():
                 self.assertIn(section, expected, line)
-                rule = line.strip()[2:].replace("**", "").strip()
-                # The article can introduce the purchase before the exchange.
-                # Keep the complete amount, source, scope and return clause.
-                rule = re.sub(r"^Purchases? (?:raw )?materials (?:as|for) (?=\+)", "", rule, flags=re.I)
-                rule = re.sub(r"from the (stage \d and stage \d buildings) in the Quarter\b",
-                              r"from the local \1", rule)
-                expected[section].append(game_icons(rule))
+                expected[section].append(framework_exchange(line.strip()[2:]))
         for section in expected:
             self.assertCountEqual(actual[section], expected[section], section)
+
+    def test_framework_exchange_preserves_amounts_direction_and_eligibility(self):
+        rule = "+1 Production from each incoming trade route, and +1 Amenity to the origin city in return, if supplied."
+        original = framework_exchange(rule)
+        for intro in ("**Purchases** inputs as ", "Purchases raw materials as ", "Sales: "):
+            self.assertEqual(original, framework_exchange(intro + rule))
+        for before, after in (("+1", "+2"), ("origin", "destination"), ("incoming", "outgoing"),
+                              ("Production", "Gold"), ("if supplied", "if unsupplied")):
+            self.assertNotEqual(original, framework_exchange(rule.replace(before, after)))
 
     def test_material_buyers_show_both_sides_and_mode_totals(self):
         catalog = PATTERNS.load_catalog(PATTERNS.DEFAULT_CATALOG)
