@@ -172,19 +172,18 @@ Procures intermediary goods from a stage 2 supplier in the Quarter, and processe
    * Processing the intermediary goods supplied by the stage 2 building at a cost of 2 Gold per turn in maintenance.
    * Adding +1 Citizen slot, and granting +2 of the main yield of the Quarter (supply) to Citizens in the Quarter.
 
-* Stage 3 buildings **sell** consumer goods to specific adjacent customers, as well as an adjacent Market.
+* Stage 3 buildings **sell** consumer goods to specific adjacent customers, as well as an adjacent Market and visiting traders.
 
    * +0.1 Production and +0.1 Gold from each adjacent Market or other eligible customer building per Citizen in its city, and +0.1 of the Quarter's main yield per Citizen to that city in return.
       * Unique buildings count as the buildings they replace at every stage.
       * Both sides of the transaction use the **customer city's population**. Count each customer separately.
       * With Reyna’s [[design/gameplay-integrations#governor-promotions|Regional Markets]] promotion, customers in her city can buy consumer goods from Quarters up to 2 tiles away at the same rates. The Market Rights policy and district adjacency bonuses still count only adjacent Quarters.
-
-* +1 Production and +1 Gold from each incoming trade route, and +1 of the Quarter's main yield and +1 Amenity to the origin city in return, if the stage 3 building is locally supplied and the origin city does not have a Quarter of this type.
-   * Trade routes allow sales even without an adjacent customer building.
+   * +1 Production and +1 Gold from each incoming trade route, and +1 of the Quarter's main yield and +1 Amenity to the origin city in return, if the stage 3 building is locally supplied and the origin city does not have a Quarter of this type.
+      * Trade routes allow sales even without an adjacent customer building.
 
 <!-- gallery: market-routes -->
 
-* At the required technology or civic, the designated customer needs an adjacent supplied stage 3 building to establish and maintain a Service.
+* At the required technology or civic, the designated customer needs an adjacent supplied stage 3 building to establish and maintain a **Service**.
    * The Service grants its benefit and adds one Citizen slot to the customer district.
    * The Service also provides +1 Great Person point per turn of the relevant type.
    * With Regional Markets, each matching supplier 2 tiles away also contributes the full Service benefit and Great Person point if it has an adjacent improved Base Material. The Service however still grants only a single Citizen slot. Losing the last adjacent supplier ends the Service, but ordinary sales can continue.
