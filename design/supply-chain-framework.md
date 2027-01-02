@@ -130,12 +130,12 @@ Transactions between actors (suppliers, processors and customers) in the supply 
 Procures various Base Materials from stage 1 suppliers and processes those into intermediary goods (e.g. flour, textiles) to sell to customers. These customers could be both downstream actors in its supply chain for further processing (stages 3 and 4), as well as consumers for direct use.
 
 * Stage 2 buildings unlock with appropriate technologies or civics
-* Low construction and maintenance cost
+* Low construction cost: 80 Production
 * Provide flat yields from transactions with other supply chain actors, and are designed to support smaller cities by exploiting resources on the map, benefiting wide play.
 
 <!-- schematic: intermediary -->
 
-*  **Purchases** raw materials as +1 of the Quarter's main yield from each adjacent Base Materials improvement in this supply chain, and +1 Production and +1 Gold in return.
+*  **Purchases** inputs as +1 of the Quarter's main yield from each adjacent Base Materials improvement in this supply chain, and +1 Production and +1 Gold in return.
    * In Monopolies & Corporations, all three yields increase to +2 for an Industry or +3 for a Corporation.
 
 * The stage 2 building **processes** these materials into intermediary goods. Maintenance costs 2 Gold per turn.
@@ -148,7 +148,7 @@ Procures various Base Materials from stage 1 suppliers and processes those into 
    * The Service grants its benefit and adds one Citizen slot unless the host is the City Center.
    * The Service also provides +1 Great Person point per turn of the relevant type.
 
-### Governore promotions
+### Governor promotions
 
 * With Magnus’s [[design/gameplay-integrations#governor-promotions|Wholesale Trade]], each locally supplied stage 2 building can sell intermediary goods to incoming domestic and international Traders from cities without the corresponding Quarter. Each sale gives the seller +1 Production and +1 Gold and the origin city +1 of the Quarter’s main yield. Intermediary goods grant no Amenity to trade routes, and do not count towards policies or research objectives for finished goods.
 * With Liang's [[design/gameplay-integrations#governor-promotions|Putting-Out System]], stage 2 buildings can buy Materials from improvements up to two tiles away.
@@ -161,33 +161,35 @@ Procures intermediary goods from a stage 2 supplier in the Quarter, and processe
 
 * Most stage 3 buildings unlock at Guilds, with some thematic variation.
 * Requires a stage 2 (intermediary goods) building in the Quarter.
-* Medium construction and maintenance cost.
+* Medium construction: 160 Production
 * These buildings provide the dual benefit of a minor flat yield, as well as a yield that scales with each Citizen in the city, good for growing cities.
 
 <!-- schematic: consumer -->
 
-* +1 of the Quarter's main yield from the local stage 2 building, and +1 Production and +1 Gold in return.
+* **Purchases** inputs as +1 of the Quarter's main yield from the local stage 2 building, and +1 Production and +1 Gold in return.
 
-* Processes intermediary goods into consumer goods in two ways:
+* **Processes** intermediary goods into consumer goods in two ways:
    * Processing the intermediary goods supplied by the stage 2 building at a cost of 2 Gold per turn in maintenance.
    * Adding +1 Citizen slot, and granting +2 of the main yield of the Quarter (supply) to Citizens in the Quarter.
 
-<!-- gallery: consumer -->
-
-* Every stage 3 building sells consumer goods to the Market. Some also supply other customers, such as the Temple or Armory.
+* Stage 3 buildings **sell** consumer goods to specific adjacent customers, as well as an adjacent Market.
 
    * +0.1 Production and +0.1 Gold from each adjacent Market or other eligible customer building per Citizen in its city, and +0.1 of the Quarter's main yield per Citizen to that city in return.
       * Unique buildings count as the buildings they replace at every stage.
-      * Both sides of the sale use the **customer city's population**. Count each customer separately. With Reyna’s [[design/gameplay-integrations#governor-promotions|Regional Markets]], customers in her city can buy consumer goods from Quarters up to 2 tiles away at the same rates. Market Rights and district adjacency bonuses still count only adjacent Quarters.
-      * At the required technology or civic, the designated customer needs an adjacent supplied stage 3 building to establish and maintain a Service.
-      * With Regional Markets, each matching supplier 2 tiles away also contributes the full Service benefit and Great Person point if it has an adjacent improved Base Material. The Service still grants a single Citizen slot. Losing the last adjacent supplier ends the Service, but ordinary sales can continue.
-      * The Service grants its benefit and adds one Citizen slot to the customer district.
-      * The Service also provides +1 Great Person point per turn of the relevant type.
+      * Both sides of the transaction use the **customer city's population**. Count each customer separately.
+      * With Reyna’s [[design/gameplay-integrations#governor-promotions|Regional Markets]] promotion, customers in her city can buy consumer goods from Quarters up to 2 tiles away at the same rates. The Market Rights policy and district adjacency bonuses still count only adjacent Quarters.
 
-   * +1 Production and +1 Gold from each incoming trade route, and +1 of the Quarter's main yield and +1 Amenity to the origin city in return, if the stage 3 building is locally supplied and the origin city does not have a Quarter of this type.
-      * Trade routes allow sales even without an adjacent customer building.
+* +1 Production and +1 Gold from each incoming trade route, and +1 of the Quarter's main yield and +1 Amenity to the origin city in return, if the stage 3 building is locally supplied and the origin city does not have a Quarter of this type.
+   * Trade routes allow sales even without an adjacent customer building.
 
 <!-- gallery: market-routes -->
+
+* At the required technology or civic, the designated customer needs an adjacent supplied stage 3 building to establish and maintain a Service.
+   * The Service grants its benefit and adds one Citizen slot to the customer district.
+   * The Service also provides +1 Great Person point per turn of the relevant type.
+   * With Regional Markets, each matching supplier 2 tiles away also contributes the full Service benefit and Great Person point if it has an adjacent improved Base Material. The Service however still grants only a single Citizen slot. Losing the last adjacent supplier ends the Service, but ordinary sales can continue.
+
+<!-- gallery: consumer -->
 
 ## Stage 4 - Specialty goods building
 
@@ -197,7 +199,7 @@ Procures intermediary goods from a stage 2 supplier in the Quarter and various S
 * Requires a stage 2 (intermediary goods) building in the Quarter.
 * This means that there is a fork in the progression tree for supply chain stages, with a stage 3 building not being required for a stage 4 building.
 * Scaling yields that support tall play and large cities.
-* High construction and maintenance cost.
+* High construction cost: 250 Production
 
 <!-- schematic: specialty -->
 
