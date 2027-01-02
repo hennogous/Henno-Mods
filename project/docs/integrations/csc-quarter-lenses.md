@@ -11,8 +11,12 @@ paths, arrow, sprite fills and BorderOverlay fallbacks have been removed.
 Rebuild the overlays with `project/tools/lenses/build_chevron_art.py`.
 
 Liang's Putting-Out System can add suppliers two tiles from a Quarter.
-The ledger keeps the complete purchase list. When the world UI is ready,
-the lens sends those distant purchases to `CSC_RaisedFlows.lua` and leaves
+Reyna's Regional Markets extends Stage 3 sales to customers two tiles from
+a Quarter. Read Reyna's property in the customer city, including sales across
+city boundaries. Both raised links appear in the ledger and Quarter focus.
+Service focus and the list of supported Services exclude raised sales, even
+when a second, adjacent seller establishes that Service. When the world UI
+is ready, the lens sends the distant links to `CSC_RaisedFlows.lua` and leaves
 adjacent purchases and sales on the native overlay. If the renderer is
 unavailable, all links use the native overlay. Placement stays static.
 

@@ -28,7 +28,9 @@ class LiteLifecycle(unittest.TestCase):
             local function value(x)return function()return x end end
             local stock={HasBuilding=function(_,id)return id==1 end}
             local home={GetID=value(3),GetBuildings=value(stock)}
-            local buyer={GetID=value(8)}
+            local buyer={GetID=value(8),GetOwner=value(2)}
+            local Map={}
+            local PlayersVisibility={[2]={IsRevealed=value(true)}}
             local player={GetID=value(2)}
             local Cities={GetPlotPurchaseCity=value(buyer)}
             local replacements={[14]=4}
@@ -60,7 +62,7 @@ class LiteLifecycle(unittest.TestCase):
                         hosts={{GetDistrictType=value(3)},{GetDistrictType=value(14)}}}
             local function run(d)
                 asked,queries={},{}
-                servicePolicy.requestInvestments(home,player,99,profile,ring,d,{}, {})
+                servicePolicy.requestInvestments(home,player,99,profile,ring,d,{}, {GetX=value(1),GetY=value(1)})
             end
             run(true);assert(not next(queries) and not next(asked))
             ring.base=1;ring.baseJob=true
@@ -70,6 +72,20 @@ class LiteLifecycle(unittest.TestCase):
             run(true);assert(asked.BUILDER==3 and not asked.I3 and not asked.I5)
             ring.specWorking=1
             run(true);assert(not asked.BUILDER and asked.I3==3 and asked.I5==8 and queries[5]==8)
+            -- Both hosts are distant. Only the Stage 3 buyer gets a request,
+            -- and only while the buyer's city has the established Governor.
+            local sites=ring.hosts
+            ring.hosts={}
+            for _,plot in ipairs(sites)do
+                plot.GetX=value(3);plot.GetY=value(1);plot.GetOwner=value(2)
+            end
+            Map.GetPlotXYWithRangeCheck=function(_,_,dx,dy)if dy==0 then return sites[dx]end end
+            Map.GetPlotDistance=value(2)
+            buyer.GetProperty=function(_,key)assert(key=='CSC_REGIONAL_MARKETS');return 1 end
+            run(true);assert(asked.I4==8 and not asked.I5)
+            run(nil);assert(not asked.Q and not asked.I4)
+            buyer.GetProperty=value(0)
+            run(true);assert(not asked.I4 and not asked.I5)
         """)
 
     def test_only_standalone_filters_new_coast_plans_on_lakes(self):

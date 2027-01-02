@@ -16,6 +16,7 @@ def test_supply_chain_flows(runtime, game=None):
                 p.built={}; p.buildingPillaged={}; p.districtPillaged=false
                 p.purchaseCity={
                     GetOwner=function() return p.owner end, GetID=function() return p.index end,
+                    GetProperty=function(_,key) return p:GetProperty(key) end,
                     GetDistricts=function() return {
                         IsComplete=function(_,_,plot) return plot==p.index and p.complete end,
                         IsPillaged=function() return p.districtPillaged end,
@@ -84,8 +85,7 @@ def test_supply_chain_flows(runtime, game=None):
             end
         end
 
-        -- A distant material can be bought under Liang. Sales into
-        -- distant customer districts remain ineligible.
+        -- Liang extends material purchases. A distant sale also needs Reyna.
         flowWorld('BAKERS')
         local remote=world[27]
         material(remote,'BASE'); stage(2); assert(#links()==0)
@@ -123,6 +123,34 @@ def test_supply_chain_flows(runtime, game=None):
         q:SetProperty('CSC_PUTTING_OUT',1); stage(3)
         venue(remote,'DISTRICT_COMMERCIAL_HUB','BUILDING_MARKET')
         assert(#links()==0)
+        -- The governor belongs to the venue. Use the same raised renderer
+        -- as Liang, with the Quarter as the departure point this time.
+        remote:SetProperty('CSC_REGIONAL_MARKETS',1)
+        only(q.index,remote.index,'SALE','YIELD_FOOD')
+        assert(links()[1].raised and links()[1].stages[3])
+        remote.owner=1; assert(#links()==0); remote.owner=0
+        remote.buildingPillaged[index('BUILDING_MARKET')]=true;assert(#links()==0)
+        remote.buildingPillaged={}
+        remote:SetProperty('CSC_REGIONAL_MARKETS',0);assert(#links()==0)
+        remote:SetProperty('CSC_REGIONAL_MARKETS',1)
+        -- One Quarter can be the destination of Liang's purchase and the
+        -- source of Reyna's sale. Neither intervening tile is a participant.
+        local supplier=world[23]
+        material(supplier,'BASE')
+        q.built[assert(next(s.Quarters.BAKERS.flowStages[2]))]=true
+        local chain=links()
+        assert(#chain==2)
+        for _,edge in ipairs(chain) do
+            assert(edge.raised)
+            assert((edge.kind=='BASE' and edge.source==supplier.index and edge.target==q.index)
+                or (edge.kind=='SALE' and edge.source==q.index and edge.target==remote.index))
+        end
+        q:SetProperty('CSC_PUTTING_OUT',0)
+        only(q.index,remote.index,'SALE','YIELD_FOOD')
+        supplier.resource=-1
+        q:SetProperty('CSC_PUTTING_OUT',1)
+        stage(4); venue(remote,'DISTRICT_ENTERTAINMENT_COMPLEX','BUILDING_ZOO')
+        remote.resource=-1;assert(#links()==0)
 
         for _,key in ipairs({'BAKERS','TAILORS'}) do
             flowWorld(key); material(base,'BASE'); material(spec,'SPEC')

@@ -4,7 +4,7 @@ status: implementing
 locked_sources:
 - path: design/quarters/apothecaries.md
   role: canonical_design
-  sha256: 89340dd66c472d7073c167d622d8d8476f2509969eda89e1fae48e4326e04c9a
+  sha256: c2135d4014009f8955b6dbacb2f69560d5f9f7084acdf51157d99f1bfeabdcca
 - path: Civ Supply Chains/Data/CSC_Q_BAKERS.sql
   role: gameplay_reference_core
   # 29 Dec: city-local Quarter construction replaces empire-wide copy scaling.
@@ -26,7 +26,8 @@ locked_sources:
   # Splendid and Thriving Bakers’ Quarter Moments and notifications.
   # 2 Jan: Mill descriptions and Service notifications describe the Granary cap.
   # 1 Jan: Separate customer Services from Supply Chains narratives.
-  sha256: 84c05b85bcc80bb515a612c3816a7487cdf1ba3cbdea7188e4de87cc9f01f503
+  # 2 Jan: Bakery description includes Regional Markets at ordinary rates.
+  sha256: 8187c23b78ec3b1be5350604b68fa4ce8b4c8024838539f3cd4b7ab30fa8e356
 contract_approvals:
   design_transcription:
     path: project/specs/apothecaries/design.yaml

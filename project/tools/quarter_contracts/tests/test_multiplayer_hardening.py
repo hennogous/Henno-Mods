@@ -209,7 +209,7 @@ class MultiplayerHardeningTests(unittest.TestCase):
             assert(supplier:GetProperty(buyers..'_REMOTE')==-1)
         ''')
 
-    def test_consumer_credit_does_not_change_specialty_sales(self):
+    def test_regional_markets_does_not_change_specialty_sales(self):
         lua = world()
         load(lua, 'CustomerPopulationReturns/CSC_CustomerPopulationReturns.lua')
         lua.execute('''
@@ -220,14 +220,14 @@ class MultiplayerHardeningTests(unittest.TestCase):
                 assert(seller:GetProperty('CSC_TAILORS_STAGE_4_FASHION_HOUSE_RETURN')==2*count)
             end
             check(2)
-            customer.properties.CSC_CONSUMER_CREDIT=1
+            customer.properties.CSC_REGIONAL_MARKETS=1
             check(2)
             customer.population=15
             check(3)
             customer.population=8
             check(1)
-            customer.properties.CSC_CONSUMER_CREDIT=0
-            seller.properties.CSC_CONSUMER_CREDIT=1
+            customer.properties.CSC_REGIONAL_MARKETS=0
+            seller.properties.CSC_REGIONAL_MARKETS=1
             check(1)
         ''')
 

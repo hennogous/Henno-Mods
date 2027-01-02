@@ -128,10 +128,10 @@ Wholesale Trade
 Supplied Stage 2 buildings in this city can export intermediary goods to incoming Trade Routes. Each sale grants the building +1 [ICON_Production] Production and +1 [ICON_Gold] Gold, and the origin city +1 of the Quarter’s main yield. The origin must lack that type of Quarter.
 
 ## LOC_GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR_NAME
-Consumer Credit
+Regional Markets
 
 ## LOC_GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR_DESCRIPTION
-Customers in this city earn +100% of the Quarter's main yield from adjacent consumer goods purchases. Their suppliers earn +100% [ICON_Production] Production. [ICON_Gold] Gold is unchanged.
+Customers in this city can buy consumer goods from Quarters up to 2 tiles away. Services and Market Rights still require adjacency.
 
 ## LOC_GOVERNOR_PROMOTION_MERCHANT_CURATOR_NAME
 Great Exhibitions

@@ -1,5 +1,12 @@
 # Current CSC AI status
 
+**2 January — [Regional Markets](../workflows/regional-markets-20270102.md).**
+Lite can request Stage 3 producer and customer buildings for an existing
+Quarter when Reyna extends the customer's reach. The review checks the
+current governor and owned, revealed districts. District siting, Service
+forecasts and bid weights stay unchanged. The Lua regression covers requests.
+Live tests covered sales and the lens with CE off.
+
 **30 December — Lite startup on save reload.**
 Two in-session reloads logged an error in `CSC_AdjacencyUI.IsSinglePlayer`
 when Lite called its first review before the UI had `GameConfiguration`.

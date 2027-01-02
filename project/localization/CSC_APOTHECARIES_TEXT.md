@@ -66,6 +66,7 @@ Apothecary
 ## LOC_BUILDING_CSC_APOTHECARIES_APOTHECARY_DESCRIPTION
 - +1 [ICON_Science] Science from the local Herbalist, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 - +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold from each adjacent Armory or Market per [ICON_Citizen] Citizen in its city, and +0.1 [ICON_Science] Science per [ICON_Citizen] Citizen to that city in return.
+- With Reyna’s Regional Markets, Markets and Armories in her city can buy these goods from up to 2 tiles away at the same rates.
 - At {LOC_CSC_APOTHECARIES_STAGE_3_UNLOCK_NAME}, an Armory adjacent to a supplied Apothecary establishes a {LOC_BUILDING_CSC_APOTHECARIES_STAGE_3_SERVICE_NAME} service in the Encampment: +10 HP healing per turn for friendly units in the city's territory and +1 [ICON_GreatGeneral] Great General point from each adjacent supplied Apothecary, and +1 [ICON_Citizen] Citizen slot in the Encampment.
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each incoming trade route, and +1 [ICON_Science] Science and +1 [ICON_Amenities] Amenity to the origin city in return, if the Apothecary is locally supplied and the origin city does not have an Apothecaries' Quarter.
 

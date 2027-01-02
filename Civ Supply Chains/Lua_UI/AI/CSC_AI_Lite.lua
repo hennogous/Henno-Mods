@@ -1494,12 +1494,38 @@ function servicePolicy.requestInvestments(city,player,turn,profile,ring,district
         end
     end
 
+    -- Regional Markets can justify ordinary building requests on a founded
+    -- Quarter. Never feed these venues into Service planning, placement or
+    -- adjacency scores. The Governor can move before the next city review.
+    -- Inspect the second ring once in fixed map order, not once per building.
+    -- A missing range or city property API leaves the normal survey intact.
+    local regional={}
+    if district and Map and Map.GetPlotXYWithRangeCheck and Map.GetPlotDistance then
+        local x,y=site:GetX(),site:GetY()
+        for dy=-2,2 do
+            for dx=-2,2 do
+                local plot=Map.GetPlotXYWithRangeCheck(x,y,dx,dy,2)
+                if plot and plot:GetOwner()==pid and plot:GetDistrictType()>=0
+                        and Map.GetPlotDistance(x,y,plot:GetX(),plot:GetY())==2
+                        and PlayersVisibility[pid]:IsRevealed(plot:GetX(),plot:GetY()) then
+                    local host=Cities.GetPlotPurchaseCity(plot)
+                    if host and host:GetOwner()==pid and host.GetProperty
+                            and (host:GetProperty('CSC_REGIONAL_MARKETS') or 0)>0 then
+                        regional[#regional+1]=plot
+                    end
+                end
+            end
+        end
+    end
+
     -- Stage 2 and 3 customers can prepare while the producer or its
     -- supplier is still on the way. Stage 4 needs a producer and both
     -- kinds of working supply. Always use the actual buyer city's queue.
     for _,r in ipairs(rows) do
         if r.role=='customer' and (r.stage<=3 or (r.stage==4 and workingBoth and specialtySeller)) then
-            for _,plot in ipairs(ring.hosts) do
+            local adjacent=#ring.hosts
+            for i=1,adjacent+(r.stage==3 and #regional or 0) do
+                local plot=ring.hosts[i] or regional[i-adjacent]
                 local kind=plot:GetDistrictType()
                 if kind==r.host or replacements[kind]==r.host then
                     nearStage[r.stage]=true

@@ -6,41 +6,67 @@ from test_population_catalogue import GAMEPLAY, compile_catalogue, make_world, p
 
 
 class GovernorEconomy(unittest.TestCase):
-    def test_credit_follows_customer_and_leaves_seller_gold_rate_alone(self):
+    def test_regional_markets_extends_sales_only_at_the_customer(self):
         for gold in (True, False):
             db = compile_catalogue(gold=gold)
             self.addCleanup(db.close)
             for population, unique in ((5, False), (10, True), (15, False), (20, True)):
                 vm = make_world(db, population, unique)
                 vm.execute(GAMEPLAY.read_text(encoding="utf-8-sig"))
+                # Two Bakeries and a Tailor sell to the same Market. The Tailor
+                # also sells to a Temple. Keep the first Bakery adjacent, move
+                # the other three sales out and leave specialty sites alone.
+                vm.execute("""
+                    local adjacent=Map.GetAdjacentPlot
+                    reach=1
+                    local function moved(a,b)
+                        return (a==20 and b==301) or (a==40 and (b==301 or b==305))
+                    end
+                    Map.GetAdjacentPlot=function(x,y,d)
+                        local p=adjacent(x,y,d)
+                        if p and reach>1 and moved(x,p:GetX()) then return nil end
+                        return p
+                    end
+                    Map.GetPlotDistance=function(x,y,a,b)
+                        if moved(x,a) then return reach end
+                        for i=0,5 do
+                            local p=adjacent(x,y,i)
+                            if p and p:GetX()==a then return 1 end
+                        end
+                        return 3
+                    end
+                """)
 
-                def snapshot(governed):
+                def snapshot(governed, distance):
                     vm.globals().buyer = governed
+                    vm.globals().reach = distance
                     vm.execute("""
                         for i,c in ipairs(CITY_LIST) do
-                            c.properties.CSC_CONSUMER_CREDIT = (i == buyer) and 1 or nil
+                            c.properties.CSC_REGIONAL_MARKETS = (i == buyer) and 1 or nil
                         end
                         CSC_RefreshCustomerPopulationReturns()
                     """)
-                    return [c["city"] for c in plain(vm.globals().properties())]
+                    return plain(vm.globals().properties())
 
-                base = snapshot(0)
-                self.assertEqual(snapshot(1)[2], base[2])
-                on = snapshot(3)
-                for i in (0, 1, 3):
-                    rates = [k for k in base[i] if k.endswith("_AMOUNT_Q8")]
-                    self.assertEqual(len(rates), 1)
-                    rate = rates[0]
-                    self.assertEqual(on[i][rate + "_CREDIT"], base[i][rate])
-                    self.assertEqual({k:v for k,v in on[i].items() if "_CREDIT" not in k}, base[i])
-                customer = [k for k in base[2] if k.endswith("_AMOUNT_Q8")]
-                self.assertEqual(len(customer), 3)
-                for k in customer:
-                    self.assertLessEqual(abs(on[2][k] - 2*base[2][k]), 1)
-                for k in base[2]:
-                    if "STAGE_4" in k:
-                        self.assertEqual(on[2][k], base[2][k])
-                self.assertEqual(snapshot(0), base)
+                local = snapshot(0, 1)
+                self.assertEqual(local[2]["plot"]["CSC_MARKET_GOODS"], 3)
+                adjacent = snapshot(3, 1)
+                self.assertEqual(adjacent[2]["city"].pop("CSC_REGIONAL_MARKETS"), 1)
+                self.assertEqual(adjacent, local)
+                distant = snapshot(0, 2)
+                self.assertNotEqual(local[1]["city"], distant[1]["city"])
+                self.assertNotEqual(local[3]["city"], distant[3]["city"])
+                self.assertEqual(snapshot(2, 2)[2], distant[2])
+                active = snapshot(3, 2)
+                active[2]["city"].pop("CSC_REGIONAL_MARKETS")
+                # All ordinary amounts match adjacency, even on the seller
+                # with two buyers. Only the adjacent Bakery grants an Amenity.
+                local[2]["plot"]["CSC_MARKET_GOODS"] = 1
+                self.assertEqual(active, local)
+                self.assertEqual(snapshot(0, 2), distant)
+                far = snapshot(3, 3)
+                far[2]["city"].pop("CSC_REGIONAL_MARKETS")
+                self.assertEqual(far, distant)
 
     def test_exhibition_and_previews(self):
         db = compile_catalogue()

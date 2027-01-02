@@ -2,7 +2,7 @@ schema_version: 1
 quarter: tailors
 status: transcribed
 canonical_source: design/quarters/tailors.md
-canonical_source_sha256: 79631eb46f6c65253d5b46eff984533df6ad1de865bf2dd2bba63c7596764861
+canonical_source_sha256: 3f431fe49f2d55989b01338a93ef7c4264a1c9fc19f08cdab1200f0521b71006
 transcription_rule: >
   This file is a machine-readable transcription only. It must not resolve engine
   questions, select Bakers patterns, add replacement support, or reinterpret prose.

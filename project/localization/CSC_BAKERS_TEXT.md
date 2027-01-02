@@ -122,6 +122,7 @@ Bakery
 ## LOC_BUILDING_CSC_BAKERS_BAKERY_DESCRIPTION
 - +1 [ICON_Food] Food from the local Water Mill or Wind Mill, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 - +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold from each adjacent Market per [ICON_Citizen] Citizen in its city, and +0.1 [ICON_Food] Food per [ICON_Citizen] Citizen to that city in return.
+- With Reyna’s Regional Markets, Markets in her city can buy these goods from up to 2 tiles away at the same rates.
 - At Medieval Faires, a Market adjacent to a supplied Bakery establishes an {LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_NAME} service in the Commercial Hub: +2 [ICON_Housing] Housing and +1 [ICON_GreatMerchant] Great Merchant point from each adjacent supplied Bakery, and +1 [ICON_Citizen] Citizen slot in the Commercial Hub.
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each incoming trade route, and +1 [ICON_Food] Food and +1 [ICON_Amenities] Amenity to the origin city in return, if the Bakery is locally supplied and the origin city does not have a Bakers' Quarter.
 

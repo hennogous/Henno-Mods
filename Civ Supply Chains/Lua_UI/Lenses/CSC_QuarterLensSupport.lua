@@ -425,7 +425,21 @@ function S.GetFlowLinks(key, entries)
     if quarter == nil or playerID == -1 then return {} end
     entries = entries or S.GetPlotEntries(key, false)
     local byPlot, links, seen, buildingCache = {}, {}, {}, {}
-    for _, entry in ipairs(entries) do byPlot[entry.index] = entry end
+    -- Reach belongs to the customer. Index only visible, ready venues,
+    -- so an ungoverned empire pays no second-ring lookup per Quarter.
+    local regional = {}
+    for _, entry in ipairs(entries) do
+        byPlot[entry.index] = entry
+        if entry.category == "SALE" and entry.readyStyle == "SALE" and not entry.wonder then
+            local plot = Map.GetPlotByIndex(entry.index)
+            local owner = VisibleOwner(plot, playerID)
+            local city = owner and Cities.GetPlotPurchaseCity(plot)
+            if city and city:GetOwner() == owner and city.GetProperty and (city:GetProperty("CSC_REGIONAL_MARKETS") or 0) > 0 then
+                regional[owner] = regional[owner] or {}
+                table.insert(regional[owner], plot)
+            end
+        end
+    end
     local function buildings(plot, owner)
         local index = plot:GetIndex()
         if buildingCache[index] == nil then buildingCache[index] = WorkingBuildings(plot, owner) or false end
@@ -451,8 +465,8 @@ function S.GetFlowLinks(key, entries)
             local owner = VisibleOwner(plot, playerID)
             local producerBuildings = owner and buildings(plot, owner)
             if producerBuildings then
-                -- Liang extends purchases only. Distant venues never become
-                -- customers, and Service focus still traces adjacent supply.
+                -- Liang extends purchases at the source Quarter. Reyna extends
+                -- Stage 3 sales at the destination. Both can apply to one Quarter.
                 local sites = Map.GetAdjacentPlots(plot:GetX(), plot:GetY())
                 local adjacentCount = #sites
                 if plot:GetProperty("CSC_PUTTING_OUT") == 1 then
@@ -460,6 +474,13 @@ function S.GetFlowLinks(key, entries)
                         local candidate = byPlot[supplier:GetIndex()]
                         if candidate and (candidate.readyStyle == "BASE" or candidate.readyStyle == "SPEC") then
                             sites[#sites + 1] = supplier
+                        end
+                    end
+                end
+                if HasAny(quarter.flowStages[3], producerBuildings) then
+                    for _, venue in ipairs(regional[owner] or {}) do
+                        if Map.GetPlotDistance(plot:GetX(), plot:GetY(), venue:GetX(), venue:GetY()) == 2 then
+                            sites[#sites + 1] = venue
                         end
                     end
                 end
@@ -486,13 +507,14 @@ function S.GetFlowLinks(key, entries)
                                 local customerBuildings = buildings(adjacent, owner)
                                 local district = GameInfo.Districts[adjacent:GetDistrictType()]
                                 for _, mapping in ipairs(quarter.flowCustomers) do
-                                    if customerBuildings and district and mapping.districtType == district.DistrictType
+                                    if (i <= adjacentCount or mapping.stage == 3) and customerBuildings
+                                        and district and mapping.districtType == district.DistrictType
                                         and HasAny(mapping.producers, producerBuildings)
                                         and HasAny(mapping.customers, customerBuildings) then
                                         -- Same return-yield tags as the adjacency processor,
                                         -- including its already-propagated unique districts.
                                         for yieldType in pairs(quarter.customerYields[district.DistrictType] or {}) do
-                                            add(entry.index, neighbor.index, "SALE", yieldType, mapping.stage)
+                                            add(entry.index, neighbor.index, "SALE", yieldType, mapping.stage, i > adjacentCount)
                                         end
                                     end
                                 end
@@ -618,7 +640,7 @@ local function ServiceFocus(selection, markers, entries, links, quarter, cached)
     end
     local playerID = Game.GetLocalPlayer()
     for _, link in ipairs(links) do
-        if link.target == marker.index and link.stages and link.stages[marker.stage] and not producers[link.source] then
+        if not link.raised and link.target == marker.index and link.stages and link.stages[marker.stage] and not producers[link.source] then
             local producer = Map.GetPlotByIndex(link.source)
             producers[link.source], plots[link.source] = true, true
             for _, adjacent in ipairs(Map.GetAdjacentPlots(producer:GetX(), producer:GetY())) do
@@ -663,9 +685,10 @@ local function QuarterFocus(selection, data)
         local adjacentIndex = adjacent:GetIndex()
         if data.quarterNeighbors[adjacentIndex] then plots[adjacentIndex] = true end
     end
-    -- Include actual second-ring purchases without extending the placement halo.
+    -- Include actual second-ring transactions without extending the placement halo.
     for _, link in ipairs(data.links) do
-        if link.target == index and link.kind ~= "SALE" then plots[link.source] = true end
+        local partner = QuarterLinkPlot(link, index)
+        if partner then plots[partner] = true end
     end
     local focus = {index = index, plots = plots, isQuarter = true}
     data.focusByQuarter[index] = focus
@@ -695,7 +718,7 @@ local function DrawFlows(owner, key, links, focus)
             if focus.isQuarter then
                 focused = QuarterLinkPlot(link, focus.index) ~= nil
             elseif link.kind == "SALE" then
-                focused = link.target == focus.index and link.stages and link.stages[focus.stage]
+                focused = not link.raised and link.target == focus.index and link.stages and link.stages[focus.stage]
             else
                 focused = focus.producers[link.target] and focus.plots[link.source]
                     and (link.kind == "BASE" or focus.stage == 4)

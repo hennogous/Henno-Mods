@@ -179,7 +179,7 @@ Procures intermediary goods from a stage 2 supplier in the Quarter, and processe
 
    * +0.1 Production and +0.1 Gold from each adjacent Market or other eligible customer building per Citizen in its city, and +0.1 of the Quarter's main yield per Citizen to that city in return.
       * Unique buildings count as the buildings they replace at every stage.
-      * Both sides of the sale use the **customer city's population**. Count each customer separately. With Reyna’s [[design/gameplay-integrations#governor-promotions|Consumer Credit]] in the customer city, the customer receives +100% of the Quarter’s main yield and the supplier receives +100% Production. Gold stays the same.
+      * Both sides of the sale use the **customer city's population**. Count each customer separately. With Reyna’s [[design/gameplay-integrations#governor-promotions|Regional Markets]], customers in her city can buy consumer goods from Quarters up to 2 tiles away at the same rates. Services, Market Rights and district adjacency bonuses still require adjacent tiles.
       * At the required technology or civic, the designated customer establishes a Service if the stage 3 building is supplied.
       * The Service grants its benefit and adds one Citizen slot to the customer district.
       * The Service also provides +1 Great Person point per turn of the relevant type.

@@ -43,7 +43,7 @@ class ContractTests(unittest.TestCase):
             ('GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR','TAX_COLLECTOR_ADJUST_CITIZEN_GPT')""",
             "replacement MERCHANT_TAX_COLLECTOR")
 
-    def test_city_lights_keeps_consumer_credit_and_customs_house(self):
+    def test_city_lights_keeps_regional_markets_and_customs_house(self):
         # City Lights replaces the vanilla description after CSC_CommonText.
         # Replay that order so a change to the base wording also checks its CL variant.
         promotion = "LOC_GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR_DESCRIPTION"
@@ -67,12 +67,11 @@ class ContractTests(unittest.TestCase):
             self.assertTrue(text(promotion).startswith(base + "[NEWLINE]"))
             self.assertIn("Customs House", text(promotion))
             self.assertIn("Borough", text(promotion))
-            self.assertEqual(text(house), "Requires Consumer Credit and a Borough.")
+            self.assertEqual(text(house), "Requires Regional Markets and a Borough.")
 
-    def test_consumer_credit_cannot_pay_extra_gold(self):
-        self.rejects("policies", """UPDATE ModifierArguments SET Value='YIELD_GOLD'
-            WHERE Name='YieldType' AND ModifierId='MOD_CSC_BAKERS_MARKET_CREDIT_BIT_1'""",
-            "Consumer Credit Production only")
+    def test_regional_markets_retires_double_production(self):
+        self.rejects("policies", """INSERT INTO Modifiers(ModifierId)
+            VALUES ('MOD_CSC_BAKERS_MARKET_CREDIT_BIT_1')""", "no legacy Production multiplier")
 
     def test_exhibitions_require_distinct_goods(self):
         self.rejects("policies", """UPDATE RequirementArguments SET Value='CSC_ACTIVE_SERVICES_BIT_1'

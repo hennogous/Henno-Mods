@@ -60,6 +60,7 @@ Tailor
 ## LOC_BUILDING_CSC_TAILORS_TAILOR_DESCRIPTION
 - +1 [ICON_Culture] Culture from the local Textile Workshop, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 - +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold from each adjacent Temple or Market per [ICON_Citizen] Citizen in its city, and +0.1 [ICON_Culture] Culture per [ICON_Citizen] Citizen to that city in return.
+- With Reyna’s Regional Markets, Markets and Temples in her city can buy these goods from up to 2 tiles away at the same rates.
 - At {LOC_CSC_TAILORS_STAGE_3_UNLOCK_NAME}, a Temple adjacent to a supplied Tailor establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME} service in the Holy Site: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Tailor, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each incoming trade route, and +1 [ICON_Culture] Culture and +1 [ICON_Amenities] Amenity to the origin city in return, if the Tailor is locally supplied and the origin city does not have a Tailors' Quarter.
 

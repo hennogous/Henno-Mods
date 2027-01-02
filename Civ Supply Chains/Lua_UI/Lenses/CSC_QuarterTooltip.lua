@@ -203,7 +203,6 @@ local function Stage3Properties()
     local properties, requirements = {}, {}
     for row in GameInfo.CSC_Stage3CustomerTransactions() do
         properties[row.SellerReturnAmountProperty] = {seller = row.SellerBuildingType}
-        properties[row.SellerReturnAmountProperty .. "_CREDIT"] = properties[row.SellerReturnAmountProperty]
         if row.CustomerYieldAmountProperty then
             properties[row.CustomerYieldAmountProperty] = {venue = row.CustomerBuildingType}
         end
@@ -550,7 +549,7 @@ local function SupportedServices(snapshot, key, index, city)
     local names = {}
     local properties = serviceProperties[key] or {}
     for _, link in ipairs(snapshot.links) do
-        if link.kind == "SALE" and link.source == index and link.stages then
+        if link.kind == "SALE" and not link.raised and link.source == index and link.stages then
             for _, marker in ipairs(snapshot.markers) do
                 if marker.icon and marker.index == link.target and marker.stage and link.stages[marker.stage] then
                     -- The marker proves the exact customer has a live Service.

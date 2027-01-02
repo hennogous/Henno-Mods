@@ -5,7 +5,7 @@ status: implementing
 locked_sources:
   - path: design/quarters/tailors.md
     role: canonical_design
-    sha256: 79631eb46f6c65253d5b46eff984533df6ad1de865bf2dd2bba63c7596764861
+    sha256: 3f431fe49f2d55989b01338a93ef7c4264a1c9fc19f08cdab1200f0521b71006
   - path: Civ Supply Chains/Data/CSC_Q_BAKERS.sql
     role: gameplay_reference_core
     # Reviewed 17 November: shared SQL cleanup and seven-section reorganization; full database parity.
@@ -29,7 +29,8 @@ locked_sources:
     # Splendid and Thriving Bakers’ Quarter Moments and notifications.
     # 2 Jan: Mill descriptions and Service notifications describe the Granary cap.
     # 1 Jan: Separate customer Services from Supply Chains narratives.
-    sha256: 84c05b85bcc80bb515a612c3816a7487cdf1ba3cbdea7188e4de87cc9f01f503
+    # 2 Jan: Bakery description includes Regional Markets at ordinary rates.
+    sha256: 8187c23b78ec3b1be5350604b68fa4ce8b4c8024838539f3cd4b7ab30fa8e356
 
 contract_approvals:
   design_transcription:

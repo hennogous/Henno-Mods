@@ -220,21 +220,10 @@ def policies(db, spec, md, loc, grand):
         AND M.ModifierId LIKE 'MOD_CSC_CARD_EXHIBITION_%' AND P.Name='PropertyName' AND A.Name='Amount'"""))
     expect("Great Exhibitions local Tourism", sorted(tourism),
            sorted((f"CSC_EXHIBITED_GOODS_BIT_{1<<i}", 5 * (1<<i)) for i in range(8)))
-    # Each supplier's customer types can share a seller rate. Each bit must
-    # fund Production exactly once, independent of the optional Gold binding.
-    sellers = values(db, "SELECT DISTINCT SellerReturnAmountProperty FROM CSC_Stage3CustomerTransactions")
-    credit = list(db.execute("""SELECT P.Value, Y.Value, CAST(A.Value AS REAL)
-        FROM DistrictModifiers D JOIN Modifiers M USING(ModifierId)
-        JOIN RequirementSetRequirements R ON R.RequirementSetId=M.SubjectRequirementSetId
-        JOIN RequirementArguments P USING(RequirementId)
-        JOIN ModifierArguments Y USING(ModifierId) JOIN ModifierArguments A USING(ModifierId)
-        WHERE D.DistrictType='DISTRICT_CITY_CENTER'
-        AND M.ModifierType='MODIFIER_SINGLE_CITY_ADJUST_CITY_YIELD_PER_POPULATION'
-        AND M.ModifierId GLOB 'MOD_CSC_*_CREDIT_BIT_*'
-        AND P.Name='PropertyName' AND Y.Name='YieldType' AND A.Name='Amount'"""))
-    expect("Consumer Credit Production only", sorted(credit),
-           sorted((f"{seller}_CREDIT_BIT_{1<<i}", "YIELD_PRODUCTION", (1<<i)/256)
-                  for seller in sellers for i in range(15)))
+    expect("no legacy Production multiplier", values(db,
+           "SELECT ModifierId FROM Modifiers WHERE ModifierId GLOB 'MOD_CSC_*_CREDIT_BIT_*'"), [])
+    expect("Regional Markets reach", "2 tiles" in loc[
+           "LOC_GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR_DESCRIPTION"], True)
     expect("policy cards", set(values(db, "SELECT PolicyType FROM Policies")),
            {"POLICY_CSC_" + k for k in spec["industry"]})
     industry = spec["industry"]

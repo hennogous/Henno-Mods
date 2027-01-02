@@ -3,7 +3,7 @@
 --	Civ Supply Chains - Customer Population Returns
 --=================================================================================================================
 --=================================================================================================================
--- Compute Stage 3 and 4 returns from the current population of adjacent
+-- Compute Stage 3 and 4 returns from the current population of eligible
 -- customers and publish both sides on cities and their center plots. A local
 -- change can affect several cities, but every exchange here has one owner.
 --
@@ -282,7 +282,6 @@ local function CSC_LoadStage3Transactions()
 				Outputs = outputs,
 				RequirePartnerDistrict = contract and (contract.PartnerDistrictMustFunction == true or contract.PartnerDistrictMustFunction == 1),
 			});
-			amountProperties[row.SellerReturnAmountProperty .. "_CREDIT"] = true;
 			populationProperties[row.SellerPopulationProperty] = true;
 			amountProperties[row.SellerReturnAmountProperty] = true;
 			if row.CustomerYieldAmountProperty ~= nil then
@@ -465,11 +464,19 @@ local function CSC_CreateReturnStates(ownerID)
 	for _, seller in ipairs(stage3SellerRecords) do
 		local transaction = seller.Transaction;
 		if not stage3CustomerCitiesByTransaction[transaction.Id] then
-			local byPlot = {};
+			-- Index the few governed venues once per transaction, in city order.
+			-- This avoids a second ring scan around every seller in every empire.
+			local byPlot = { regional = {} };
 			for _, city in ipairs(orderedCities) do
 				for _, districtIndex in ipairs(transaction.CustomerDistrictIndexes) do
 					local plot = CSC_GetCityDistrictPlot(city, districtIndex);
-					if plot then byPlot[CSC_GetPlotKey(plot:GetX(), plot:GetY())] = city; end
+					if plot then
+						local key = CSC_GetPlotKey(plot:GetX(), plot:GetY());
+						byPlot[key] = city;
+						if (city:GetProperty("CSC_REGIONAL_MARKETS") or 0) > 0 then
+							table.insert(byPlot.regional, { City = city, Plot = plot, Key = key });
+						end
+					end
 				end
 			end
 			stage3CustomerCitiesByTransaction[transaction.Id] = byPlot;
@@ -479,7 +486,7 @@ local function CSC_CreateReturnStates(ownerID)
 	return cityStates, stage3SellerRecords, stage3CustomerCitiesByTransaction;
 end
 
-local function CSC_MarkStage3CustomerTransaction(cityStates, sellerRecord, pCustomerCity, customerPlotKey)
+local function CSC_MarkStage3CustomerTransaction(cityStates, sellerRecord, pCustomerCity, customerPlotKey, remote)
 	local transaction = sellerRecord.Transaction;
 	local sellerState = sellerRecord.State;
 	local pSellerCity = sellerState.City;
@@ -508,23 +515,17 @@ local function CSC_MarkStage3CustomerTransaction(cityStates, sellerRecord, pCust
 	local customerKey = CSC_GetCityStateKey(pCustomerCity:GetOwner(), pCustomerCity:GetID());
 	-- Market Rights follows ordinary purchases, including unique Markets and
 	-- cross-city neighbors. Each adjacent Quarter counts once, including repeat goods.
-	if transaction.Market and cityStates[customerKey] then
+	if transaction.Market and not remote and cityStates[customerKey] then
 		cityStates[customerKey].MarketSuppliers[sellerState.City:GetID() .. ":" .. transaction.SellerDistrictIndex] = true;
 	end
-	-- Apply credit per customer before combining cities. Never multiply
-	-- the shared seller Production/Gold property or the population census.
-	local credit = (pCustomerCity:GetProperty("CSC_CONSUMER_CREDIT") or 0) > 0;
+	-- Regional Markets changes reach only. Both parties use the ordinary
+	-- customer population rate, including the optional Gold payment.
 	local amount = customerPopulation * transaction.Amount;
-	if credit then
-		local key = transaction.SellerReturnAmountProperty .. "_CREDIT";
-		local targets = sellerState.Stage3TargetYieldByProperty;
-		targets[key] = (targets[key] or 0) + amount;
-	end
 	for _, output in ipairs(transaction.Outputs) do
 		local recipient = output.Recipient == "SOURCE" and sellerState or cityStates[customerKey];
 		if recipient then
 			recipient.Stage3TargetYieldByProperty[output.Property] =
-				(recipient.Stage3TargetYieldByProperty[output.Property] or 0) + amount * ((credit and output.Recipient == "PARTNER") and 2 or 1);
+				(recipient.Stage3TargetYieldByProperty[output.Property] or 0) + amount;
 		end
 	end
 end
@@ -539,6 +540,15 @@ local function CSC_ScanStage3CustomerTransactions(cityStates, sellerRecords, cus
 			if pCustomerPlot ~= nil then
 				local plotKey = CSC_GetPlotKey(pCustomerPlot:GetX(), pCustomerPlot:GetY());
 				CSC_MarkStage3CustomerTransaction(cityStates, sellerRecord, customerCitiesByPlotKey[plotKey], plotKey);
+			end
+		end
+		-- Use exact plot distance, including wrap. No intermediate plot takes
+		-- part, and adjacent sales retain their ordinary Market Rights check.
+		for _, venue in ipairs(customerCitiesByPlotKey.regional) do
+			local plot = venue.Plot;
+			if venue.City:GetOwner() == sellerRecord.State.City:GetOwner()
+				and Map.GetPlotDistance(pSellerPlot:GetX(), pSellerPlot:GetY(), plot:GetX(), plot:GetY()) == 2 then
+				CSC_MarkStage3CustomerTransaction(cityStates, sellerRecord, venue.City, venue.Key, true);
 			end
 		end
 	end

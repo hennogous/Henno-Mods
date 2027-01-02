@@ -166,10 +166,10 @@ for (const row of cards.add(promotions).toArray()) {
   const actual = effect.find("img.yield").toArray().map(img => img.attribs.src)
   assert.deepEqual(actual, expected.map(key => textIcons[key] ?? iconUrl(key)), effect.text())
 }
-for (const name of ["Putting-Out System", "Wholesale Trade", "Consumer Credit", "Great Exhibitions"])
+for (const name of ["Putting-Out System", "Wholesale Trade", "Regional Markets", "Great Exhibitions"])
   assert(promotions.text().includes(name), "Missing Governor promotion " + name)
-assert.match(read("design/supply-chain-framework/stage-3/index.html"), /Consumer Credit/)
-assert.doesNotMatch(read("design/supply-chain-framework/stage-4/index.html"), /Consumer Credit/)
+assert.match(read("design/supply-chain-framework/stage-3/index.html"), /Regional Markets/)
+assert.doesNotMatch(read("design/supply-chain-framework/stage-4/index.html"), /Regional Markets/)
 const oldExtras = ["reference"]
 if (!fs.existsSync("dist/INDEX.HTML")) oldExtras.push("Extras")
 for (const folder of oldExtras) {
