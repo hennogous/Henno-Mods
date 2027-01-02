@@ -84,6 +84,7 @@ function A.New(info,definitions)
         local result={player=city:GetOwner(),city=city:GetID(),x=city:GetX(),y=city:GetY(),
             revision=city:GetProperty('CSC_TRADE_ROUTE_REVISION')or 0,
             quarters={},properties={},buildings={},counts={}}
+        result.properties.CSC_WHOLESALE_TRADE=city:GetProperty("CSC_WHOLESALE_TRADE")or 0
         result.key=assert(R.CityKey(result.player,result.city))
         if definitions.nationalMarket then
             local player=Players[result.player]

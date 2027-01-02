@@ -61,6 +61,13 @@ def route_aliases():
     return aliases
 
 
+def material_attachments(statement):
+    # The Storekeeper attaches its thresholds to both Mill types using
+    # their material declarations, which this fixture loads in pass two.
+    return (statement.startswith('INSERT INTO BuildingModifiers')
+            and 'FROM CSC_MaterialTransactions' in statement)
+
+
 def compile_catalogue(*,gold=True,lgd=True,reference=None,uniques=False,mc=False,source_root=None):
     db=sqlite3.connect(':memory:');db.row_factory=sqlite3.Row
     db.executescript('''
@@ -127,9 +134,8 @@ CREATE TABLE RequirementArguments(RequirementId TEXT,Name TEXT,Value TEXT,PRIMAR
         # import tables still execute with all their dependent SELECTs in order.
         for s in statements(text):
             table=re.match(r'INSERT(?: OR IGNORE)? INTO (\w+)',s)
-            # Flour payout generators join their channel declarations. Run
-            # those in source order, including the optional Gold companion.
-            if ('CSC_BakersStage4CultureBuildings'in s or 'CSC_BakersFlour' in s or
+            if material_attachments(s): continue
+            if ('CSC_BakersStage4CultureBuildings'in s or 'CSC_StorekeeperSteps' in s or
                 (table and table[1].startswith('CSC_TradeRoute') and not reference) or
                 re.search(r'CSC_(?:Bakers|Tailors)Import(?:Channels|Effects)\b',s)or
                 (table and table[1]in (NATIVE|{'ImprovementModifiers'}))or
@@ -144,7 +150,7 @@ CREATE TABLE RequirementArguments(RequirementId TEXT,Name TEXT,Value TEXT,PRIMAR
             *[f for f in files if '_MC_MODE'in f or f.startswith('ModSupport/')]]
         for relative in declarations:
             for s in statements((source/relative).read_text(encoding='utf-8-sig')):
-                if re.match(r'INSERT(?: OR IGNORE)? INTO CSC_(?:BuildingTransaction|MaterialTransaction)\w*\b',s):
+                if material_attachments(s) or re.match(r'INSERT(?: OR IGNORE)? INTO CSC_(?:BuildingTransaction|MaterialTransaction)\w*\b',s):
                     db.executescript(s)
         processors=('CSC_Q_ALL_TransactionProcessor.sql','CSC_Q_ALL_TradeRouteReader.sql')if consolidated else(
             'CSC_MaterialTransactionProcessor.sql','CSC_FixedBuildingTransactionProcessor.sql',

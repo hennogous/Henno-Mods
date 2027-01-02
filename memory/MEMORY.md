@@ -1,3 +1,7 @@
+# [Wholesale Trade and Storekeeper, 2 January](../project/docs/workflows/wholesale-trade-20270102.md)
+
+Magnus replaces Division of Labour with Wholesale Trade. Stage 2 exports require an established Magnus in the supplier city. Storekeeper gives the Granary +1 Food per supplying Base improvement, capped at +3. Keep the adjacent activation gate. Count distant suppliers with Liang once active. Use native counts because the purchase mirror can lag. See [earlier growth experiments](project_storekeeper_food_20270102.md). For Reyna use the current Consumer Credit rules in design/gameplay/policies.md.
+
 # [Governor replacements, 1 January](../project/docs/workflows/governor-replacements-20270101.md)
 
 Use the seven Economic cards and four replacement promotions in design/gameplay/policies.md. This supersedes the earlier additive design. Keep the four vanilla tree positions. Great Exhibitions belongs to Pingala alone. Use the customer city's population for Reyna's three-Citizen sale step on both sides. Prices stay unchanged. Liang's reach affects purchases only. Dismiss the Wonder movie before reading Governor events in FireTuner.

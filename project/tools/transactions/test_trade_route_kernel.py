@@ -18,7 +18,7 @@ class Routes(unittest.TestCase):
                     AND L.RequirementId GLOB 'REQ_CSC_PAYMENT_HAS_*'
                 LEFT JOIN RequirementArguments A ON A.RequirementId=L.RequirementId AND A.Name='BuildingType'
             """).fetchall()
-            self.assertEqual(len(rows),110 if gold else 80)
+            self.assertEqual(len(rows),125 if gold else 90)
             for recipient,building,required in rows:
                 self.assertEqual(required,building if recipient=='DESTINATION' else None)
             for corrupt in (
@@ -53,7 +53,7 @@ class Routes(unittest.TestCase):
 R=CSC_TradeRouteCore;D=assert(R.ReadDefinitions(GameInfo))
 function city(player,id)
  local c={player=player,city=id,quarters={},properties={},buildings={}}
- -- Ordinary finished goods without an active Storekeeper.
+ -- Ordinary finished goods without Wholesale Trade.
  for _,channel in ipairs(D.channels)do if channel.stage~=2 then
   c.properties[channel.supplyProperty]=1;c.buildings[channel.producer]=true
  end end
@@ -68,22 +68,22 @@ end
         return vm
 
     def test_all_bit_rows_and_gold_companion_are_read_without_native_changes(self):
-        for gold,expected in ((True,110),(False,80)):
+        for gold,expected in ((True,125),(False,90)):
             db=compile_catalogue(gold=gold)
             before=graph(db,'all_csc')
             db.executescript((MOD/'Data/CSC_Q_ALL_TradeRouteReader.sql').read_text())
             self.assertEqual(before,graph(db,'all_csc'))
             self.assertEqual(db.execute('SELECT COUNT(*) FROM CSC_TradeRoutePayouts').fetchone()[0],expected)
-            self.assertEqual(db.execute('SELECT COUNT(*) FROM CSC_TradeRouteSupplyRequirements').fetchone()[0],8)
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM CSC_TradeRouteSupplyRequirements').fetchone()[0],9)
             vm=self.vm(database=db)
             vm.execute('''local a,b=city(1,1),city(1,2)
 local income=R.Nominal(D,a,b,'DESTINATION');assert(income.YIELD_PRODUCTION==4)''')
             self.assertEqual(vm.eval("R.Nominal(D,city(1,1),city(1,2),'DESTINATION').YIELD_GOLD or 0"),4 if gold else 0)
 
-    def test_storekeeper_requires_both_service_gates_and_its_own_mill(self):
+    def test_wholesale_requires_adjacent_base_and_its_own_mill(self):
         for mutation in (
-            "DELETE FROM RequirementSetRequirements WHERE RequirementId='REQ_CSC_STAGE_2_EFFECT_TECH_OR_CIVIC'",
-            "DELETE FROM RequirementSetRequirements WHERE RequirementId='REQ_CSC_BAKERS_HAS_ADJ_STAGE_2_SERVICE_CUSTOMER'",
+            "DELETE FROM RequirementSetRequirements WHERE RequirementSetId='REQSET_CSC_BAKERS_EXPORT_BAKERY_SUPPLY_PREREQ'",
+            "UPDATE CSC_TradeRouteChannels SET SupplyModifierId='MOD_CSC_BAKERS_STAGE_2_PROP' WHERE ChannelId='BAKERS_FLOUR_WIND'",
             "UPDATE CSC_TradeRouteChannels SET RequireProducerBuilding=0 WHERE ChannelId='BAKERS_FLOUR_WIND'",
         ):
             with self.subTest(mutation=mutation):
@@ -106,7 +106,7 @@ for _,same in ipairs({0,1})do
 for _,bread in ipairs({0,1})do
 for _,cafe in ipairs({0,1})do
 local a={player=0,city=101,properties={},buildings={},quarters={DISTRICT_CSC_BAKERS_QUARTER=same==1}}
-local b={player=f,city=102,properties={CSC_BAKERS_STAGE_2_EFFECT_GROWTH=active,CSC_BAKERS_BAKERY_SUPPLIED=bread,CSC_BAKERS_CAFE_SUPPLIED=cafe},buildings={['BUILDING_CSC_BAKERS_'..mill..'_MILL']=intact==1,BUILDING_CSC_BAKERS_BAKERY=bread==1,BUILDING_CSC_BAKERS_CAFE=cafe==1},quarters={},nationalMarket=true}
+local b={player=f,city=102,properties={CSC_WHOLESALE_TRADE=active,CSC_BAKERS_FLOUR_WIND_SUPPLIED=1,CSC_BAKERS_FLOUR_WATER_SUPPLIED=1,CSC_BAKERS_BAKERY_SUPPLIED=bread,CSC_BAKERS_CAFE_SUPPLIED=cafe},buildings={['BUILDING_CSC_BAKERS_'..mill..'_MILL']=intact==1,BUILDING_CSC_BAKERS_BAKERY=bread==1,BUILDING_CSC_BAKERS_CAFE=cafe==1},quarters={},nationalMarket=true}
 local ok=active*intact*(1-same)
 local goods=(bread+cafe)*(1-same)
 local aa=R.Nominal(d,a,b,'ORIGIN')
@@ -119,7 +119,7 @@ for i=1,31 do
  routes[i]={origin=x,destination=y}
  local counts=assert(R.Accumulate(routes,{[x]=a,[y]=b},d))
  local imports=0
- for _,channel in ipairs(d.channels)do if channel.stage==2 then
+ for _,channel in ipairs(d.channels)do if channel.stage==2 and channel.quarter=="BAKERS" then
   local c=counts[x].channels[channel.id].ORIGIN
   assert(c==counts[y].channels[channel.id].DESTINATION)
   local p=R.EvaluateBits(channel,c,'ORIGIN',a);local q=R.EvaluateBits(channel,c,'DESTINATION',b)
@@ -132,6 +132,35 @@ for i=1,31 do
 end
 end end end end end end end
 assert(n==3968)
+''')
+
+    def test_wholesale_follows_supplier_and_ignores_national_market(self):
+        for gold in (False, True):
+            vm = self.vm(gold=gold)
+            vm.globals().gold = gold
+            vm.execute('''
+for _,owner in ipairs({1,2}) do
+ local a,b=city(1,1),city(owner,2)
+ a.nationalMarket=true
+ a.properties.CSC_WHOLESALE_TRADE=1
+ b.properties={CSC_BAKERS_STAGE_2_EFFECT_GROWTH=1}
+ for _,ch in ipairs(D.channels) do
+  if ch.stage==2 then
+   b.properties[ch.supplyProperty]=1
+   b.buildings[ch.producer]=ch.id~='BAKERS_FLOUR_WATER'
+  end
+ end
+ for _,active in ipairs({0,1,0}) do
+  b.properties.CSC_WHOLESALE_TRADE=active
+  local sell=R.Nominal(D,a,b,'DESTINATION')
+  assert((sell.YIELD_PRODUCTION or 0)==2*active and (sell.YIELD_GOLD or 0)==(gold and 2*active or 0))
+  local buy=R.Nominal(D,a,b,'ORIGIN')
+  assert((buy.YIELD_FOOD or 0)==active and (buy.YIELD_CULTURE or 0)==active and not buy.AMENITY)
+  a.quarters.DISTRICT_CSC_TAILORS_QUARTER=true
+  assert((R.Nominal(D,a,b,'ORIGIN').YIELD_CULTURE or 0)==0)
+  a.quarters.DISTRICT_CSC_TAILORS_QUARTER=nil
+ end
+end
 ''')
 
     def test_national_market_is_a_domestic_specialty_exception(self):

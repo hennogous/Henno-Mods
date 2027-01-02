@@ -262,7 +262,7 @@ end
 assert(foodBefore==2 and foodAfter==1 and loss==-1)
 ''')
 
-    def test_only_observed_storekeepers_can_sell_flour_in_a_supplier_forecast(self):
+    def test_only_established_magnus_can_sell_flour_in_a_supplier_forecast(self):
         for active in (0, 1):
             with self.subTest(active=active):
                 vm = world()
@@ -272,7 +272,8 @@ local D=assert(CSC_TradeRouteCore.ReadDefinitions(GameInfo))
 local flour=D.byId.BAKERS_FLOUR_WIND
 for id,c in pairs(CITIES)do local owner=id
  c.GetProperty=function(_,key)
-  if owner==1 and key==flour.supplyProperty then return active end
+  if owner==1 and key==flour.supplyProperty then return 1 end
+  if owner==1 and key=='CSC_WHOLESALE_TRADE' then return active end
   if owner==3 and key==flour.importProperty then return active end
   return 0
  end

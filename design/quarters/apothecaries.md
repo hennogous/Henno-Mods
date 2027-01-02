@@ -43,6 +43,7 @@ Italicized materials require **Include animal resources**.
    * All three yields increase to +2 for an Industry or +3 for a Corporation.
 * +1 Production and +1 Gold from the local Apothecary and Alchemist, providing +1 Science to each in return.
 * +1 Production and +1 Gold from each adjacent Shrine, and +1 Faith in return.
+* With Magnus’s Wholesale Trade, a supplied Herbalist can export herbs. Each incoming trade route from a city without a Apothecaries’ Quarter gives the building +1 Production and +1 Gold. The origin receives +1 Science.
 * At Mysticism, a Shrine adjacent to a supplied Herbalist establishes an Incense Bearer service in the Holy Site: +10% Faith and +1 Great Prophet point from each adjacent supplied Herbalist, and +1 Citizen slot in the Holy Site.
 
 ## 3. Apothecary

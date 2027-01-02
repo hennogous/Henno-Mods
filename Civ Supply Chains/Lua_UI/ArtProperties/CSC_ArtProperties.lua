@@ -70,12 +70,11 @@ if GameInfo.CSC_QuarterFlowBuildings then
 		if row.Stage >= 2 then
 			local building = GameInfo.Buildings[row.BuildingType];
 			local district = GameInfo.Districts[building.PrereqDistrict];
-			local entry = quarterPlots[row.QuarterKey] or { district = district.Index, producers = {}, customers = {} };
+			local entry = quarterPlots[row.QuarterKey] or { district = district.Index, producers = {} };
 			if row.Stage == 2 or row.Stage == 4 then
                 entry.producers[#entry.producers+1] = { index = building.Index, key = row.BuildingType .. "_CSC_ACTIVE",
                     stage = row.Stage, input = inputs[row.BuildingType], buyers = row.BuildingType .. "_CSC_BUYERS" };
             end
-            if row.Stage == 3 or row.Stage == 4 then entry.customers[#entry.customers+1] = building.Index; end
 			quarterPlots[row.QuarterKey] = entry;
 		end
 	end
@@ -187,14 +186,12 @@ local function publishQuarter(city, group, workersOnly)
 	end
 	if workersOnly then return; end
 	local buildings = city:GetBuildings();
-    local processor, sales = false, 0;
     local extended = intact and (city:GetProperty("CSC_PUTTING_OUT") or 0) > 0;
     -- The plot gate changes both sides of the distance-two exchange.
     -- Read the resulting buyer counters only after native modifiers settle.
     for _, producer in ipairs(entry.producers) do
         local active = intact and buildings:HasBuilding(producer.index) and not buildings:IsPillaged(producer.index);
         setFact(plot, producer.key, active and 1 or 0);
-        if active and producer.stage == 2 then processor = true; end
     end
     refreshSuppliers(plot, entry, extended);
     for _, producer in ipairs(entry.producers) do
@@ -203,12 +200,6 @@ local function publishQuarter(city, group, workersOnly)
             bits(plot, producer.input, purchases, 16);
         end
     end
-    if processor and (city:GetProperty("CSC_DIVISION_OF_LABOUR") or 0) > 0 then
-        for _, buyer in ipairs(entry.customers) do
-            if buildings:HasBuilding(buyer) and not buildings:IsPillaged(buyer) then sales = sales + 1; end
-        end
-    end
-    setFact(plot, "CSC_INTERNAL_SALES", sales);
 end
 
 if Events.CityWorkerChanged then
@@ -459,7 +450,6 @@ if Events.DistrictRemovedFromMap ~= nil then
 			setFact(plot, "CSC_EXHIBITION_OPEN", 0);
 			bits(plot, "CSC_EXHIBITED_GOODS", 0, 128);
 			bits(plot, "CSC_SERVICE_HOSTS", 0, 128);
-			setFact(plot, "CSC_INTERNAL_SALES", 0);
 			for _, bit in ipairs({1,2,4,8,16,32,64,128}) do setFact(plot, "CSC_QUARTER_WORKERS_BIT_" .. bit, 0); end
 			setFact(plot, "CSC_QUARTER_WORKERS", 0);
 		end

@@ -59,10 +59,12 @@ SELECT Step, 'INDUSTRIAL_SCHOOLS', Property, 1, 'MODIFIER_CSC_PLAYER_DISTRICTS_A
        NULL, 'ModifierId', 'MOD_CSC_CARD_' || Step || '_BUILDING'
 FROM CSC_SchoolPurchases;
 
-INSERT INTO Modifiers (ModifierId, ModifierType)
+INSERT INTO Modifiers
+        (   ModifierId,   ModifierType   )
 SELECT 'MOD_CSC_CARD_' || Step || '_BUILDING', 'MODIFIER_BUILDING_YIELD_CHANGE'
 FROM CSC_SchoolPurchases;
-INSERT INTO ModifierArguments (ModifierId, Name, Value)
+INSERT INTO ModifierArguments
+        (   ModifierId,   Name,   Value   )
 SELECT 'MOD_CSC_CARD_' || Step || '_BUILDING', 'BuildingType', BuildingType FROM CSC_SchoolPurchases
 UNION ALL SELECT 'MOD_CSC_CARD_' || Step || '_BUILDING', 'YieldType', YieldType FROM CSC_SchoolPurchases
 UNION ALL SELECT 'MOD_CSC_CARD_' || Step || '_BUILDING', 'Amount', Amount FROM CSC_SchoolPurchases;
@@ -74,11 +76,15 @@ SELECT 'MOD_CSC_CARD_GUILD_' || Kind || '_' || DistrictType AS Id, DistrictType,
        'MODIFIER_PLAYER_CITIES_ADJUST_' || Kind || '_PRODUCTION' AS Effect
 FROM Districts CROSS JOIN (SELECT 'BUILDING' AS Kind UNION ALL SELECT 'DISTRICT')
 WHERE DistrictType IN (SELECT 'DISTRICT_CSC_' || QuarterKey || '_QUARTER' FROM CSC_QuarterFlowBuildings);
-INSERT INTO Modifiers (ModifierId, ModifierType) SELECT Id, Effect FROM CSC_ConstructionCards;
-INSERT INTO ModifierArguments (ModifierId, Name, Value)
+INSERT INTO Modifiers
+        (   ModifierId,   ModifierType   )
+SELECT Id, Effect FROM CSC_ConstructionCards;
+INSERT INTO ModifierArguments
+        (   ModifierId,   Name,   Value   )
 SELECT Id, 'Amount', 20 FROM CSC_ConstructionCards
 UNION ALL SELECT Id, 'DistrictType', DistrictType FROM CSC_ConstructionCards;
-INSERT INTO PolicyModifiers (PolicyType, ModifierId)
+INSERT INTO PolicyModifiers
+        (   PolicyType,   ModifierId   )
 SELECT 'POLICY_CSC_GUILD_CHARTERS', Id FROM CSC_ConstructionCards;
 DROP TABLE CSC_ConstructionCards;
 
@@ -150,7 +156,8 @@ SELECT 'POLICY_CSC_' || Card, 'MOD_CSC_CARD_' || Step FROM CSC_CardSteps WHERE C
 
 -- Like Magnus's Production below, the local requirement is published only
 -- where the Governor is established. Changing policy slots has no effect.
-INSERT INTO TraitModifiers (TraitType, ModifierId)
+INSERT INTO TraitModifiers
+        (   TraitType,   ModifierId   )
 SELECT 'TRAIT_LEADER_MAJOR_CIV', 'MOD_CSC_CARD_' || Step FROM CSC_CardSteps WHERE Card IS NULL;
 DROP TABLE CSC_CardBits;
 
@@ -166,22 +173,29 @@ WITH RECURSIVE Bits(Bit) AS (
 SELECT DISTINCT SellerReturnAmountProperty || '_CREDIT_BIT_' || Bit AS Flag, Bit
 FROM CSC_Stage3CustomerTransactions CROSS JOIN Bits;
 
-INSERT INTO Requirements (RequirementId, RequirementType)
+INSERT INTO Requirements
+        (   RequirementId,   RequirementType   )
 SELECT 'REQ_' || Flag, 'REQUIREMENT_PLOT_PROPERTY_MATCHES' FROM CSC_CreditRates;
-INSERT INTO RequirementArguments (RequirementId, Name, Value)
+INSERT INTO RequirementArguments
+        (   RequirementId,   Name,   Value   )
 SELECT 'REQ_' || Flag, 'PropertyName', Flag FROM CSC_CreditRates
 UNION ALL SELECT 'REQ_' || Flag, 'PropertyMinimum', 1 FROM CSC_CreditRates;
-INSERT INTO RequirementSets (RequirementSetId, RequirementSetType)
+INSERT INTO RequirementSets
+        (   RequirementSetId,   RequirementSetType   )
 SELECT 'REQSET_' || Flag, 'REQUIREMENTSET_TEST_ALL' FROM CSC_CreditRates;
-INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId)
+INSERT INTO RequirementSetRequirements
+        (   RequirementSetId,   RequirementId   )
 SELECT 'REQSET_' || Flag, 'REQ_' || Flag FROM CSC_CreditRates;
-INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId)
+INSERT INTO Modifiers
+        (   ModifierId,   ModifierType,   SubjectRequirementSetId   )
 SELECT 'MOD_' || Flag, 'MODIFIER_SINGLE_CITY_ADJUST_CITY_YIELD_PER_POPULATION', 'REQSET_' || Flag
 FROM CSC_CreditRates;
-INSERT INTO ModifierArguments (ModifierId, Name, Value)
+INSERT INTO ModifierArguments
+        (   ModifierId,   Name,   Value   )
 SELECT 'MOD_' || Flag, 'YieldType', 'YIELD_PRODUCTION' FROM CSC_CreditRates
 UNION ALL SELECT 'MOD_' || Flag, 'Amount', Bit / 256.0 FROM CSC_CreditRates;
-INSERT INTO DistrictModifiers (DistrictType, ModifierId)
+INSERT INTO DistrictModifiers
+        (   DistrictType,   ModifierId   )
 SELECT 'DISTRICT_CITY_CENTER', 'MOD_' || Flag FROM CSC_CreditRates;
 DROP TABLE CSC_CreditRates;
 
@@ -193,7 +207,7 @@ DROP TABLE CSC_CardSteps;
 CREATE TEMP TABLE CSC_GovernorBenefits (Promotion TEXT, Property TEXT);
 INSERT INTO CSC_GovernorBenefits VALUES
     ('GOVERNOR_PROMOTION_ZONING_COMMISSIONER', 'CSC_PUTTING_OUT'),
-    ('GOVERNOR_PROMOTION_RESOURCE_MANAGER_INDUSTRIALIST', 'CSC_DIVISION_OF_LABOUR'),
+    ('GOVERNOR_PROMOTION_RESOURCE_MANAGER_INDUSTRIALIST', 'CSC_WHOLESALE_TRADE'),
     ('GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR', 'CSC_CONSUMER_CREDIT'),
     ('GOVERNOR_PROMOTION_MERCHANT_CURATOR', 'CSC_GREAT_EXHIBITIONS');
 
@@ -213,12 +227,15 @@ WHERE GovernorPromotionType IN (SELECT Promotion FROM CSC_GovernorBenefits)
   );
 
 -- Each property belongs to the city while its Governor is established.
-INSERT INTO Modifiers (ModifierId, ModifierType)
+INSERT INTO Modifiers
+        (   ModifierId,   ModifierType   )
 SELECT 'MOD_' || Property, 'MODIFIER_SINGLE_CITY_ADJUST_PROPERTY' FROM CSC_GovernorBenefits;
-INSERT INTO ModifierArguments (ModifierId, Name, Value)
+INSERT INTO ModifierArguments
+        (   ModifierId,   Name,   Value   )
 SELECT 'MOD_' || Property, 'Key', Property FROM CSC_GovernorBenefits
 UNION ALL SELECT 'MOD_' || Property, 'Amount', 1 FROM CSC_GovernorBenefits;
-INSERT INTO GovernorPromotionModifiers (GovernorPromotionType, ModifierId)
+INSERT INTO GovernorPromotionModifiers
+        (   GovernorPromotionType,   ModifierId   )
 SELECT Promotion, 'MOD_' || Property FROM CSC_GovernorBenefits;
 DROP TABLE CSC_GovernorBenefits;
 
@@ -226,18 +243,22 @@ DROP TABLE CSC_GovernorBenefits;
 -- in place. Mirror her established city modifier onto the buying Quarter.
 -- Its plot is the building owner's plot for demand and the subject for supply. Copy the full input, demand and payment
 -- graph after optional hosts are registered. Supply and placement stay local.
-INSERT INTO Requirements (RequirementId, RequirementType) VALUES
-    ('REQ_CSC_PROCUREMENT', 'REQUIREMENT_PLOT_PROPERTY_MATCHES'),
-    ('REQ_CSC_SECOND_RING', 'REQUIREMENT_PLOT_ADJACENT_TO_OWNER');
-INSERT INTO RequirementArguments (RequirementId, Name, Value) VALUES
-    ('REQ_CSC_PROCUREMENT', 'PropertyName', 'CSC_PUTTING_OUT'),
-    ('REQ_CSC_PROCUREMENT', 'PropertyMinimum', 1),
-    ('REQ_CSC_SECOND_RING', 'MinDistance', 2),
-    ('REQ_CSC_SECOND_RING', 'MaxDistance', 2);
-INSERT INTO RequirementSets (RequirementSetId, RequirementSetType)
-VALUES ('REQSET_CSC_PROCUREMENT', 'REQUIREMENTSET_TEST_ALL');
-INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId)
-VALUES ('REQSET_CSC_PROCUREMENT', 'REQ_CSC_PROCUREMENT');
+INSERT INTO Requirements
+        (   RequirementId,           RequirementType   )
+VALUES  (   'REQ_CSC_PROCUREMENT',   'REQUIREMENT_PLOT_PROPERTY_MATCHES'   ),
+        (   'REQ_CSC_SECOND_RING',   'REQUIREMENT_PLOT_ADJACENT_TO_OWNER'   );
+INSERT INTO RequirementArguments
+        (   RequirementId,           Name,                Value   )
+VALUES  (   'REQ_CSC_PROCUREMENT',   'PropertyName',      'CSC_PUTTING_OUT'   ),
+        (   'REQ_CSC_PROCUREMENT',   'PropertyMinimum',   1   ),
+        (   'REQ_CSC_SECOND_RING',   'MinDistance',       2   ),
+        (   'REQ_CSC_SECOND_RING',   'MaxDistance',       2   );
+INSERT INTO RequirementSets
+        (   RequirementSetId,           RequirementSetType   )
+VALUES  (   'REQSET_CSC_PROCUREMENT',   'REQUIREMENTSET_TEST_ALL'   );
+INSERT INTO RequirementSetRequirements
+        (   RequirementSetId,           RequirementId   )
+VALUES  (   'REQSET_CSC_PROCUREMENT',   'REQ_CSC_PROCUREMENT'   );
 
 CREATE TEMP TABLE CSC_Procurement AS
 SELECT DISTINCT B.RootModifierId AS Root, M.ModifierType, M.OwnerRequirementSetId AS OwnerGate,
@@ -245,25 +266,31 @@ SELECT DISTINCT B.RootModifierId AS Root, M.ModifierType, M.OwnerRequirementSetI
 FROM CSC_MaterialTransactionBindings B
 JOIN CSC_MaterialTransactionYields Y USING (TransactionId, LegKey)
 JOIN Modifiers M ON M.ModifierId = B.RootModifierId;
-INSERT INTO RequirementSets (RequirementSetId, RequirementSetType)
+INSERT INTO RequirementSets
+        (   RequirementSetId,   RequirementSetType   )
 SELECT DISTINCT Gate || '_RING2', 'REQUIREMENTSET_TEST_ALL' FROM CSC_Procurement;
-INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId)
+INSERT INTO RequirementSetRequirements
+        (   RequirementSetId,   RequirementId   )
 SELECT DISTINCT P.Gate || '_RING2',
        CASE WHEN R.RequirementType = 'REQUIREMENT_PLOT_ADJACENT_TO_OWNER'
             THEN 'REQ_CSC_SECOND_RING' ELSE R.RequirementId END
 FROM CSC_Procurement P JOIN RequirementSetRequirements S ON S.RequirementSetId = P.Gate
 JOIN Requirements R USING (RequirementId)
 UNION SELECT Gate || '_RING2', 'REQ_CSC_PROCUREMENT' FROM CSC_Procurement WHERE Recipient = 'PRODUCER';
-INSERT INTO Modifiers (ModifierId, ModifierType, OwnerRequirementSetId, SubjectRequirementSetId)
+INSERT INTO Modifiers
+        (   ModifierId,   ModifierType,   OwnerRequirementSetId,   SubjectRequirementSetId   )
 SELECT Root || '_RING2', ModifierType,
        CASE WHEN Recipient = 'PRODUCER' THEN OwnerGate ELSE 'REQSET_CSC_PROCUREMENT' END,
        Gate || '_RING2' FROM CSC_Procurement;
-INSERT INTO ModifierArguments (ModifierId, Name, Value)
+INSERT INTO ModifierArguments
+        (   ModifierId,   Name,   Value   )
 SELECT Root || '_RING2', 'ModifierId', Child FROM CSC_Procurement;
-INSERT INTO ImprovementModifiers (ImprovementType, ModifierId)
+INSERT INTO ImprovementModifiers
+        (   ImprovementType,   ModifierId   )
 SELECT I.ImprovementType, P.Root || '_RING2' FROM CSC_Procurement P
 JOIN ImprovementModifiers I ON I.ModifierId = P.Root WHERE P.Recipient = 'PRODUCER';
-INSERT INTO BuildingModifiers (BuildingType, ModifierId)
+INSERT INTO BuildingModifiers
+        (   BuildingType,   ModifierId   )
 SELECT B.BuildingType, P.Root || '_RING2' FROM CSC_Procurement P
 JOIN BuildingModifiers B ON B.ModifierId = P.Root WHERE P.Recipient = 'IMPROVEMENT';
 DROP TABLE CSC_Procurement;
@@ -282,36 +309,22 @@ SELECT B.RootModifierId || Suffix, B.TransactionId || '_INPUT', 'INPUT'
 FROM CSC_MaterialTransactionBindings B JOIN CSC_MaterialTransactionYields Y USING (TransactionId, LegKey)
 CROSS JOIN (SELECT '' AS Suffix UNION ALL SELECT '_RING2')
 WHERE Y.Recipient = 'PRODUCER';
-INSERT INTO Modifiers (ModifierId, ModifierType, OwnerRequirementSetId, SubjectRequirementSetId)
+INSERT INTO Modifiers
+        (   ModifierId,   ModifierType,   OwnerRequirementSetId,   SubjectRequirementSetId   )
 SELECT Root || '_OBSERVE', M.ModifierType, M.OwnerRequirementSetId, M.SubjectRequirementSetId
 FROM CSC_CityObservers O JOIN Modifiers M ON M.ModifierId = O.Root;
-INSERT INTO Modifiers (ModifierId, ModifierType)
+INSERT INTO Modifiers
+        (   ModifierId,   ModifierType   )
 SELECT DISTINCT 'MOD_CSC_OBSERVE_' || Property, 'MODIFIER_SINGLE_CITY_ADJUST_PROPERTY' FROM CSC_CityObservers;
-INSERT INTO ModifierArguments (ModifierId, Name, Value)
+INSERT INTO ModifierArguments
+        (   ModifierId,   Name,   Value   )
 SELECT Root || '_OBSERVE', 'ModifierId', 'MOD_CSC_OBSERVE_' || Property FROM CSC_CityObservers
 UNION SELECT 'MOD_CSC_OBSERVE_' || Property, 'Key', Property FROM CSC_CityObservers
 UNION SELECT 'MOD_CSC_OBSERVE_' || Property, 'Amount', 1 FROM CSC_CityObservers;
-INSERT INTO BuildingModifiers (BuildingType, ModifierId)
+INSERT INTO BuildingModifiers
+        (   BuildingType,   ModifierId   )
 SELECT B.BuildingType, Root || '_OBSERVE' FROM CSC_CityObservers JOIN BuildingModifiers B ON B.ModifierId = Root WHERE Kind = 'SERVICE';
-INSERT INTO ImprovementModifiers (ImprovementType, ModifierId)
+INSERT INTO ImprovementModifiers
+        (   ImprovementType,   ModifierId   )
 SELECT I.ImprovementType, Root || '_OBSERVE' FROM CSC_CityObservers JOIN ImprovementModifiers I ON I.ModifierId = Root WHERE Kind = 'INPUT';
 DROP TABLE CSC_CityObservers;
-
--- The gameplay mirror counts intact same-Quarter buyers only in Magnus's city.
-INSERT INTO Requirements (RequirementId, RequirementType)
-VALUES ('REQ_CSC_DIVISION_1', 'REQUIREMENT_PLOT_PROPERTY_MATCHES'), ('REQ_CSC_DIVISION_2', 'REQUIREMENT_PLOT_PROPERTY_MATCHES');
-INSERT INTO RequirementArguments (RequirementId, Name, Value)
-VALUES ('REQ_CSC_DIVISION_1', 'PropertyName', 'CSC_INTERNAL_SALES'), ('REQ_CSC_DIVISION_1', 'PropertyMinimum', 1),
-       ('REQ_CSC_DIVISION_2', 'PropertyName', 'CSC_INTERNAL_SALES'), ('REQ_CSC_DIVISION_2', 'PropertyMinimum', 2);
-INSERT INTO RequirementSets (RequirementSetId, RequirementSetType)
-VALUES ('REQSET_CSC_DIVISION_1', 'REQUIREMENTSET_TEST_ALL'), ('REQSET_CSC_DIVISION_2', 'REQUIREMENTSET_TEST_ALL');
-INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId)
-VALUES ('REQSET_CSC_DIVISION_1', 'REQ_CSC_DIVISION_1'), ('REQSET_CSC_DIVISION_2', 'REQ_CSC_DIVISION_2');
-INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId)
-SELECT 'MOD_CSC_DIVISION_' || N, 'MODIFIER_PLAYER_DISTRICTS_ADJUST_YIELD_CHANGE', 'REQSET_CSC_DIVISION_' || N
-FROM (SELECT 1 N UNION ALL SELECT 2);
-INSERT INTO ModifierArguments (ModifierId, Name, Value)
-SELECT 'MOD_CSC_DIVISION_' || N, 'Amount', 2 FROM (SELECT 1 N UNION ALL SELECT 2)
-UNION ALL SELECT 'MOD_CSC_DIVISION_' || N, 'YieldType', 'YIELD_PRODUCTION' FROM (SELECT 1 N UNION ALL SELECT 2);
-INSERT INTO TraitModifiers (TraitType, ModifierId)
-VALUES ('TRAIT_LEADER_MAJOR_CIV', 'MOD_CSC_DIVISION_1'), ('TRAIT_LEADER_MAJOR_CIV', 'MOD_CSC_DIVISION_2');

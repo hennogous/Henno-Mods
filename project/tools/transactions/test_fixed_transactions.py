@@ -23,6 +23,50 @@ def transactions(db):
 
 
 class FixedTransactions(unittest.TestCase):
+    def test_granary_food_requires_service_and_counts_liang_only_up_to_three(self):
+        db = compile_catalogue()
+        self.addCleanup(db.close)
+        def gates(key):
+            return {r[0] for r in db.execute('SELECT RequirementId FROM RequirementSetRequirements WHERE RequirementSetId=?', (key,))}
+        def args(key):
+            return dict(db.execute('SELECT Name,Value FROM RequirementArguments WHERE RequirementId=?', (key,)))
+        service = gates('REQSET_CSC_STAGE_2_EFFECT_PREREQ')
+        self.assertIn('REQ_CSC_BAKERS_ADJ_PLOT_HAS_IMPROVED_BASE', service)
+        self.assertEqual(gates('REQSET_CSC_STOREKEEPER_BASE'), {'REQ_CSC_BAKERS_PLOT_HAS_MATERIAL_BASE', 'REQ_CSC_STOREKEEPER_RANGE'})
+        self.assertEqual(int(args('REQ_CSC_STOREKEEPER_RANGE')['MaxDistance']), 2)
+        for mill in ('WATER', 'WIND'):
+            rows = db.execute('''
+                SELECT M.OwnerRequirementSetId, M.SubjectRequirementSetId, A.Value
+                FROM BuildingModifiers B JOIN Modifiers M USING (ModifierId)
+                JOIN ModifierArguments A USING (ModifierId)
+                WHERE B.BuildingType=? AND M.ModifierId GLOB 'MOD_CSC_STOREKEEPER_*' AND A.Name='ModifierId'
+            ''', ('BUILDING_CSC_BAKERS_' + mill + '_MILL',)).fetchall()
+            self.assertEqual(len(rows), 5)
+            for adjacent in range(5):
+                for remote in range(5):
+                    for liang in (False, True):
+                        food = 0
+                        for gate, host, leaf in rows:
+                            self.assertEqual(host, 'REQSET_CSC_ADJ_CITY_CENTER_GRANARY')
+                            self.assertTrue(service <= gates(gate))
+                            eligible = adjacent > 0
+                            for req in gates(gate) - service:
+                                a = args(req)
+                                if 'Count' in a:
+                                    self.assertEqual(a['CollectionType'], 'COLLECTION_PLAYER_IMPROVEMENTS')
+                                    n = adjacent + (remote if a['RequirementSetId'] == 'REQSET_CSC_STOREKEEPER_BASE' else 0)
+                                    eligible &= n >= int(a['Count'])
+                                else:
+                                    self.assertEqual(a['PropertyName'], 'CSC_PUTTING_OUT')
+                                    inverse = db.execute('SELECT Inverse FROM Requirements WHERE RequirementId=?', (req,)).fetchone()[0]
+                                    eligible &= (int(liang) >= int(a['PropertyMinimum'])) != bool(inverse)
+                            payout = dict(db.execute('SELECT Name,Value FROM ModifierArguments WHERE ModifierId=?', (leaf,)))
+                            self.assertEqual((payout['BuildingType'], payout['YieldType']), ('BUILDING_GRANARY', 'YIELD_FOOD'))
+                            if eligible:
+                                food += int(payout['Amount'])
+                        expected = min(3, adjacent + (remote if liang else 0)) if adjacent else 0
+                        self.assertEqual(food, expected, (mill, adjacent, remote, liang))
+
     def test_storekeeper_keeps_engineer_point_and_ordinary_granary_exchange(self):
         for mc in (False, True):
             db = compile_catalogue(mc=mc)

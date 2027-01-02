@@ -166,7 +166,7 @@ for (const row of cards.add(promotions).toArray()) {
   const actual = effect.find("img.yield").toArray().map(img => img.attribs.src)
   assert.deepEqual(actual, expected.map(key => textIcons[key] ?? iconUrl(key)), effect.text())
 }
-for (const name of ["Putting-Out System", "Division of Labour", "Consumer Credit", "Great Exhibitions"])
+for (const name of ["Putting-Out System", "Wholesale Trade", "Consumer Credit", "Great Exhibitions"])
   assert(promotions.text().includes(name), "Missing Governor promotion " + name)
 assert.match(read("design/supply-chain-framework/stage-3/index.html"), /Consumer Credit/)
 assert.doesNotMatch(read("design/supply-chain-framework/stage-4/index.html"), /Consumer Credit/)
@@ -796,7 +796,8 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
       assert.equal(services.length, 1)
       assert.match(services.children("p").text(), /^At .+:$/)
       assert(!normal.toArray().some((el) => $(el).text().trimStart().startsWith("At ")))
-      if (i >= 2) assert.match(normal.last().text(), /incoming trade route/)
+      assert.match(normal.last().text(), /incoming trade route/)
+      if (i === 1) assert.match(normal.last().text(), /Wholesale Trade/)
       const list = services.find(".service-list")
       const card = $(".building-card .service-list").filter((_, el) => $(el).text() === list.text())
       assert(card.length > 0, "Missing matching card for " + id + " stage " + (i + 1))
@@ -991,15 +992,15 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
         )
       }
     }
+    const wholesale = $(".schematic [data-part=wholesaleTrade]")
+    assert.equal(wholesale.find(".line.trade").length, 1)
+    assert.equal(wholesale.find(".value").length, 3)
+    assert(connections("routes").has("wholesaleTrade"))
     if (id === "bakers") {
       assert(connections("water").has("river") && !connections("wind").has("river"))
-      const flour = $(".schematic [data-part=flourTrade]")
-      assert.equal(flour.find(".line.trade").length, 1)
-      assert.equal(flour.find(".value").length, 3)
-      for (const key of ["water", "wind", "store", "routes"]) {
-        assert(connections(key).has("flourTrade"))
-      }
-      assert(!connections("bakery").has("flourTrade"))
+      for (const key of ["water", "wind"]) assert(connections(key).has("wholesaleTrade"))
+      assert(!connections("store").has("wholesaleTrade"))
+      assert(!connections("bakery").has("wholesaleTrade"))
       for (const key of ["zoo", "wheel", "conservatory"]) {
         const branch = connections(key)
         assert(branch.has("urban") && branch.has("cafeSale"))

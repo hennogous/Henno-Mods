@@ -26,14 +26,14 @@ Four promotions replace their standard effects. Each applies only in the city wh
 | Governor | Promotion | Replaces | Effect |
 | --- | --- | --- | --- |
 | Liang | **Putting-Out System** | Zoning Commissioner | Quarter buildings can buy Materials from improvements up to two tiles away. |
-| Magnus | **Division of Labour** | Industrialist | Stage 2 buildings gain +2 Production per sale within their own Quarter. |
+| Magnus | **Wholesale Trade** | Industrialist | Supplied Stage 2 buildings can sell intermediary goods to incoming Trade Routes from cities without the corresponding Quarter. |
 | Reyna | **Consumer Credit** | Tax Collector | Adjacent consumer goods sales to this city grant +100% of the Quarter’s main yield to the customer and +100% Production to the supplier. Gold stays the same. |
 | Pingala | **Great Exhibitions** | Curator | +5 Tourism per distinct specialty good made in this city or imported by its Trade Routes. |
 
 ### Choosing a city
 
-* **Liang** can connect a Mill to a Wheat Farm two tiles away. The Farm and Mill both earn their usual yields from the sale. Adjacency bonuses, Services and exports still require adjacent tiles.
-* **Magnus** rewards a Mill that supplies both a Bakery and a Café with 4 extra Production. Deliveries to a Granary or a Trader do not count.
+* **Liang** can connect a Mill to a Wheat Farm two tiles away. The Farm and Mill both earn their usual yields from the sale. Adjacency bonuses, Service activation and exports still require adjacent tiles. Once a Storekeeper is active, distant suppliers count towards the Granary’s +3 Food cap.
+* **Magnus** turns a city with several industries into an export hub. A Trader can buy flour, textiles and herbs on the same route. Each seller earns 1 Production and 1 Gold. The Trader brings home 1 Food, 1 Culture and 1 Science. Intermediary goods grant no Amenities.
 * **Reyna** belongs in the customer city. A Market in a city of 10 Citizens normally earns 1 Food from an adjacent Bakery. With Consumer Credit it earns 2 Food and the Bakery earns 2 Production and 1 Gold. This works even when the Bakery belongs to a neighbouring city. Specialty goods still sell at the usual rate.
 * **Pingala** rewards variety. A supplied Café puts Confectionery on display. Import Fashion from another city and the exhibition earns 10 Tourism. A second source of Fashion keeps the exhibit open if the first supply ends.
 

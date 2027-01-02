@@ -16,7 +16,7 @@ class QuarterRouteTests(unittest.TestCase):
         load(lua, 'TradeRoutes/CSC_TradeRouteInteractions.lua')
         return lua
 
-    def test_storekeeper_refreshes_one_mill_on_a_running_route(self):
+    def test_wholesale_refreshes_one_mill_on_a_running_route(self):
         for mill, other in (("WATER", "WIND"), ("WIND", "WATER")):
             with self.subTest(mill=mill):
                 lua = self.routes()
@@ -40,7 +40,11 @@ class QuarterRouteTests(unittest.TestCase):
                     end
                     Events.TradeRouteActivityChanged.Fire();verify(0)
                     seller.properties.CSC_BAKERS_STAGE_2_EFFECT_GROWTH=1
-                    Events.CivicCompleted.Fire();verify(1)
+                    Events.CivicCompleted.Fire();verify(0)
+                    seller.properties['CSC_BAKERS_FLOUR_'..mill..'_SUPPLIED']=1
+                    Events.CityPropertyChanged.Fire();verify(0)
+                    seller.properties.CSC_WHOLESALE_TRADE=1
+                    Events.CityPropertyChanged.Fire();verify(1)
                     seller.pillagedBuildings[301]=true
                     Events.CityPropertyChanged.Fire();verify(0)
                     seller.pillagedBuildings[301]=false

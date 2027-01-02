@@ -22,7 +22,8 @@ buildings:
         service_name: Storekeeper
         required_customer: BUILDING_GRANARY
         effects:
-          flour_export_food_at_origin: 1
+          granary_food_per_supplier: 1
+          granary_food_cap: 3
           great_person_points: {GREAT_PERSON_CLASS_ENGINEER: 1}
   - stage: 3
     name: Bakery

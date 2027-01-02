@@ -19,11 +19,8 @@ export function graph({ id, first, makers, buyers, mills }) {
   ]
   if (mills) exchanges.push(["quarter", "hills", "wind"])
   const transactions = ["mode", "baseMode", "specialMode", "baseSupply", "specialSupply", "routes"]
-  if (mills) {
-    const storekeeper = buyers.find((buyer) => buyer.i === 0 && buyer.job).job[0]
-    exchanges.push([...suppliers, storekeeper, "flourTrade", "routes"])
-    transactions.push("flourTrade")
-  }
+  exchanges.push([...suppliers, "wholesaleTrade", "routes"])
+  transactions.push("wholesaleTrade")
   for (const key of [consumer, specialty]) {
     exchanges.push(
       [...suppliers, key + "Local", key],

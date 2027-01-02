@@ -3,7 +3,7 @@ from pathlib import Path
 import re
 
 
-def material_total(db, building, resource, improvement, yield_type, adjacent=True, owned=True):
+def material_total(db, building, resource, improvement, yield_type, adjacent=True, owned=True, putting_out=False):
     """Evaluate the active plot-yield graph, including overlapping attachments."""
     def args(table, column, key):
         return dict(db.execute(f'SELECT Name,Value FROM {table} WHERE {column}=?', (key,)))
@@ -12,7 +12,12 @@ def material_total(db, building, resource, improvement, yield_type, adjacent=Tru
         kind, inverse = db.execute('SELECT RequirementType,Inverse FROM Requirements WHERE RequirementId=?', (key,)).fetchone()
         a = args('RequirementArguments', 'RequirementId', key)
         if kind == 'REQUIREMENT_PLOT_ADJACENT_TO_OWNER':
-            result = adjacent
+            # The non-adjacent test plot is in the second ring. Liang's
+            # extra graph must never pay a first-ring supplier twice.
+            distance = 1 if adjacent else 2
+            result = int(a.get('MinDistance', 1)) <= distance <= int(a.get('MaxDistance', 1))
+        elif kind == 'REQUIREMENT_PLOT_PROPERTY_MATCHES' and a.get('PropertyName') == 'CSC_PUTTING_OUT':
+            result = int(putting_out) >= int(a['PropertyMinimum'])
         elif kind == 'REQUIREMENT_PLOT_RESOURCE_TAG_MATCHES':
             result = bool(db.execute('SELECT 1 FROM TypeTags WHERE Type=? AND Tag=?', (resource, a['Tag'])).fetchone())
         elif kind == 'REQUIREMENT_PLOT_IMPROVEMENT_TYPE_MATCHES':

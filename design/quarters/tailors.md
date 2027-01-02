@@ -41,6 +41,7 @@ Italicized materials require **Include animal resources**.
    * All three yields increase to +2 for an Industry or +3 for a Corporation.
 * +1 Production and +1 Gold from the local Tailor and Fashion House, providing +1 Culture to each in return.
 * +1 Production and +1 Gold from each adjacent Lighthouse, and +1 Production in return.
+* With Magnus’s Wholesale Trade, a supplied Textile Workshop can export textiles. Each incoming trade route from a city without a Tailors’ Quarter gives the building +1 Production and +1 Gold. The origin receives +1 Culture.
 * At Naval Tradition, a Lighthouse adjacent to a supplied Textile Workshop establishes a Dockmaster service in the Harbor: +20% Production toward Renaissance Era or earlier naval units and +1 Great Admiral point from each adjacent supplied Textile Workshop, and +1 Citizen slot in the Harbor.
 
 ## 3. Tailor

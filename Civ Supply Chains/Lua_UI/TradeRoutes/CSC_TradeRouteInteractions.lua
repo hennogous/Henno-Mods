@@ -171,6 +171,7 @@ end
 -- Recheck active routes after the improvement batch settles, so pillage,
 -- repair and newly improved inputs affect both deliveries and discoveries.
 for _, name in ipairs({"GovernmentPolicyChanged", "GovernmentPolicyObsoleted", "GovernmentChanged",
+    "GovernorAssigned", "GovernorChanged", "GovernorPromoted", "GovernorEstablished", "GovernorEjected",
     "CityPropertyChanged", "ResearchCompleted", "CivicCompleted",
     "ImprovementAddedToMap", "ImprovementChanged", "ImprovementRemovedFromMap",
     "CityTileOwnershipChanged", "UnitGreatPersonActivated"}) do

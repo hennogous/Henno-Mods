@@ -119,10 +119,10 @@ Putting-Out System
 Quarter buildings in this city can buy Materials from up to two tiles away. Services and exports still require adjacent Materials.
 
 ## LOC_GOVERNOR_PROMOTION_RESOURCE_MANAGER_INDUSTRIALIST_NAME
-Division of Labour
+Wholesale Trade
 
 ## LOC_GOVERNOR_PROMOTION_RESOURCE_MANAGER_INDUSTRIALIST_DESCRIPTION
-Stage 2 buildings in this city gain +2 [ICON_Production] Production per sale within their own Quarter.
+Supplied Stage 2 buildings in this city can export intermediary goods to incoming Trade Routes. Each sale grants the building +1 [ICON_Production] Production and +1 [ICON_Gold] Gold, and the origin city +1 of the Quarter’s main yield. The origin must lack that type of Quarter.
 
 ## LOC_GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR_NAME
 Consumer Credit

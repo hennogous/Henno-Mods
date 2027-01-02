@@ -78,6 +78,9 @@ end
 
 function R.Eligible(channel,origin,destination)
     if not origin or not destination then return false end
+    -- Only an established Magnus at the supplier unlocks intermediate
+    -- goods. Read the same endpoint snapshot for previews and real routes.
+    if channel.stage==2 and (tonumber((destination.properties or {}).CSC_WHOLESALE_TRADE) or 0)<=0 then return false end
     -- Only the importing player's domestic specialty trade bypasses a matching
     -- Quarter. Supply, the producer and every other channel keep their gates.
     if (origin.quarters or {})[channel.district] and not (channel.stage==4

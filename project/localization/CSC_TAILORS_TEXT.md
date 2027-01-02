@@ -51,6 +51,7 @@ Textile Workshop
 - +1 [ICON_Culture] Culture from each adjacent [ICON_CSC_BASE] Base Materials improvement, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from the local Tailor and Fashion House, providing +1 [ICON_Culture] Culture to each in return.
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each adjacent Lighthouse, and +1 [ICON_Production] Production in return.
+- With Magnus’s Wholesale Trade, a supplied Textile Workshop can export textiles. Each incoming trade route from a city without a Tailors’ Quarter gives the building +1 [ICON_Production] Production and +1 [ICON_Gold] Gold. The origin receives +1 [ICON_Culture] Culture.
 - At Naval Tradition, a Lighthouse adjacent to a supplied Textile Workshop establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_2_SERVICE_NAME} service in the Harbor: +20% [ICON_Production] Production toward Renaissance Era or earlier naval units and +1 [ICON_GreatAdmiral] Great Admiral point from each adjacent supplied Textile Workshop, and +1 [ICON_Citizen] Citizen slot in the Harbor.
 
 ## LOC_BUILDING_CSC_TAILORS_TAILOR_NAME

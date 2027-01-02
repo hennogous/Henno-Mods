@@ -57,6 +57,7 @@ Herbalist
 - +1 [ICON_Science] Science from each adjacent [ICON_CSC_BASE] Base Materials improvement, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from the local Apothecary and Alchemist, providing +1 [ICON_Science] Science to each in return.
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each adjacent Shrine, and +1 [ICON_Faith] Faith in return.
+- With Magnus’s Wholesale Trade, a supplied Herbalist can export herbs. Each incoming trade route from a city without a Apothecaries’ Quarter gives the building +1 [ICON_Production] Production and +1 [ICON_Gold] Gold. The origin receives +1 [ICON_Science] Science.
 - At {LOC_CSC_APOTHECARIES_STAGE_2_UNLOCK_NAME}, a Shrine adjacent to a supplied Herbalist establishes an {LOC_BUILDING_CSC_APOTHECARIES_STAGE_2_SERVICE_NAME} service in the Holy Site: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Herbalist, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
 
 ## LOC_BUILDING_CSC_APOTHECARIES_APOTHECARY_NAME

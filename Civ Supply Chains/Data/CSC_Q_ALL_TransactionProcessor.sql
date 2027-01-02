@@ -571,6 +571,87 @@ INSERT OR REPLACE INTO ModifierArguments
         (   ModifierId,   Name,   Value   )
 SELECT ModifierId, Name, Value FROM CSC_TransactionNativeArguments;
 
+-- Wholesale Trade. A Stage 2 exporter needs the same adjacent improved
+-- Base as the Stage 3 producer in its Quarter. Keep separate properties
+-- for the two Mills. The trade scanner checks the established Governor
+-- independently, so a Storekeeper is neither necessary nor sufficient.
+CREATE TEMP TABLE CSC_WholesaleSources AS
+SELECT C.ChannelId, C.ProducerBuildingType, C.SupplyModifierId, M.OwnerRequirementSetId,
+       Y.YieldType AS MainYield
+FROM CSC_TradeRouteChannels C
+JOIN CSC_QuarterFlowBuildings F ON F.BuildingType = C.ProducerBuildingType AND F.Stage = 2
+JOIN CSC_MaterialTransactions T ON T.ProducerBuildingType = C.ProducerBuildingType
+JOIN CSC_MaterialTransactionYields Y ON Y.TransactionId = T.TransactionId AND Y.LegKey = 'INPUT_ORDINARY'
+JOIN CSC_TradeRouteChannels D ON D.QuarterKey = C.QuarterKey AND D.DomesticPlayerProperty IS NULL
+JOIN CSC_QuarterFlowBuildings P ON P.BuildingType = D.ProducerBuildingType AND P.Stage = 3
+JOIN Modifiers M ON M.ModifierId = D.SupplyModifierId;
+
+INSERT OR IGNORE INTO Modifiers
+        (   ModifierId,   ModifierType,   OwnerRequirementSetId   )
+SELECT SupplyModifierId, 'MODIFIER_SINGLE_CITY_ADJUST_PROPERTY', OwnerRequirementSetId FROM CSC_WholesaleSources;
+
+INSERT OR REPLACE INTO ModifierArguments
+        (   ModifierId,   Name,   Value   )
+SELECT SupplyModifierId, 'Key', 'CSC_' || ChannelId || '_SUPPLIED' FROM CSC_WholesaleSources
+UNION ALL SELECT SupplyModifierId, 'Amount', 1 FROM CSC_WholesaleSources;
+
+INSERT OR IGNORE INTO BuildingModifiers
+        (   BuildingType,   ModifierId   )
+SELECT ProducerBuildingType, SupplyModifierId FROM CSC_WholesaleSources;
+
+-- Each route gives the origin one main yield and the working producer
+-- one Production plus the optional Gold leg. Both seller legs share a
+-- counter gate and acquire the same recipient check below.
+CREATE TEMP TABLE CSC_WholesalePayments AS
+SELECT B.ModifierId || CASE WHEN X.Bit = 1 THEN '' ELSE '_BIT_' || X.Bit END AS ModifierId,
+       CASE B.Recipient WHEN 'ORIGIN' THEN C.ImportProperty ELSE C.ExportProperty END || '_BIT_' || X.Bit AS BitProperty,
+       CASE B.LegKey WHEN 'IMPORT_YIELD' THEN S.MainYield
+                     WHEN 'EXPORT_PRODUCTION' THEN 'YIELD_PRODUCTION'
+                     WHEN 'EXPORT_GOLD' THEN 'YIELD_GOLD' END AS YieldType,
+       CASE WHEN B.Recipient = 'DESTINATION' THEN C.ProducerBuildingType END AS BuildingType,
+       X.Bit AS Amount
+FROM CSC_TradeRoutePayoutBindings B
+JOIN CSC_TradeRouteChannels C USING (ChannelId)
+JOIN CSC_WholesaleSources S USING (ChannelId)
+JOIN CSC_TradeRouteCounterBits X ON X.Bit <= C.MaxBit;
+
+INSERT OR IGNORE INTO Requirements
+        (   RequirementId,   RequirementType   )
+SELECT DISTINCT 'REQ_' || BitProperty, 'REQUIREMENT_PLOT_PROPERTY_MATCHES' FROM CSC_WholesalePayments;
+
+INSERT OR IGNORE INTO RequirementArguments
+        (   RequirementId,   Name,   Value   )
+SELECT DISTINCT 'REQ_' || BitProperty, 'PropertyName', BitProperty FROM CSC_WholesalePayments
+UNION ALL
+SELECT DISTINCT 'REQ_' || BitProperty, 'PropertyMinimum', 1 FROM CSC_WholesalePayments;
+
+INSERT OR IGNORE INTO RequirementSets
+        (   RequirementSetId,   RequirementSetType   )
+SELECT DISTINCT 'REQSET_' || BitProperty, 'REQUIREMENTSET_TEST_ALL' FROM CSC_WholesalePayments;
+
+INSERT OR IGNORE INTO RequirementSetRequirements
+        (   RequirementSetId,   RequirementId   )
+SELECT DISTINCT 'REQSET_' || BitProperty, 'REQ_' || BitProperty FROM CSC_WholesalePayments;
+
+INSERT OR IGNORE INTO Modifiers
+        (   ModifierId,   ModifierType,   SubjectRequirementSetId   )
+SELECT ModifierId, CASE WHEN BuildingType IS NULL THEN 'MODIFIER_SINGLE_CITY_ADJUST_YIELD_CHANGE'
+                        ELSE 'MODIFIER_BUILDING_YIELD_CHANGE' END, 'REQSET_' || BitProperty
+FROM CSC_WholesalePayments;
+
+INSERT OR REPLACE INTO ModifierArguments
+        (   ModifierId,   Name,   Value   )
+SELECT ModifierId, 'YieldType', YieldType FROM CSC_WholesalePayments
+UNION ALL SELECT ModifierId, 'Amount', Amount FROM CSC_WholesalePayments
+UNION ALL SELECT ModifierId, 'BuildingType', BuildingType FROM CSC_WholesalePayments WHERE BuildingType IS NOT NULL;
+
+INSERT OR IGNORE INTO DistrictModifiers
+        (   DistrictType,   ModifierId   )
+SELECT 'DISTRICT_CITY_CENTER', ModifierId FROM CSC_WholesalePayments;
+
+DROP TABLE CSC_WholesalePayments;
+DROP TABLE CSC_WholesaleSources;
+
 -- On transfer, the City Center can read the previous owner's active plot
 -- bits before the recipient building exists. Deactivating that payment
 -- later subtracts a yield the new building never received. Wait for the

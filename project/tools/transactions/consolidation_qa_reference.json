@@ -1,5 +1,5 @@
 {
-  "description": "Transfer-safe building payouts, 31 Dec 2026. All sixteen native catalogues compared with 3b362f28. Only recipient building requirements, arguments and membership links changed.",
+  "description": "Wholesale Trade and Storekeeper, 2 Jan 2027. Compared with 1a1cce09 across all sixteen two-Quarter configurations. Only Stage 2 supply, exports and Granary payment rows changed.",
   "tables": [
     "BuildingModifiers",
     "CSC_BuildingTransactionBindings",
@@ -30,8 +30,8 @@
   "cases": {
     "0:0:0:0": {
       "BuildingModifiers": {
-        "rows": 74,
-        "sha256": "ec056cb94321d0e172ed5791216c79116cf3c0c1116a45cc246f5d1267bcffb2"
+        "rows": 87,
+        "sha256": "3de96e45cf6b888552c389028b947e9ca679d223901b4fec043df11cae27e04d"
       },
       "CSC_BuildingTransactionBindings": {
         "rows": 18,
@@ -82,58 +82,58 @@
         "sha256": "bdbdf9a6c87b0b6f6dfca88c0f4816ce4e644ea44bd6942c1c60f5cafa8da092"
       },
       "CSC_TradeRouteChannelFacts": {
-        "rows": 6,
-        "sha256": "620bcc7d07e6f3064e22195c8924ecab23acf2bb7d609507b1048d499e9e8e96"
+        "rows": 7,
+        "sha256": "b08b2faa8ac96220d2ab43ad9a358763540cb71d82ea4d2bf542be7548cc2c61"
       },
       "CSC_TradeRouteChannels": {
-        "rows": 6,
-        "sha256": "e7e2b8fd7ee706acda7686c1bb7f773e62ea76f64f0943bedc33cb9f0b0538da"
+        "rows": 7,
+        "sha256": "e7e09c3a4f3ac1dff0ae3db8fe461c7ff29e76e2748d316130921c69d60fd89d"
       },
       "CSC_TradeRoutePayoutBindings": {
-        "rows": 16,
-        "sha256": "63ce45fdf15e39c0c994ffad999f84880b45eb2b5d8487ad4cb7015cb9fb7ce7"
+        "rows": 18,
+        "sha256": "82036f24744973fabd320672bb0c144e0f48c891fe8fdd5df41dfd5031f9da79"
       },
       "CSC_TradeRoutePayouts": {
-        "rows": 80,
-        "sha256": "e4363057f6e50f1c267584f7c54616fe605ecf23a21e27cf1bb1abe207081ea6"
+        "rows": 90,
+        "sha256": "a5f45f94408ad9e229124c8a0a7c69a39b031b7ccc1bed5c79bd8c6e7a3ad318"
       },
       "CSC_TradeRouteSupplyRequirements": {
-        "rows": 8,
-        "sha256": "5800c588238f919a96a5b7eff07fef62703b795eca379e876205393357d80838"
+        "rows": 9,
+        "sha256": "7d04467a8db021c488631721b0129600a7cc26bf1f5d2abf71f4411293fae8cf"
       },
       "DistrictModifiers": {
-        "rows": 317,
-        "sha256": "0f13493dc08c2d66472e11492d5b02c1ba891f9d2916168a408b01210516e9ca"
+        "rows": 327,
+        "sha256": "8d901f2ea2f11cb40ea021ee7f003183888c7d6cb08946bba330c50506bd89e6"
       },
       "ModifierArguments": {
-        "rows": 1000,
-        "sha256": "5eb0cb939bd6e43322d0ce091b261078ae471126d2a16bdb7666e2236d2b2fb2"
+        "rows": 1051,
+        "sha256": "de0fe5dac42fc53de5b150b6e2ff104ee6eb33097fa066445f0ba0be4f5b35f5"
       },
       "Modifiers": {
-        "rows": 434,
-        "sha256": "b403e0f3df781c1cbfca57dc0958b3eb227d3e829e1a8af9a0b664e9434abbfd"
+        "rows": 457,
+        "sha256": "d2e90c82e5c8a39c569751b44ce5f99f89c2763933114ee57fb96d70bdd0ef1b"
       },
       "RequirementArguments": {
-        "rows": 694,
-        "sha256": "9864f9f7c365926caecd378dedf119c54a61302d82cfb2edda741524cc60bc6c"
+        "rows": 733,
+        "sha256": "ffce336903335002a848b542f68c4d72d74f2fe38271c4d39be1e5c6f49b2072"
       },
       "RequirementSetRequirements": {
-        "rows": 581,
-        "sha256": "d919653817258905a0d3ff29bf9f7394d807dd706ff230af750ec6b160a67e6f"
+        "rows": 618,
+        "sha256": "f669373e4f9a1e6833f055374059122b23d832344a5a181ac9fe4030ed34b0eb"
       },
       "RequirementSets": {
-        "rows": 342,
-        "sha256": "afd8d9cb0af8634f743f56933c3833481a06e5d92804fa8efaca76f93572dec5"
+        "rows": 357,
+        "sha256": "4fea5e23dcf1bb46011eedfcc321bb1e5127afb5c510cdffbc6c023c90bfeb56"
       },
       "Requirements": {
-        "rows": 368,
-        "sha256": "1d4d057342e77190f42877aa68e87b46a7b67c185e5f075f91bc6281abfef91d"
+        "rows": 386,
+        "sha256": "64711b55f348b82e856f012d53248813e2c25c50efc4ee8fb8bb47a5eda7264b"
       }
     },
     "0:0:0:1": {
       "BuildingModifiers": {
-        "rows": 77,
-        "sha256": "f14b03456b881dc7a015ffd57fc37b300610be762e75213ae68191d26ba338ef"
+        "rows": 90,
+        "sha256": "0eee320afa52261bbb27f74603a9035063324c76cd2ed86be4e3769487a39713"
       },
       "CSC_BuildingTransactionBindings": {
         "rows": 18,
@@ -184,58 +184,58 @@
         "sha256": "bdbdf9a6c87b0b6f6dfca88c0f4816ce4e644ea44bd6942c1c60f5cafa8da092"
       },
       "CSC_TradeRouteChannelFacts": {
-        "rows": 6,
-        "sha256": "620bcc7d07e6f3064e22195c8924ecab23acf2bb7d609507b1048d499e9e8e96"
+        "rows": 7,
+        "sha256": "b08b2faa8ac96220d2ab43ad9a358763540cb71d82ea4d2bf542be7548cc2c61"
       },
       "CSC_TradeRouteChannels": {
-        "rows": 6,
-        "sha256": "e7e2b8fd7ee706acda7686c1bb7f773e62ea76f64f0943bedc33cb9f0b0538da"
+        "rows": 7,
+        "sha256": "e7e09c3a4f3ac1dff0ae3db8fe461c7ff29e76e2748d316130921c69d60fd89d"
       },
       "CSC_TradeRoutePayoutBindings": {
-        "rows": 16,
-        "sha256": "63ce45fdf15e39c0c994ffad999f84880b45eb2b5d8487ad4cb7015cb9fb7ce7"
+        "rows": 18,
+        "sha256": "82036f24744973fabd320672bb0c144e0f48c891fe8fdd5df41dfd5031f9da79"
       },
       "CSC_TradeRoutePayouts": {
-        "rows": 80,
-        "sha256": "e4363057f6e50f1c267584f7c54616fe605ecf23a21e27cf1bb1abe207081ea6"
+        "rows": 90,
+        "sha256": "a5f45f94408ad9e229124c8a0a7c69a39b031b7ccc1bed5c79bd8c6e7a3ad318"
       },
       "CSC_TradeRouteSupplyRequirements": {
-        "rows": 8,
-        "sha256": "5800c588238f919a96a5b7eff07fef62703b795eca379e876205393357d80838"
+        "rows": 9,
+        "sha256": "7d04467a8db021c488631721b0129600a7cc26bf1f5d2abf71f4411293fae8cf"
       },
       "DistrictModifiers": {
-        "rows": 317,
-        "sha256": "0f13493dc08c2d66472e11492d5b02c1ba891f9d2916168a408b01210516e9ca"
+        "rows": 327,
+        "sha256": "8d901f2ea2f11cb40ea021ee7f003183888c7d6cb08946bba330c50506bd89e6"
       },
       "ModifierArguments": {
-        "rows": 1000,
-        "sha256": "5eb0cb939bd6e43322d0ce091b261078ae471126d2a16bdb7666e2236d2b2fb2"
+        "rows": 1051,
+        "sha256": "de0fe5dac42fc53de5b150b6e2ff104ee6eb33097fa066445f0ba0be4f5b35f5"
       },
       "Modifiers": {
-        "rows": 434,
-        "sha256": "b403e0f3df781c1cbfca57dc0958b3eb227d3e829e1a8af9a0b664e9434abbfd"
+        "rows": 457,
+        "sha256": "d2e90c82e5c8a39c569751b44ce5f99f89c2763933114ee57fb96d70bdd0ef1b"
       },
       "RequirementArguments": {
-        "rows": 694,
-        "sha256": "9864f9f7c365926caecd378dedf119c54a61302d82cfb2edda741524cc60bc6c"
+        "rows": 733,
+        "sha256": "ffce336903335002a848b542f68c4d72d74f2fe38271c4d39be1e5c6f49b2072"
       },
       "RequirementSetRequirements": {
-        "rows": 581,
-        "sha256": "d919653817258905a0d3ff29bf9f7394d807dd706ff230af750ec6b160a67e6f"
+        "rows": 618,
+        "sha256": "f669373e4f9a1e6833f055374059122b23d832344a5a181ac9fe4030ed34b0eb"
       },
       "RequirementSets": {
-        "rows": 342,
-        "sha256": "afd8d9cb0af8634f743f56933c3833481a06e5d92804fa8efaca76f93572dec5"
+        "rows": 357,
+        "sha256": "4fea5e23dcf1bb46011eedfcc321bb1e5127afb5c510cdffbc6c023c90bfeb56"
       },
       "Requirements": {
-        "rows": 368,
-        "sha256": "1d4d057342e77190f42877aa68e87b46a7b67c185e5f075f91bc6281abfef91d"
+        "rows": 386,
+        "sha256": "64711b55f348b82e856f012d53248813e2c25c50efc4ee8fb8bb47a5eda7264b"
       }
     },
     "0:0:1:0": {
       "BuildingModifiers": {
-        "rows": 84,
-        "sha256": "6d9fe66cd9c128351b65931cc679756cd415aafbb277c2ba4839dac3d406ecfd"
+        "rows": 97,
+        "sha256": "d2d08e7c9ef596f3dc8899d9ec8273aba3c3bffc6d3e956a9c76713655cf86af"
       },
       "CSC_BuildingTransactionBindings": {
         "rows": 18,
@@ -286,58 +286,58 @@
         "sha256": "bdbdf9a6c87b0b6f6dfca88c0f4816ce4e644ea44bd6942c1c60f5cafa8da092"
       },
       "CSC_TradeRouteChannelFacts": {
-        "rows": 6,
-        "sha256": "620bcc7d07e6f3064e22195c8924ecab23acf2bb7d609507b1048d499e9e8e96"
+        "rows": 7,
+        "sha256": "b08b2faa8ac96220d2ab43ad9a358763540cb71d82ea4d2bf542be7548cc2c61"
       },
       "CSC_TradeRouteChannels": {
-        "rows": 6,
-        "sha256": "e7e2b8fd7ee706acda7686c1bb7f773e62ea76f64f0943bedc33cb9f0b0538da"
+        "rows": 7,
+        "sha256": "e7e09c3a4f3ac1dff0ae3db8fe461c7ff29e76e2748d316130921c69d60fd89d"
       },
       "CSC_TradeRoutePayoutBindings": {
-        "rows": 16,
-        "sha256": "63ce45fdf15e39c0c994ffad999f84880b45eb2b5d8487ad4cb7015cb9fb7ce7"
+        "rows": 18,
+        "sha256": "82036f24744973fabd320672bb0c144e0f48c891fe8fdd5df41dfd5031f9da79"
       },
       "CSC_TradeRoutePayouts": {
-        "rows": 80,
-        "sha256": "e4363057f6e50f1c267584f7c54616fe605ecf23a21e27cf1bb1abe207081ea6"
+        "rows": 90,
+        "sha256": "a5f45f94408ad9e229124c8a0a7c69a39b031b7ccc1bed5c79bd8c6e7a3ad318"
       },
       "CSC_TradeRouteSupplyRequirements": {
-        "rows": 8,
-        "sha256": "5800c588238f919a96a5b7eff07fef62703b795eca379e876205393357d80838"
+        "rows": 9,
+        "sha256": "7d04467a8db021c488631721b0129600a7cc26bf1f5d2abf71f4411293fae8cf"
       },
       "DistrictModifiers": {
-        "rows": 317,
-        "sha256": "0f13493dc08c2d66472e11492d5b02c1ba891f9d2916168a408b01210516e9ca"
+        "rows": 327,
+        "sha256": "8d901f2ea2f11cb40ea021ee7f003183888c7d6cb08946bba330c50506bd89e6"
       },
       "ModifierArguments": {
-        "rows": 1056,
-        "sha256": "4876d85c66b51a45395cf50dbe9642ee8eb7413b20211f2b0c31af0fe8944bf1"
+        "rows": 1107,
+        "sha256": "cb3b3e4245c15afcdeabdc6ea15563ff6f22fc8c489f977992c2206333afbd9b"
       },
       "Modifiers": {
-        "rows": 466,
-        "sha256": "005524ded4e54dc74ab48b4a627ba3a21433b3d070d07621a79c7b854f8e0ab6"
+        "rows": 489,
+        "sha256": "fec65af18be9bbe7336cbfe1540d43ad831f377b98df811373007e1879aeb17f"
       },
       "RequirementArguments": {
-        "rows": 698,
-        "sha256": "da9526e80db04e2cacb85782e784b1b7c6e3cccb95b05292f363b638ce327eb0"
+        "rows": 737,
+        "sha256": "466749142c48a59968ca0e27456b5660484ae21ec498f55e7609baff830cabdf"
       },
       "RequirementSetRequirements": {
-        "rows": 605,
-        "sha256": "10f920edc001d65dbc5d36880603707fd6508a618e0788e448cf9ea4662f0f46"
+        "rows": 642,
+        "sha256": "2cd67514cb129468b609c556a7f060a8fa6ca034a1e6fe3d3d0bc2a8f3d83ff0"
       },
       "RequirementSets": {
-        "rows": 350,
-        "sha256": "5a5dceca347aa7171b475f1219ab0959ca192f3b5e9175190ae3efd5e8a29383"
+        "rows": 365,
+        "sha256": "8c87291f48979ba0a0fa062be8754f238204f9a0f34738968ea9ca505141cf0b"
       },
       "Requirements": {
-        "rows": 372,
-        "sha256": "c257524b0b72954b132e3eaa3df82875d7c0b96dd026e9e17df255d259eaa591"
+        "rows": 390,
+        "sha256": "fa30573edb2f3cb7fb469d7eb3a3b6c2fa23b63557b9a4701d781928de8843b7"
       }
     },
     "0:0:1:1": {
       "BuildingModifiers": {
-        "rows": 87,
-        "sha256": "b0939675a853670dc3f1ecafce699d89726588554b41536b24e8b05653a4ceb6"
+        "rows": 100,
+        "sha256": "815a9d34024d183098e56f6cca6989d67979667b055fc9ce15a2617d1a1f62c7"
       },
       "CSC_BuildingTransactionBindings": {
         "rows": 18,
@@ -388,58 +388,58 @@
         "sha256": "bdbdf9a6c87b0b6f6dfca88c0f4816ce4e644ea44bd6942c1c60f5cafa8da092"
       },
       "CSC_TradeRouteChannelFacts": {
-        "rows": 6,
-        "sha256": "620bcc7d07e6f3064e22195c8924ecab23acf2bb7d609507b1048d499e9e8e96"
+        "rows": 7,
+        "sha256": "b08b2faa8ac96220d2ab43ad9a358763540cb71d82ea4d2bf542be7548cc2c61"
       },
       "CSC_TradeRouteChannels": {
-        "rows": 6,
-        "sha256": "e7e2b8fd7ee706acda7686c1bb7f773e62ea76f64f0943bedc33cb9f0b0538da"
+        "rows": 7,
+        "sha256": "e7e09c3a4f3ac1dff0ae3db8fe461c7ff29e76e2748d316130921c69d60fd89d"
       },
       "CSC_TradeRoutePayoutBindings": {
-        "rows": 16,
-        "sha256": "63ce45fdf15e39c0c994ffad999f84880b45eb2b5d8487ad4cb7015cb9fb7ce7"
+        "rows": 18,
+        "sha256": "82036f24744973fabd320672bb0c144e0f48c891fe8fdd5df41dfd5031f9da79"
       },
       "CSC_TradeRoutePayouts": {
-        "rows": 80,
-        "sha256": "e4363057f6e50f1c267584f7c54616fe605ecf23a21e27cf1bb1abe207081ea6"
+        "rows": 90,
+        "sha256": "a5f45f94408ad9e229124c8a0a7c69a39b031b7ccc1bed5c79bd8c6e7a3ad318"
       },
       "CSC_TradeRouteSupplyRequirements": {
-        "rows": 8,
-        "sha256": "5800c588238f919a96a5b7eff07fef62703b795eca379e876205393357d80838"
+        "rows": 9,
+        "sha256": "7d04467a8db021c488631721b0129600a7cc26bf1f5d2abf71f4411293fae8cf"
       },
       "DistrictModifiers": {
-        "rows": 317,
-        "sha256": "0f13493dc08c2d66472e11492d5b02c1ba891f9d2916168a408b01210516e9ca"
+        "rows": 327,
+        "sha256": "8d901f2ea2f11cb40ea021ee7f003183888c7d6cb08946bba330c50506bd89e6"
       },
       "ModifierArguments": {
-        "rows": 1056,
-        "sha256": "4876d85c66b51a45395cf50dbe9642ee8eb7413b20211f2b0c31af0fe8944bf1"
+        "rows": 1107,
+        "sha256": "cb3b3e4245c15afcdeabdc6ea15563ff6f22fc8c489f977992c2206333afbd9b"
       },
       "Modifiers": {
-        "rows": 466,
-        "sha256": "005524ded4e54dc74ab48b4a627ba3a21433b3d070d07621a79c7b854f8e0ab6"
+        "rows": 489,
+        "sha256": "fec65af18be9bbe7336cbfe1540d43ad831f377b98df811373007e1879aeb17f"
       },
       "RequirementArguments": {
-        "rows": 698,
-        "sha256": "da9526e80db04e2cacb85782e784b1b7c6e3cccb95b05292f363b638ce327eb0"
+        "rows": 737,
+        "sha256": "466749142c48a59968ca0e27456b5660484ae21ec498f55e7609baff830cabdf"
       },
       "RequirementSetRequirements": {
-        "rows": 605,
-        "sha256": "10f920edc001d65dbc5d36880603707fd6508a618e0788e448cf9ea4662f0f46"
+        "rows": 642,
+        "sha256": "2cd67514cb129468b609c556a7f060a8fa6ca034a1e6fe3d3d0bc2a8f3d83ff0"
       },
       "RequirementSets": {
-        "rows": 350,
-        "sha256": "5a5dceca347aa7171b475f1219ab0959ca192f3b5e9175190ae3efd5e8a29383"
+        "rows": 365,
+        "sha256": "8c87291f48979ba0a0fa062be8754f238204f9a0f34738968ea9ca505141cf0b"
       },
       "Requirements": {
-        "rows": 372,
-        "sha256": "c257524b0b72954b132e3eaa3df82875d7c0b96dd026e9e17df255d259eaa591"
+        "rows": 390,
+        "sha256": "fa30573edb2f3cb7fb469d7eb3a3b6c2fa23b63557b9a4701d781928de8843b7"
       }
     },
     "0:1:0:0": {
       "BuildingModifiers": {
-        "rows": 77,
-        "sha256": "3a9864119fda941e88c1f734d0aedc0fbcbce34936ca0e6a55b3bae087539d68"
+        "rows": 90,
+        "sha256": "a5da4ca7ef5482747cdec150d9e0623e058fa60f1ccff8e64a9b942fc747f890"
       },
       "CSC_BuildingTransactionBindings": {
         "rows": 20,
@@ -490,58 +490,58 @@
         "sha256": "bdbdf9a6c87b0b6f6dfca88c0f4816ce4e644ea44bd6942c1c60f5cafa8da092"
       },
       "CSC_TradeRouteChannelFacts": {
-        "rows": 6,
-        "sha256": "620bcc7d07e6f3064e22195c8924ecab23acf2bb7d609507b1048d499e9e8e96"
+        "rows": 7,
+        "sha256": "b08b2faa8ac96220d2ab43ad9a358763540cb71d82ea4d2bf542be7548cc2c61"
       },
       "CSC_TradeRouteChannels": {
-        "rows": 6,
-        "sha256": "e7e2b8fd7ee706acda7686c1bb7f773e62ea76f64f0943bedc33cb9f0b0538da"
+        "rows": 7,
+        "sha256": "e7e09c3a4f3ac1dff0ae3db8fe461c7ff29e76e2748d316130921c69d60fd89d"
       },
       "CSC_TradeRoutePayoutBindings": {
-        "rows": 16,
-        "sha256": "63ce45fdf15e39c0c994ffad999f84880b45eb2b5d8487ad4cb7015cb9fb7ce7"
+        "rows": 18,
+        "sha256": "82036f24744973fabd320672bb0c144e0f48c891fe8fdd5df41dfd5031f9da79"
       },
       "CSC_TradeRoutePayouts": {
-        "rows": 80,
-        "sha256": "e4363057f6e50f1c267584f7c54616fe605ecf23a21e27cf1bb1abe207081ea6"
+        "rows": 90,
+        "sha256": "a5f45f94408ad9e229124c8a0a7c69a39b031b7ccc1bed5c79bd8c6e7a3ad318"
       },
       "CSC_TradeRouteSupplyRequirements": {
-        "rows": 8,
-        "sha256": "5800c588238f919a96a5b7eff07fef62703b795eca379e876205393357d80838"
+        "rows": 9,
+        "sha256": "7d04467a8db021c488631721b0129600a7cc26bf1f5d2abf71f4411293fae8cf"
       },
       "DistrictModifiers": {
-        "rows": 337,
-        "sha256": "cd6b3798218b5bbf83db3b058eaa8a77c0e6a0ca7f6aa8b5f5dff411d46ec41a"
+        "rows": 347,
+        "sha256": "0efa78aef0d6ad21e1704742fdae8f454080dc56b8ce31c1cc0ac885d14d7503"
       },
       "ModifierArguments": {
-        "rows": 1070,
-        "sha256": "5bb88c9f397fd971089e54a6a6e55a141070d4b839c6b3d5cc5c1bd4fd7f6ad1"
+        "rows": 1121,
+        "sha256": "79579bd38d9d58f4841804f3e11d821120057a34feb0f36feb1e35fd81f7cb23"
       },
       "Modifiers": {
-        "rows": 461,
-        "sha256": "fa5c7340fb435dfc9f9c20e6a069f49c33bbce4ffb38d63ec60b31907b8f0372"
+        "rows": 484,
+        "sha256": "b592f25a6b13640e1a4626ce5174441d3619c3e2d176c4cf04be812cc45784fd"
       },
       "RequirementArguments": {
-        "rows": 740,
-        "sha256": "8ef1d740a3f9e4401049d93c42dd6fb42c4ee0c7efe02ac903ec885d1a5995a5"
+        "rows": 779,
+        "sha256": "3b744c80a8a84c1b9c8d8382a40cfa0c10c062d05f60383b923fe1e370bc804d"
       },
       "RequirementSetRequirements": {
-        "rows": 627,
-        "sha256": "5b720c8d6aa94d52eaa1a09468aaf5afe94fa9beae785913887511654b45631a"
+        "rows": 664,
+        "sha256": "794094b8e057fd2f8ef8b106de2af372970c503d6c62c87bc793df403a80a493"
       },
       "RequirementSets": {
-        "rows": 364,
-        "sha256": "e75c8323c3226a9e3280f1c070c485937d31b5784d883d722911f2919347df85"
+        "rows": 379,
+        "sha256": "82229b6529acd4b3f0a3b8323dde8b26acf6453639626d5ed867b94651eb1cd6"
       },
       "Requirements": {
-        "rows": 392,
-        "sha256": "875c21b8cc673ebb2816ba3ac69396a1375a2080eb9a93479e6377a7a01d511b"
+        "rows": 410,
+        "sha256": "adfeb6dbe277739cdf2a3d8ddd7236c583ffde7420aff46c52816d5faf7aa1ad"
       }
     },
     "0:1:0:1": {
       "BuildingModifiers": {
-        "rows": 80,
-        "sha256": "5cb231c979777a34cdf324d4a0920fd6b4d30ce2e14d1e56996850cd391f6d80"
+        "rows": 93,
+        "sha256": "048d44477a0fb52563eee9f2686b838c2bd2b7f7866bcf0d1e966cef2d4bdebe"
       },
       "CSC_BuildingTransactionBindings": {
         "rows": 20,
@@ -592,58 +592,58 @@
         "sha256": "bdbdf9a6c87b0b6f6dfca88c0f4816ce4e644ea44bd6942c1c60f5cafa8da092"
       },
       "CSC_TradeRouteChannelFacts": {
-        "rows": 6,
-        "sha256": "620bcc7d07e6f3064e22195c8924ecab23acf2bb7d609507b1048d499e9e8e96"
+        "rows": 7,
+        "sha256": "b08b2faa8ac96220d2ab43ad9a358763540cb71d82ea4d2bf542be7548cc2c61"
       },
       "CSC_TradeRouteChannels": {
-        "rows": 6,
-        "sha256": "e7e2b8fd7ee706acda7686c1bb7f773e62ea76f64f0943bedc33cb9f0b0538da"
+        "rows": 7,
+        "sha256": "e7e09c3a4f3ac1dff0ae3db8fe461c7ff29e76e2748d316130921c69d60fd89d"
       },
       "CSC_TradeRoutePayoutBindings": {
-        "rows": 16,
-        "sha256": "63ce45fdf15e39c0c994ffad999f84880b45eb2b5d8487ad4cb7015cb9fb7ce7"
+        "rows": 18,
+        "sha256": "82036f24744973fabd320672bb0c144e0f48c891fe8fdd5df41dfd5031f9da79"
       },
       "CSC_TradeRoutePayouts": {
-        "rows": 80,
-        "sha256": "e4363057f6e50f1c267584f7c54616fe605ecf23a21e27cf1bb1abe207081ea6"
+        "rows": 90,
+        "sha256": "a5f45f94408ad9e229124c8a0a7c69a39b031b7ccc1bed5c79bd8c6e7a3ad318"
       },
       "CSC_TradeRouteSupplyRequirements": {
-        "rows": 8,
-        "sha256": "5800c588238f919a96a5b7eff07fef62703b795eca379e876205393357d80838"
+        "rows": 9,
+        "sha256": "7d04467a8db021c488631721b0129600a7cc26bf1f5d2abf71f4411293fae8cf"
       },
       "DistrictModifiers": {
-        "rows": 337,
-        "sha256": "cd6b3798218b5bbf83db3b058eaa8a77c0e6a0ca7f6aa8b5f5dff411d46ec41a"
+        "rows": 347,
+        "sha256": "0efa78aef0d6ad21e1704742fdae8f454080dc56b8ce31c1cc0ac885d14d7503"
       },
       "ModifierArguments": {
-        "rows": 1070,
-        "sha256": "5bb88c9f397fd971089e54a6a6e55a141070d4b839c6b3d5cc5c1bd4fd7f6ad1"
+        "rows": 1121,
+        "sha256": "79579bd38d9d58f4841804f3e11d821120057a34feb0f36feb1e35fd81f7cb23"
       },
       "Modifiers": {
-        "rows": 461,
-        "sha256": "fa5c7340fb435dfc9f9c20e6a069f49c33bbce4ffb38d63ec60b31907b8f0372"
+        "rows": 484,
+        "sha256": "b592f25a6b13640e1a4626ce5174441d3619c3e2d176c4cf04be812cc45784fd"
       },
       "RequirementArguments": {
-        "rows": 740,
-        "sha256": "8ef1d740a3f9e4401049d93c42dd6fb42c4ee0c7efe02ac903ec885d1a5995a5"
+        "rows": 779,
+        "sha256": "3b744c80a8a84c1b9c8d8382a40cfa0c10c062d05f60383b923fe1e370bc804d"
       },
       "RequirementSetRequirements": {
-        "rows": 627,
-        "sha256": "5b720c8d6aa94d52eaa1a09468aaf5afe94fa9beae785913887511654b45631a"
+        "rows": 664,
+        "sha256": "794094b8e057fd2f8ef8b106de2af372970c503d6c62c87bc793df403a80a493"
       },
       "RequirementSets": {
-        "rows": 364,
-        "sha256": "e75c8323c3226a9e3280f1c070c485937d31b5784d883d722911f2919347df85"
+        "rows": 379,
+        "sha256": "82229b6529acd4b3f0a3b8323dde8b26acf6453639626d5ed867b94651eb1cd6"
       },
       "Requirements": {
-        "rows": 392,
-        "sha256": "875c21b8cc673ebb2816ba3ac69396a1375a2080eb9a93479e6377a7a01d511b"
+        "rows": 410,
+        "sha256": "adfeb6dbe277739cdf2a3d8ddd7236c583ffde7420aff46c52816d5faf7aa1ad"
       }
     },
     "0:1:1:0": {
       "BuildingModifiers": {
-        "rows": 87,
-        "sha256": "d2ebb9f880264d481a060fe0b768e0551a0afb1ddf01a1b2ada55a60410e7fae"
+        "rows": 100,
+        "sha256": "2404220fddb4075b1299176fa21e5ec9243b16f1e2c1c535ef4c0eb4ffabf89e"
       },
       "CSC_BuildingTransactionBindings": {
         "rows": 20,
@@ -694,58 +694,58 @@
         "sha256": "bdbdf9a6c87b0b6f6dfca88c0f4816ce4e644ea44bd6942c1c60f5cafa8da092"
       },
       "CSC_TradeRouteChannelFacts": {
-        "rows": 6,
-        "sha256": "620bcc7d07e6f3064e22195c8924ecab23acf2bb7d609507b1048d499e9e8e96"
+        "rows": 7,
+        "sha256": "b08b2faa8ac96220d2ab43ad9a358763540cb71d82ea4d2bf542be7548cc2c61"
       },
       "CSC_TradeRouteChannels": {
-        "rows": 6,
-        "sha256": "e7e2b8fd7ee706acda7686c1bb7f773e62ea76f64f0943bedc33cb9f0b0538da"
+        "rows": 7,
+        "sha256": "e7e09c3a4f3ac1dff0ae3db8fe461c7ff29e76e2748d316130921c69d60fd89d"
       },
       "CSC_TradeRoutePayoutBindings": {
-        "rows": 16,
-        "sha256": "63ce45fdf15e39c0c994ffad999f84880b45eb2b5d8487ad4cb7015cb9fb7ce7"
+        "rows": 18,
+        "sha256": "82036f24744973fabd320672bb0c144e0f48c891fe8fdd5df41dfd5031f9da79"
       },
       "CSC_TradeRoutePayouts": {
-        "rows": 80,
-        "sha256": "e4363057f6e50f1c267584f7c54616fe605ecf23a21e27cf1bb1abe207081ea6"
+        "rows": 90,
+        "sha256": "a5f45f94408ad9e229124c8a0a7c69a39b031b7ccc1bed5c79bd8c6e7a3ad318"
       },
       "CSC_TradeRouteSupplyRequirements": {
-        "rows": 8,
-        "sha256": "5800c588238f919a96a5b7eff07fef62703b795eca379e876205393357d80838"
+        "rows": 9,
+        "sha256": "7d04467a8db021c488631721b0129600a7cc26bf1f5d2abf71f4411293fae8cf"
       },
       "DistrictModifiers": {
-        "rows": 337,
-        "sha256": "cd6b3798218b5bbf83db3b058eaa8a77c0e6a0ca7f6aa8b5f5dff411d46ec41a"
+        "rows": 347,
+        "sha256": "0efa78aef0d6ad21e1704742fdae8f454080dc56b8ce31c1cc0ac885d14d7503"
       },
       "ModifierArguments": {
-        "rows": 1126,
-        "sha256": "be51d2fd53f6b3ba31eb3dfdc8b88ef7c194d34a1fabe39041e9ebd78af72692"
+        "rows": 1177,
+        "sha256": "387d92b468283c6640b6f15fc3c6e4f6a6e72d9f5484b3ed2bc14dd8df0b5c6e"
       },
       "Modifiers": {
-        "rows": 493,
-        "sha256": "99ec3db62bb29daec870ebcf50ac30b943cfe19f3e9b578dd862cec14ac3d6bc"
+        "rows": 516,
+        "sha256": "8048c1696c4d8038db88eaa1995e753cd69c3a654041b64cf10e41d1ea1ac6c7"
       },
       "RequirementArguments": {
-        "rows": 744,
-        "sha256": "8f77162c3db65f476a21cff41497aade0fb829c39e23bbd4608ef41e24a7fc9a"
+        "rows": 783,
+        "sha256": "3efa32a31e4f6d777858e72b58aaf1cffddc5c40bb7e8d914ba26d98f185c8ac"
       },
       "RequirementSetRequirements": {
-        "rows": 651,
-        "sha256": "9376f4e84cb2b6ba4b6dd0023d9902d2620c875ca17f9ba97542840dc21c0e26"
+        "rows": 688,
+        "sha256": "7b4ad14f6b0c4574bbd69dbb74d25b9b5839d8df91387ee727cfb26c0131e571"
       },
       "RequirementSets": {
-        "rows": 372,
-        "sha256": "53eff0fe00687280894bcc72aa74287f7443cdd01c46cc05b1e94813bdda4c20"
+        "rows": 387,
+        "sha256": "4d7d70395adda28a0a59faf1f13ea16dcfe38d0b9f5206672981ed0b95097c02"
       },
       "Requirements": {
-        "rows": 396,
-        "sha256": "4dec7ba263b2c1b52d899aa78486ac556796b0a5a943ebb746558a48c800fdc6"
+        "rows": 414,
+        "sha256": "678ecc68a06bd0fdfb446406eb80d7be148a21ea6197bda93968718a013f9fa7"
       }
     },
     "0:1:1:1": {
       "BuildingModifiers": {
-        "rows": 90,
-        "sha256": "ab10824cf60f79be6604ba0e0cdd12b75bd0d58e2670a9dd90677cc5f02b422e"
+        "rows": 103,
+        "sha256": "66b7ec9aea00c195d85753ca97804d252b179873604e1f9cba9d6716c162b34a"
       },
       "CSC_BuildingTransactionBindings": {
         "rows": 20,
@@ -796,58 +796,58 @@
         "sha256": "bdbdf9a6c87b0b6f6dfca88c0f4816ce4e644ea44bd6942c1c60f5cafa8da092"
       },
       "CSC_TradeRouteChannelFacts": {
-        "rows": 6,
-        "sha256": "620bcc7d07e6f3064e22195c8924ecab23acf2bb7d609507b1048d499e9e8e96"
+        "rows": 7,
+        "sha256": "b08b2faa8ac96220d2ab43ad9a358763540cb71d82ea4d2bf542be7548cc2c61"
       },
       "CSC_TradeRouteChannels": {
-        "rows": 6,
-        "sha256": "e7e2b8fd7ee706acda7686c1bb7f773e62ea76f64f0943bedc33cb9f0b0538da"
+        "rows": 7,
+        "sha256": "e7e09c3a4f3ac1dff0ae3db8fe461c7ff29e76e2748d316130921c69d60fd89d"
       },
       "CSC_TradeRoutePayoutBindings": {
-        "rows": 16,
-        "sha256": "63ce45fdf15e39c0c994ffad999f84880b45eb2b5d8487ad4cb7015cb9fb7ce7"
+        "rows": 18,
+        "sha256": "82036f24744973fabd320672bb0c144e0f48c891fe8fdd5df41dfd5031f9da79"
       },
       "CSC_TradeRoutePayouts": {
-        "rows": 80,
-        "sha256": "e4363057f6e50f1c267584f7c54616fe605ecf23a21e27cf1bb1abe207081ea6"
+        "rows": 90,
+        "sha256": "a5f45f94408ad9e229124c8a0a7c69a39b031b7ccc1bed5c79bd8c6e7a3ad318"
       },
       "CSC_TradeRouteSupplyRequirements": {
-        "rows": 8,
-        "sha256": "5800c588238f919a96a5b7eff07fef62703b795eca379e876205393357d80838"
+        "rows": 9,
+        "sha256": "7d04467a8db021c488631721b0129600a7cc26bf1f5d2abf71f4411293fae8cf"
       },
       "DistrictModifiers": {
-        "rows": 337,
-        "sha256": "cd6b3798218b5bbf83db3b058eaa8a77c0e6a0ca7f6aa8b5f5dff411d46ec41a"
+        "rows": 347,
+        "sha256": "0efa78aef0d6ad21e1704742fdae8f454080dc56b8ce31c1cc0ac885d14d7503"
       },
       "ModifierArguments": {
-        "rows": 1126,
-        "sha256": "be51d2fd53f6b3ba31eb3dfdc8b88ef7c194d34a1fabe39041e9ebd78af72692"
+        "rows": 1177,
+        "sha256": "387d92b468283c6640b6f15fc3c6e4f6a6e72d9f5484b3ed2bc14dd8df0b5c6e"
       },
       "Modifiers": {
-        "rows": 493,
-        "sha256": "99ec3db62bb29daec870ebcf50ac30b943cfe19f3e9b578dd862cec14ac3d6bc"
+        "rows": 516,
+        "sha256": "8048c1696c4d8038db88eaa1995e753cd69c3a654041b64cf10e41d1ea1ac6c7"
       },
       "RequirementArguments": {
-        "rows": 744,
-        "sha256": "8f77162c3db65f476a21cff41497aade0fb829c39e23bbd4608ef41e24a7fc9a"
+        "rows": 783,
+        "sha256": "3efa32a31e4f6d777858e72b58aaf1cffddc5c40bb7e8d914ba26d98f185c8ac"
       },
       "RequirementSetRequirements": {
-        "rows": 651,
-        "sha256": "9376f4e84cb2b6ba4b6dd0023d9902d2620c875ca17f9ba97542840dc21c0e26"
+        "rows": 688,
+        "sha256": "7b4ad14f6b0c4574bbd69dbb74d25b9b5839d8df91387ee727cfb26c0131e571"
       },
       "RequirementSets": {
-        "rows": 372,
-        "sha256": "53eff0fe00687280894bcc72aa74287f7443cdd01c46cc05b1e94813bdda4c20"
+        "rows": 387,
+        "sha256": "4d7d70395adda28a0a59faf1f13ea16dcfe38d0b9f5206672981ed0b95097c02"
       },
       "Requirements": {
-        "rows": 396,
-        "sha256": "4dec7ba263b2c1b52d899aa78486ac556796b0a5a943ebb746558a48c800fdc6"
+        "rows": 414,
+        "sha256": "678ecc68a06bd0fdfb446406eb80d7be148a21ea6197bda93968718a013f9fa7"
       }
     },
     "1:0:0:0": {
       "BuildingModifiers": {
-        "rows": 88,
-        "sha256": "6792ac42bf5ef8b50b6f9df99f195c43e0dc9b73d1c3158155b277115241f3de"
+        "rows": 101,
+        "sha256": "fd6c5017c9918b58d9774d815116b112383a2a186bdd1bf4ad7829a27e3d00c9"
       },
       "CSC_BuildingTransactionBindings": {
         "rows": 27,
@@ -898,58 +898,58 @@
         "sha256": "bdbdf9a6c87b0b6f6dfca88c0f4816ce4e644ea44bd6942c1c60f5cafa8da092"
       },
       "CSC_TradeRouteChannelFacts": {
-        "rows": 6,
-        "sha256": "620bcc7d07e6f3064e22195c8924ecab23acf2bb7d609507b1048d499e9e8e96"
+        "rows": 7,
+        "sha256": "b08b2faa8ac96220d2ab43ad9a358763540cb71d82ea4d2bf542be7548cc2c61"
       },
       "CSC_TradeRouteChannels": {
-        "rows": 6,
-        "sha256": "e7e2b8fd7ee706acda7686c1bb7f773e62ea76f64f0943bedc33cb9f0b0538da"
+        "rows": 7,
+        "sha256": "e7e09c3a4f3ac1dff0ae3db8fe461c7ff29e76e2748d316130921c69d60fd89d"
       },
       "CSC_TradeRoutePayoutBindings": {
-        "rows": 22,
-        "sha256": "753aa887688e4913ea3ef56aac5a0cb3e5acd752b7b33c41aa5a28289e557b5b"
+        "rows": 25,
+        "sha256": "bfd5d46ae10ee7b5b2434293001d0e6c9855000e294ad6cfeac5554dabbb22c7"
       },
       "CSC_TradeRoutePayouts": {
-        "rows": 110,
-        "sha256": "8a2d0d9498163f47f0d00f403115f20a4a04569d95899e7d4ca0ea0dbdc84681"
+        "rows": 125,
+        "sha256": "1807a6e9a8ccce53bfea76bc59e4be4b8d3674a6d6e51b201e74a49c1115a008"
       },
       "CSC_TradeRouteSupplyRequirements": {
-        "rows": 8,
-        "sha256": "5800c588238f919a96a5b7eff07fef62703b795eca379e876205393357d80838"
+        "rows": 9,
+        "sha256": "7d04467a8db021c488631721b0129600a7cc26bf1f5d2abf71f4411293fae8cf"
       },
       "DistrictModifiers": {
-        "rows": 417,
-        "sha256": "3c1b3de81f7e3f7d71ec7099e18e512123884d40cfb66d1849d4be3d3c807815"
+        "rows": 432,
+        "sha256": "3ffa07ea9ac5cbfc88868683838a7c930102fc6287276eead9b4246d5957f4d0"
       },
       "ModifierArguments": {
-        "rows": 1299,
-        "sha256": "753d788afc1f6723ec3ad50f0199d518d62e9f77e58fd60276868a01fb230fc1"
+        "rows": 1365,
+        "sha256": "60f23d4bdc8b589cacf26e307ad8c41ba47f3a2694660af9d5448fdbc5ec1e67"
       },
       "Modifiers": {
-        "rows": 549,
-        "sha256": "be37caa9332947fa8a2437ec211e582e42d82ff118a22fda77ecb1373997a957"
+        "rows": 577,
+        "sha256": "f6b85c41143ea0f55967f96a37608edd5011b16550553cac6362c88be8a9d71f"
       },
       "RequirementArguments": {
-        "rows": 694,
-        "sha256": "9864f9f7c365926caecd378dedf119c54a61302d82cfb2edda741524cc60bc6c"
+        "rows": 733,
+        "sha256": "ffce336903335002a848b542f68c4d72d74f2fe38271c4d39be1e5c6f49b2072"
       },
       "RequirementSetRequirements": {
-        "rows": 581,
-        "sha256": "d919653817258905a0d3ff29bf9f7394d807dd706ff230af750ec6b160a67e6f"
+        "rows": 618,
+        "sha256": "f669373e4f9a1e6833f055374059122b23d832344a5a181ac9fe4030ed34b0eb"
       },
       "RequirementSets": {
-        "rows": 342,
-        "sha256": "afd8d9cb0af8634f743f56933c3833481a06e5d92804fa8efaca76f93572dec5"
+        "rows": 357,
+        "sha256": "4fea5e23dcf1bb46011eedfcc321bb1e5127afb5c510cdffbc6c023c90bfeb56"
       },
       "Requirements": {
-        "rows": 368,
-        "sha256": "1d4d057342e77190f42877aa68e87b46a7b67c185e5f075f91bc6281abfef91d"
+        "rows": 386,
+        "sha256": "64711b55f348b82e856f012d53248813e2c25c50efc4ee8fb8bb47a5eda7264b"
       }
     },
     "1:0:0:1": {
       "BuildingModifiers": {
-        "rows": 94,
-        "sha256": "8e1040b8878748a396b349c2d8c189cbaab6eb429793f159625284206455a0f0"
+        "rows": 107,
+        "sha256": "f140a006d75947492a036d732ccb2112f8416a5a3ea3d12865be7c459354293c"
       },
       "CSC_BuildingTransactionBindings": {
         "rows": 27,
@@ -1000,58 +1000,58 @@
         "sha256": "bdbdf9a6c87b0b6f6dfca88c0f4816ce4e644ea44bd6942c1c60f5cafa8da092"
       },
       "CSC_TradeRouteChannelFacts": {
-        "rows": 6,
-        "sha256": "620bcc7d07e6f3064e22195c8924ecab23acf2bb7d609507b1048d499e9e8e96"
+        "rows": 7,
+        "sha256": "b08b2faa8ac96220d2ab43ad9a358763540cb71d82ea4d2bf542be7548cc2c61"
       },
       "CSC_TradeRouteChannels": {
-        "rows": 6,
-        "sha256": "e7e2b8fd7ee706acda7686c1bb7f773e62ea76f64f0943bedc33cb9f0b0538da"
+        "rows": 7,
+        "sha256": "e7e09c3a4f3ac1dff0ae3db8fe461c7ff29e76e2748d316130921c69d60fd89d"
       },
       "CSC_TradeRoutePayoutBindings": {
-        "rows": 22,
-        "sha256": "753aa887688e4913ea3ef56aac5a0cb3e5acd752b7b33c41aa5a28289e557b5b"
+        "rows": 25,
+        "sha256": "bfd5d46ae10ee7b5b2434293001d0e6c9855000e294ad6cfeac5554dabbb22c7"
       },
       "CSC_TradeRoutePayouts": {
-        "rows": 110,
-        "sha256": "8a2d0d9498163f47f0d00f403115f20a4a04569d95899e7d4ca0ea0dbdc84681"
+        "rows": 125,
+        "sha256": "1807a6e9a8ccce53bfea76bc59e4be4b8d3674a6d6e51b201e74a49c1115a008"
       },
       "CSC_TradeRouteSupplyRequirements": {
-        "rows": 8,
-        "sha256": "5800c588238f919a96a5b7eff07fef62703b795eca379e876205393357d80838"
+        "rows": 9,
+        "sha256": "7d04467a8db021c488631721b0129600a7cc26bf1f5d2abf71f4411293fae8cf"
       },
       "DistrictModifiers": {
-        "rows": 417,
-        "sha256": "3c1b3de81f7e3f7d71ec7099e18e512123884d40cfb66d1849d4be3d3c807815"
+        "rows": 432,
+        "sha256": "3ffa07ea9ac5cbfc88868683838a7c930102fc6287276eead9b4246d5957f4d0"
       },
       "ModifierArguments": {
-        "rows": 1299,
-        "sha256": "753d788afc1f6723ec3ad50f0199d518d62e9f77e58fd60276868a01fb230fc1"
+        "rows": 1365,
+        "sha256": "60f23d4bdc8b589cacf26e307ad8c41ba47f3a2694660af9d5448fdbc5ec1e67"
       },
       "Modifiers": {
-        "rows": 549,
-        "sha256": "be37caa9332947fa8a2437ec211e582e42d82ff118a22fda77ecb1373997a957"
+        "rows": 577,
+        "sha256": "f6b85c41143ea0f55967f96a37608edd5011b16550553cac6362c88be8a9d71f"
       },
       "RequirementArguments": {
-        "rows": 694,
-        "sha256": "9864f9f7c365926caecd378dedf119c54a61302d82cfb2edda741524cc60bc6c"
+        "rows": 733,
+        "sha256": "ffce336903335002a848b542f68c4d72d74f2fe38271c4d39be1e5c6f49b2072"
       },
       "RequirementSetRequirements": {
-        "rows": 581,
-        "sha256": "d919653817258905a0d3ff29bf9f7394d807dd706ff230af750ec6b160a67e6f"
+        "rows": 618,
+        "sha256": "f669373e4f9a1e6833f055374059122b23d832344a5a181ac9fe4030ed34b0eb"
       },
       "RequirementSets": {
-        "rows": 342,
-        "sha256": "afd8d9cb0af8634f743f56933c3833481a06e5d92804fa8efaca76f93572dec5"
+        "rows": 357,
+        "sha256": "4fea5e23dcf1bb46011eedfcc321bb1e5127afb5c510cdffbc6c023c90bfeb56"
       },
       "Requirements": {
-        "rows": 368,
-        "sha256": "1d4d057342e77190f42877aa68e87b46a7b67c185e5f075f91bc6281abfef91d"
+        "rows": 386,
+        "sha256": "64711b55f348b82e856f012d53248813e2c25c50efc4ee8fb8bb47a5eda7264b"
       }
     },
     "1:0:1:0": {
       "BuildingModifiers": {
-        "rows": 108,
-        "sha256": "0391653c718ffa7a4d4f5e68cf6534d6b3e6d2ab750276224a417bc074542163"
+        "rows": 121,
+        "sha256": "d9c8191d29808d9593a3633ae67da715a9eae98eeb8b8ae01df86221ff5adcab"
       },
       "CSC_BuildingTransactionBindings": {
         "rows": 27,
@@ -1102,58 +1102,58 @@
         "sha256": "bdbdf9a6c87b0b6f6dfca88c0f4816ce4e644ea44bd6942c1c60f5cafa8da092"
       },
       "CSC_TradeRouteChannelFacts": {
-        "rows": 6,
-        "sha256": "620bcc7d07e6f3064e22195c8924ecab23acf2bb7d609507b1048d499e9e8e96"
+        "rows": 7,
+        "sha256": "b08b2faa8ac96220d2ab43ad9a358763540cb71d82ea4d2bf542be7548cc2c61"
       },
       "CSC_TradeRouteChannels": {
-        "rows": 6,
-        "sha256": "e7e2b8fd7ee706acda7686c1bb7f773e62ea76f64f0943bedc33cb9f0b0538da"
+        "rows": 7,
+        "sha256": "e7e09c3a4f3ac1dff0ae3db8fe461c7ff29e76e2748d316130921c69d60fd89d"
       },
       "CSC_TradeRoutePayoutBindings": {
-        "rows": 22,
-        "sha256": "753aa887688e4913ea3ef56aac5a0cb3e5acd752b7b33c41aa5a28289e557b5b"
+        "rows": 25,
+        "sha256": "bfd5d46ae10ee7b5b2434293001d0e6c9855000e294ad6cfeac5554dabbb22c7"
       },
       "CSC_TradeRoutePayouts": {
-        "rows": 110,
-        "sha256": "8a2d0d9498163f47f0d00f403115f20a4a04569d95899e7d4ca0ea0dbdc84681"
+        "rows": 125,
+        "sha256": "1807a6e9a8ccce53bfea76bc59e4be4b8d3674a6d6e51b201e74a49c1115a008"
       },
       "CSC_TradeRouteSupplyRequirements": {
-        "rows": 8,
-        "sha256": "5800c588238f919a96a5b7eff07fef62703b795eca379e876205393357d80838"
+        "rows": 9,
+        "sha256": "7d04467a8db021c488631721b0129600a7cc26bf1f5d2abf71f4411293fae8cf"
       },
       "DistrictModifiers": {
-        "rows": 417,
-        "sha256": "3c1b3de81f7e3f7d71ec7099e18e512123884d40cfb66d1849d4be3d3c807815"
+        "rows": 432,
+        "sha256": "3ffa07ea9ac5cbfc88868683838a7c930102fc6287276eead9b4246d5957f4d0"
       },
       "ModifierArguments": {
-        "rows": 1371,
-        "sha256": "389b11bf532b3fdf1f6c035adc1bdb6d0225ce927214cad4b629069faab21d24"
+        "rows": 1437,
+        "sha256": "2069c5d91b218b82a24c4308c63a07325281bf9dceb2a7689423e0dcb669c23d"
       },
       "Modifiers": {
-        "rows": 593,
-        "sha256": "8262a73b528243a8dccaafa80b17b0b837abd016da32755009f21e6c3f2e6a52"
+        "rows": 621,
+        "sha256": "e364a065ee4bb5947258164664a5c4822e92a06dc7dcba933c088500144b5ed2"
       },
       "RequirementArguments": {
-        "rows": 698,
-        "sha256": "da9526e80db04e2cacb85782e784b1b7c6e3cccb95b05292f363b638ce327eb0"
+        "rows": 737,
+        "sha256": "466749142c48a59968ca0e27456b5660484ae21ec498f55e7609baff830cabdf"
       },
       "RequirementSetRequirements": {
-        "rows": 605,
-        "sha256": "10f920edc001d65dbc5d36880603707fd6508a618e0788e448cf9ea4662f0f46"
+        "rows": 642,
+        "sha256": "2cd67514cb129468b609c556a7f060a8fa6ca034a1e6fe3d3d0bc2a8f3d83ff0"
       },
       "RequirementSets": {
-        "rows": 350,
-        "sha256": "5a5dceca347aa7171b475f1219ab0959ca192f3b5e9175190ae3efd5e8a29383"
+        "rows": 365,
+        "sha256": "8c87291f48979ba0a0fa062be8754f238204f9a0f34738968ea9ca505141cf0b"
       },
       "Requirements": {
-        "rows": 372,
-        "sha256": "c257524b0b72954b132e3eaa3df82875d7c0b96dd026e9e17df255d259eaa591"
+        "rows": 390,
+        "sha256": "fa30573edb2f3cb7fb469d7eb3a3b6c2fa23b63557b9a4701d781928de8843b7"
       }
     },
     "1:0:1:1": {
       "BuildingModifiers": {
-        "rows": 114,
-        "sha256": "93667b1e4be85d0898d5b0b174d740e7f1d6ec999a644b4438bb17fa0fd4b64b"
+        "rows": 127,
+        "sha256": "d1b59715741419d7fc8aaa4dfe90398365b3b6aab509217d3b7d9c4bc6afb33c"
       },
       "CSC_BuildingTransactionBindings": {
         "rows": 27,
@@ -1204,58 +1204,58 @@
         "sha256": "bdbdf9a6c87b0b6f6dfca88c0f4816ce4e644ea44bd6942c1c60f5cafa8da092"
       },
       "CSC_TradeRouteChannelFacts": {
-        "rows": 6,
-        "sha256": "620bcc7d07e6f3064e22195c8924ecab23acf2bb7d609507b1048d499e9e8e96"
+        "rows": 7,
+        "sha256": "b08b2faa8ac96220d2ab43ad9a358763540cb71d82ea4d2bf542be7548cc2c61"
       },
       "CSC_TradeRouteChannels": {
-        "rows": 6,
-        "sha256": "e7e2b8fd7ee706acda7686c1bb7f773e62ea76f64f0943bedc33cb9f0b0538da"
+        "rows": 7,
+        "sha256": "e7e09c3a4f3ac1dff0ae3db8fe461c7ff29e76e2748d316130921c69d60fd89d"
       },
       "CSC_TradeRoutePayoutBindings": {
-        "rows": 22,
-        "sha256": "753aa887688e4913ea3ef56aac5a0cb3e5acd752b7b33c41aa5a28289e557b5b"
+        "rows": 25,
+        "sha256": "bfd5d46ae10ee7b5b2434293001d0e6c9855000e294ad6cfeac5554dabbb22c7"
       },
       "CSC_TradeRoutePayouts": {
-        "rows": 110,
-        "sha256": "8a2d0d9498163f47f0d00f403115f20a4a04569d95899e7d4ca0ea0dbdc84681"
+        "rows": 125,
+        "sha256": "1807a6e9a8ccce53bfea76bc59e4be4b8d3674a6d6e51b201e74a49c1115a008"
       },
       "CSC_TradeRouteSupplyRequirements": {
-        "rows": 8,
-        "sha256": "5800c588238f919a96a5b7eff07fef62703b795eca379e876205393357d80838"
+        "rows": 9,
+        "sha256": "7d04467a8db021c488631721b0129600a7cc26bf1f5d2abf71f4411293fae8cf"
       },
       "DistrictModifiers": {
-        "rows": 417,
-        "sha256": "3c1b3de81f7e3f7d71ec7099e18e512123884d40cfb66d1849d4be3d3c807815"
+        "rows": 432,
+        "sha256": "3ffa07ea9ac5cbfc88868683838a7c930102fc6287276eead9b4246d5957f4d0"
       },
       "ModifierArguments": {
-        "rows": 1371,
-        "sha256": "389b11bf532b3fdf1f6c035adc1bdb6d0225ce927214cad4b629069faab21d24"
+        "rows": 1437,
+        "sha256": "2069c5d91b218b82a24c4308c63a07325281bf9dceb2a7689423e0dcb669c23d"
       },
       "Modifiers": {
-        "rows": 593,
-        "sha256": "8262a73b528243a8dccaafa80b17b0b837abd016da32755009f21e6c3f2e6a52"
+        "rows": 621,
+        "sha256": "e364a065ee4bb5947258164664a5c4822e92a06dc7dcba933c088500144b5ed2"
       },
       "RequirementArguments": {
-        "rows": 698,
-        "sha256": "da9526e80db04e2cacb85782e784b1b7c6e3cccb95b05292f363b638ce327eb0"
+        "rows": 737,
+        "sha256": "466749142c48a59968ca0e27456b5660484ae21ec498f55e7609baff830cabdf"
       },
       "RequirementSetRequirements": {
-        "rows": 605,
-        "sha256": "10f920edc001d65dbc5d36880603707fd6508a618e0788e448cf9ea4662f0f46"
+        "rows": 642,
+        "sha256": "2cd67514cb129468b609c556a7f060a8fa6ca034a1e6fe3d3d0bc2a8f3d83ff0"
       },
       "RequirementSets": {
-        "rows": 350,
-        "sha256": "5a5dceca347aa7171b475f1219ab0959ca192f3b5e9175190ae3efd5e8a29383"
+        "rows": 365,
+        "sha256": "8c87291f48979ba0a0fa062be8754f238204f9a0f34738968ea9ca505141cf0b"
       },
       "Requirements": {
-        "rows": 372,
-        "sha256": "c257524b0b72954b132e3eaa3df82875d7c0b96dd026e9e17df255d259eaa591"
+        "rows": 390,
+        "sha256": "fa30573edb2f3cb7fb469d7eb3a3b6c2fa23b63557b9a4701d781928de8843b7"
       }
     },
     "1:1:0:0": {
       "BuildingModifiers": {
-        "rows": 91,
-        "sha256": "4aefadd876ed152d3083bdec39f63e86660c6bcada76aace177e7b7466f8d515"
+        "rows": 104,
+        "sha256": "387d11658e36025a64306318b3772395e1152d5122047373f291de1e08813361"
       },
       "CSC_BuildingTransactionBindings": {
         "rows": 30,
@@ -1306,58 +1306,58 @@
         "sha256": "bdbdf9a6c87b0b6f6dfca88c0f4816ce4e644ea44bd6942c1c60f5cafa8da092"
       },
       "CSC_TradeRouteChannelFacts": {
-        "rows": 6,
-        "sha256": "620bcc7d07e6f3064e22195c8924ecab23acf2bb7d609507b1048d499e9e8e96"
+        "rows": 7,
+        "sha256": "b08b2faa8ac96220d2ab43ad9a358763540cb71d82ea4d2bf542be7548cc2c61"
       },
       "CSC_TradeRouteChannels": {
-        "rows": 6,
-        "sha256": "e7e2b8fd7ee706acda7686c1bb7f773e62ea76f64f0943bedc33cb9f0b0538da"
+        "rows": 7,
+        "sha256": "e7e09c3a4f3ac1dff0ae3db8fe461c7ff29e76e2748d316130921c69d60fd89d"
       },
       "CSC_TradeRoutePayoutBindings": {
-        "rows": 22,
-        "sha256": "753aa887688e4913ea3ef56aac5a0cb3e5acd752b7b33c41aa5a28289e557b5b"
+        "rows": 25,
+        "sha256": "bfd5d46ae10ee7b5b2434293001d0e6c9855000e294ad6cfeac5554dabbb22c7"
       },
       "CSC_TradeRoutePayouts": {
-        "rows": 110,
-        "sha256": "8a2d0d9498163f47f0d00f403115f20a4a04569d95899e7d4ca0ea0dbdc84681"
+        "rows": 125,
+        "sha256": "1807a6e9a8ccce53bfea76bc59e4be4b8d3674a6d6e51b201e74a49c1115a008"
       },
       "CSC_TradeRouteSupplyRequirements": {
-        "rows": 8,
-        "sha256": "5800c588238f919a96a5b7eff07fef62703b795eca379e876205393357d80838"
+        "rows": 9,
+        "sha256": "7d04467a8db021c488631721b0129600a7cc26bf1f5d2abf71f4411293fae8cf"
       },
       "DistrictModifiers": {
-        "rows": 437,
-        "sha256": "946756bf350c59a76e8ef3ea91d5b44b8d0f0dcbf26a4a6b89f8af1578c9195c"
+        "rows": 452,
+        "sha256": "2d905ddc8ff612d7fddb2c1da56d7a07891d26731a6b0a186fa2e1cb89e75cba"
       },
       "ModifierArguments": {
-        "rows": 1369,
-        "sha256": "653a771f75a8023202de1aaaeffc2ac4dbee8aa511745d46195dd27e4f4cd641"
+        "rows": 1435,
+        "sha256": "4795294ea40137686bb7924051602aee9222a436326c6ff1c03d3c8ee3a3dba3"
       },
       "Modifiers": {
-        "rows": 576,
-        "sha256": "37704bd07a7b4484b2997367c8a72fb5f567f6addd9329e33c7fbc722ad1b6d2"
+        "rows": 604,
+        "sha256": "99d639ca3b25f5c56ee4c527008792d927e9e22c2cac67e15a8eff1c37e7ff97"
       },
       "RequirementArguments": {
-        "rows": 740,
-        "sha256": "8ef1d740a3f9e4401049d93c42dd6fb42c4ee0c7efe02ac903ec885d1a5995a5"
+        "rows": 779,
+        "sha256": "3b744c80a8a84c1b9c8d8382a40cfa0c10c062d05f60383b923fe1e370bc804d"
       },
       "RequirementSetRequirements": {
-        "rows": 627,
-        "sha256": "5b720c8d6aa94d52eaa1a09468aaf5afe94fa9beae785913887511654b45631a"
+        "rows": 664,
+        "sha256": "794094b8e057fd2f8ef8b106de2af372970c503d6c62c87bc793df403a80a493"
       },
       "RequirementSets": {
-        "rows": 364,
-        "sha256": "e75c8323c3226a9e3280f1c070c485937d31b5784d883d722911f2919347df85"
+        "rows": 379,
+        "sha256": "82229b6529acd4b3f0a3b8323dde8b26acf6453639626d5ed867b94651eb1cd6"
       },
       "Requirements": {
-        "rows": 392,
-        "sha256": "875c21b8cc673ebb2816ba3ac69396a1375a2080eb9a93479e6377a7a01d511b"
+        "rows": 410,
+        "sha256": "adfeb6dbe277739cdf2a3d8ddd7236c583ffde7420aff46c52816d5faf7aa1ad"
       }
     },
     "1:1:0:1": {
       "BuildingModifiers": {
-        "rows": 97,
-        "sha256": "3c1f1ebf529741f3fff6f1546b7a633bdbdca1d8836ce5de294f592e3eeb1015"
+        "rows": 110,
+        "sha256": "751ff2989051657a86168cc127ec36b9bdeb35c0d31753de075fef807801a7d5"
       },
       "CSC_BuildingTransactionBindings": {
         "rows": 30,
@@ -1408,58 +1408,58 @@
         "sha256": "bdbdf9a6c87b0b6f6dfca88c0f4816ce4e644ea44bd6942c1c60f5cafa8da092"
       },
       "CSC_TradeRouteChannelFacts": {
-        "rows": 6,
-        "sha256": "620bcc7d07e6f3064e22195c8924ecab23acf2bb7d609507b1048d499e9e8e96"
+        "rows": 7,
+        "sha256": "b08b2faa8ac96220d2ab43ad9a358763540cb71d82ea4d2bf542be7548cc2c61"
       },
       "CSC_TradeRouteChannels": {
-        "rows": 6,
-        "sha256": "e7e2b8fd7ee706acda7686c1bb7f773e62ea76f64f0943bedc33cb9f0b0538da"
+        "rows": 7,
+        "sha256": "e7e09c3a4f3ac1dff0ae3db8fe461c7ff29e76e2748d316130921c69d60fd89d"
       },
       "CSC_TradeRoutePayoutBindings": {
-        "rows": 22,
-        "sha256": "753aa887688e4913ea3ef56aac5a0cb3e5acd752b7b33c41aa5a28289e557b5b"
+        "rows": 25,
+        "sha256": "bfd5d46ae10ee7b5b2434293001d0e6c9855000e294ad6cfeac5554dabbb22c7"
       },
       "CSC_TradeRoutePayouts": {
-        "rows": 110,
-        "sha256": "8a2d0d9498163f47f0d00f403115f20a4a04569d95899e7d4ca0ea0dbdc84681"
+        "rows": 125,
+        "sha256": "1807a6e9a8ccce53bfea76bc59e4be4b8d3674a6d6e51b201e74a49c1115a008"
       },
       "CSC_TradeRouteSupplyRequirements": {
-        "rows": 8,
-        "sha256": "5800c588238f919a96a5b7eff07fef62703b795eca379e876205393357d80838"
+        "rows": 9,
+        "sha256": "7d04467a8db021c488631721b0129600a7cc26bf1f5d2abf71f4411293fae8cf"
       },
       "DistrictModifiers": {
-        "rows": 437,
-        "sha256": "946756bf350c59a76e8ef3ea91d5b44b8d0f0dcbf26a4a6b89f8af1578c9195c"
+        "rows": 452,
+        "sha256": "2d905ddc8ff612d7fddb2c1da56d7a07891d26731a6b0a186fa2e1cb89e75cba"
       },
       "ModifierArguments": {
-        "rows": 1369,
-        "sha256": "653a771f75a8023202de1aaaeffc2ac4dbee8aa511745d46195dd27e4f4cd641"
+        "rows": 1435,
+        "sha256": "4795294ea40137686bb7924051602aee9222a436326c6ff1c03d3c8ee3a3dba3"
       },
       "Modifiers": {
-        "rows": 576,
-        "sha256": "37704bd07a7b4484b2997367c8a72fb5f567f6addd9329e33c7fbc722ad1b6d2"
+        "rows": 604,
+        "sha256": "99d639ca3b25f5c56ee4c527008792d927e9e22c2cac67e15a8eff1c37e7ff97"
       },
       "RequirementArguments": {
-        "rows": 740,
-        "sha256": "8ef1d740a3f9e4401049d93c42dd6fb42c4ee0c7efe02ac903ec885d1a5995a5"
+        "rows": 779,
+        "sha256": "3b744c80a8a84c1b9c8d8382a40cfa0c10c062d05f60383b923fe1e370bc804d"
       },
       "RequirementSetRequirements": {
-        "rows": 627,
-        "sha256": "5b720c8d6aa94d52eaa1a09468aaf5afe94fa9beae785913887511654b45631a"
+        "rows": 664,
+        "sha256": "794094b8e057fd2f8ef8b106de2af372970c503d6c62c87bc793df403a80a493"
       },
       "RequirementSets": {
-        "rows": 364,
-        "sha256": "e75c8323c3226a9e3280f1c070c485937d31b5784d883d722911f2919347df85"
+        "rows": 379,
+        "sha256": "82229b6529acd4b3f0a3b8323dde8b26acf6453639626d5ed867b94651eb1cd6"
       },
       "Requirements": {
-        "rows": 392,
-        "sha256": "875c21b8cc673ebb2816ba3ac69396a1375a2080eb9a93479e6377a7a01d511b"
+        "rows": 410,
+        "sha256": "adfeb6dbe277739cdf2a3d8ddd7236c583ffde7420aff46c52816d5faf7aa1ad"
       }
     },
     "1:1:1:0": {
       "BuildingModifiers": {
-        "rows": 111,
-        "sha256": "5038350a575520557700256fb51155b377a3909a1d601c60c9ce3b296470af84"
+        "rows": 124,
+        "sha256": "f4ab9268c1ff5788799af383e8441deb36369dc08e30c7113615d56939026381"
       },
       "CSC_BuildingTransactionBindings": {
         "rows": 30,
@@ -1510,58 +1510,58 @@
         "sha256": "bdbdf9a6c87b0b6f6dfca88c0f4816ce4e644ea44bd6942c1c60f5cafa8da092"
       },
       "CSC_TradeRouteChannelFacts": {
-        "rows": 6,
-        "sha256": "620bcc7d07e6f3064e22195c8924ecab23acf2bb7d609507b1048d499e9e8e96"
+        "rows": 7,
+        "sha256": "b08b2faa8ac96220d2ab43ad9a358763540cb71d82ea4d2bf542be7548cc2c61"
       },
       "CSC_TradeRouteChannels": {
-        "rows": 6,
-        "sha256": "e7e2b8fd7ee706acda7686c1bb7f773e62ea76f64f0943bedc33cb9f0b0538da"
+        "rows": 7,
+        "sha256": "e7e09c3a4f3ac1dff0ae3db8fe461c7ff29e76e2748d316130921c69d60fd89d"
       },
       "CSC_TradeRoutePayoutBindings": {
-        "rows": 22,
-        "sha256": "753aa887688e4913ea3ef56aac5a0cb3e5acd752b7b33c41aa5a28289e557b5b"
+        "rows": 25,
+        "sha256": "bfd5d46ae10ee7b5b2434293001d0e6c9855000e294ad6cfeac5554dabbb22c7"
       },
       "CSC_TradeRoutePayouts": {
-        "rows": 110,
-        "sha256": "8a2d0d9498163f47f0d00f403115f20a4a04569d95899e7d4ca0ea0dbdc84681"
+        "rows": 125,
+        "sha256": "1807a6e9a8ccce53bfea76bc59e4be4b8d3674a6d6e51b201e74a49c1115a008"
       },
       "CSC_TradeRouteSupplyRequirements": {
-        "rows": 8,
-        "sha256": "5800c588238f919a96a5b7eff07fef62703b795eca379e876205393357d80838"
+        "rows": 9,
+        "sha256": "7d04467a8db021c488631721b0129600a7cc26bf1f5d2abf71f4411293fae8cf"
       },
       "DistrictModifiers": {
-        "rows": 437,
-        "sha256": "946756bf350c59a76e8ef3ea91d5b44b8d0f0dcbf26a4a6b89f8af1578c9195c"
+        "rows": 452,
+        "sha256": "2d905ddc8ff612d7fddb2c1da56d7a07891d26731a6b0a186fa2e1cb89e75cba"
       },
       "ModifierArguments": {
-        "rows": 1441,
-        "sha256": "c2b14300795aadffff0752af837c7a396c7403f6c01b840e4b024e821aa838db"
+        "rows": 1507,
+        "sha256": "e090338f8e38a585150adf0a6e53a212bc6cd9f7d5dd42406e12dbeef04864c9"
       },
       "Modifiers": {
-        "rows": 620,
-        "sha256": "3228801ddc266177fe9f12632f8f554fcc0b36dd3c61080324a8eb9a066ff3b7"
+        "rows": 648,
+        "sha256": "ddb3e4003c132b6450ba8e520b0092414c1106e9d8900d7c6f1803ee5df0589e"
       },
       "RequirementArguments": {
-        "rows": 744,
-        "sha256": "8f77162c3db65f476a21cff41497aade0fb829c39e23bbd4608ef41e24a7fc9a"
+        "rows": 783,
+        "sha256": "3efa32a31e4f6d777858e72b58aaf1cffddc5c40bb7e8d914ba26d98f185c8ac"
       },
       "RequirementSetRequirements": {
-        "rows": 651,
-        "sha256": "9376f4e84cb2b6ba4b6dd0023d9902d2620c875ca17f9ba97542840dc21c0e26"
+        "rows": 688,
+        "sha256": "7b4ad14f6b0c4574bbd69dbb74d25b9b5839d8df91387ee727cfb26c0131e571"
       },
       "RequirementSets": {
-        "rows": 372,
-        "sha256": "53eff0fe00687280894bcc72aa74287f7443cdd01c46cc05b1e94813bdda4c20"
+        "rows": 387,
+        "sha256": "4d7d70395adda28a0a59faf1f13ea16dcfe38d0b9f5206672981ed0b95097c02"
       },
       "Requirements": {
-        "rows": 396,
-        "sha256": "4dec7ba263b2c1b52d899aa78486ac556796b0a5a943ebb746558a48c800fdc6"
+        "rows": 414,
+        "sha256": "678ecc68a06bd0fdfb446406eb80d7be148a21ea6197bda93968718a013f9fa7"
       }
     },
     "1:1:1:1": {
       "BuildingModifiers": {
-        "rows": 117,
-        "sha256": "544c41afdbf67445a0adef5ab989e55e51abcdc961cd7aa8a4bf26f988c82dd9"
+        "rows": 130,
+        "sha256": "caaf3d12f185c23442c39e33449d299098a4196fd955945c87de4c7689111756"
       },
       "CSC_BuildingTransactionBindings": {
         "rows": 30,
@@ -1612,52 +1612,52 @@
         "sha256": "bdbdf9a6c87b0b6f6dfca88c0f4816ce4e644ea44bd6942c1c60f5cafa8da092"
       },
       "CSC_TradeRouteChannelFacts": {
-        "rows": 6,
-        "sha256": "620bcc7d07e6f3064e22195c8924ecab23acf2bb7d609507b1048d499e9e8e96"
+        "rows": 7,
+        "sha256": "b08b2faa8ac96220d2ab43ad9a358763540cb71d82ea4d2bf542be7548cc2c61"
       },
       "CSC_TradeRouteChannels": {
-        "rows": 6,
-        "sha256": "e7e2b8fd7ee706acda7686c1bb7f773e62ea76f64f0943bedc33cb9f0b0538da"
+        "rows": 7,
+        "sha256": "e7e09c3a4f3ac1dff0ae3db8fe461c7ff29e76e2748d316130921c69d60fd89d"
       },
       "CSC_TradeRoutePayoutBindings": {
-        "rows": 22,
-        "sha256": "753aa887688e4913ea3ef56aac5a0cb3e5acd752b7b33c41aa5a28289e557b5b"
+        "rows": 25,
+        "sha256": "bfd5d46ae10ee7b5b2434293001d0e6c9855000e294ad6cfeac5554dabbb22c7"
       },
       "CSC_TradeRoutePayouts": {
-        "rows": 110,
-        "sha256": "8a2d0d9498163f47f0d00f403115f20a4a04569d95899e7d4ca0ea0dbdc84681"
+        "rows": 125,
+        "sha256": "1807a6e9a8ccce53bfea76bc59e4be4b8d3674a6d6e51b201e74a49c1115a008"
       },
       "CSC_TradeRouteSupplyRequirements": {
-        "rows": 8,
-        "sha256": "5800c588238f919a96a5b7eff07fef62703b795eca379e876205393357d80838"
+        "rows": 9,
+        "sha256": "7d04467a8db021c488631721b0129600a7cc26bf1f5d2abf71f4411293fae8cf"
       },
       "DistrictModifiers": {
-        "rows": 437,
-        "sha256": "946756bf350c59a76e8ef3ea91d5b44b8d0f0dcbf26a4a6b89f8af1578c9195c"
+        "rows": 452,
+        "sha256": "2d905ddc8ff612d7fddb2c1da56d7a07891d26731a6b0a186fa2e1cb89e75cba"
       },
       "ModifierArguments": {
-        "rows": 1441,
-        "sha256": "c2b14300795aadffff0752af837c7a396c7403f6c01b840e4b024e821aa838db"
+        "rows": 1507,
+        "sha256": "e090338f8e38a585150adf0a6e53a212bc6cd9f7d5dd42406e12dbeef04864c9"
       },
       "Modifiers": {
-        "rows": 620,
-        "sha256": "3228801ddc266177fe9f12632f8f554fcc0b36dd3c61080324a8eb9a066ff3b7"
+        "rows": 648,
+        "sha256": "ddb3e4003c132b6450ba8e520b0092414c1106e9d8900d7c6f1803ee5df0589e"
       },
       "RequirementArguments": {
-        "rows": 744,
-        "sha256": "8f77162c3db65f476a21cff41497aade0fb829c39e23bbd4608ef41e24a7fc9a"
+        "rows": 783,
+        "sha256": "3efa32a31e4f6d777858e72b58aaf1cffddc5c40bb7e8d914ba26d98f185c8ac"
       },
       "RequirementSetRequirements": {
-        "rows": 651,
-        "sha256": "9376f4e84cb2b6ba4b6dd0023d9902d2620c875ca17f9ba97542840dc21c0e26"
+        "rows": 688,
+        "sha256": "7b4ad14f6b0c4574bbd69dbb74d25b9b5839d8df91387ee727cfb26c0131e571"
       },
       "RequirementSets": {
-        "rows": 372,
-        "sha256": "53eff0fe00687280894bcc72aa74287f7443cdd01c46cc05b1e94813bdda4c20"
+        "rows": 387,
+        "sha256": "4d7d70395adda28a0a59faf1f13ea16dcfe38d0b9f5206672981ed0b95097c02"
       },
       "Requirements": {
-        "rows": 396,
-        "sha256": "4dec7ba263b2c1b52d899aa78486ac556796b0a5a943ebb746558a48c800fdc6"
+        "rows": 414,
+        "sha256": "678ecc68a06bd0fdfb446406eb80d7be148a21ea6197bda93968718a013f9fa7"
       }
     }
   }

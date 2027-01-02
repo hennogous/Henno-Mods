@@ -31,7 +31,7 @@ Look for brighter roofs on the buildings **supplying** a Service. Open **City De
 
 ### Trade routes
 
-A Trader from Salvador da Bahia can buy from both the Bakery and the Café in Porto Alegre. Compare the two buildings in **City Details** before and after the Trader arrives. Each gains 1 Production and 1 Gold. The Food and Amenities go back to Salvador da Bahia. With an active Storekeeper, look for a third sale at the Mill. Flour raises the total delivered to 3 Food and 2 Amenities.
+A Trader from Salvador da Bahia can buy from both the Bakery and the Café in Porto Alegre. Compare the two buildings in **City Details** before and after the Trader arrives. Each gains 1 Production and 1 Gold. The Food and Amenities go back to Salvador da Bahia. With Magnus established in Porto Alegre and promoted to Wholesale Trade, look for a third sale at the supplied Mill. Flour raises the total delivered to 3 Food and 2 Amenities.
 
 <!-- gallery: exports -->
 

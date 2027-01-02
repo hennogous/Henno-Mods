@@ -145,13 +145,14 @@ Procures various Base Materials from stage 1 suppliers and processes those into 
 
 * Stage 2 buildings sell intermediary goods to local producers and adjacent customers. A Water Mill or Wind Mill can supply only one Granary.
    * +1 Production and +1 Gold from the local stage 3 and stage 4 buildings, providing +1 of the Quarter's main yield to each in return.
-      * Magnus’s [[design/gameplay-integrations#governor-promotions|Division of Labour]] adds 2 Production to the stage 2 building for each of these sales.
    * +1 Production and +1 Gold from each adjacent customer building, and +1 of the customer's designated yield in return.
       * At the required technology or civic, a customer adjacent to a supplied stage 2 building establishes a Service.
       * The Service grants its benefit and adds one Citizen slot unless the host is the City Center.
       * The Service also provides +1 Great Person point per turn of the relevant type.
 
-A [[quarters/bakers|Storekeeper]] also lets the Mill sell flour to incoming domestic and international Traders from cities without a Bakers’ Quarter. Each sale gives the Mill +1 Production and +1 Gold and the origin city +1 Food. Flour is an intermediary good. It provides no Amenity and does not count towards policies or research objectives for finished goods.
+With Magnus’s [[design/gameplay-integrations#governor-promotions|Wholesale Trade]], each locally supplied stage 2 building can sell intermediary goods to incoming domestic and international Traders from cities without the corresponding Quarter. Each sale gives the seller +1 Production and +1 Gold and the origin city +1 of the Quarter’s main yield. Intermediary goods grant no Amenity and do not count towards policies or research objectives for finished goods.
+
+The [[quarters/bakers|Storekeeper]] gives the Granary +1 Food per Base Materials improvement supplying the Mill, up to +3 Food. The Mill needs at least one adjacent supplier to establish and maintain the Service. Additional suppliers reached through Liang’s Putting-Out System count towards the cap.
 
 <!-- gallery: intermediary -->
 

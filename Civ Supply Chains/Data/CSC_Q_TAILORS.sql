@@ -795,6 +795,17 @@ INSERT INTO CSC_TradeRouteChannels
     )
 VALUES
     (
+        'TAILORS_TEXTILES',
+        'TAILORS',
+        'BUILDING_CSC_TAILORS_TEXTILE_WORKSHOP',
+        'MOD_CSC_TAILORS_TEXTILE_WORKSHOP_SUPPLIED_PROPERTY',
+        1,
+        'ImportTextilesRoute',
+        'ExportTextilesRoute',
+        'CSC_TAILORS_IMPORT_TEXTILES_ROUTE',
+        'CSC_TAILORS_EXPORT_TEXTILES_ROUTE'
+    ),
+    (
         'TAILORS_TAILOR',
         'TAILORS',
         'BUILDING_CSC_TAILORS_TAILOR',
@@ -948,7 +959,9 @@ VALUES  (   'CSC_TAILORS_TEXTILE_WORKSHOP_BASE',   'INPUT_ORDINARY',            
 
 INSERT INTO CSC_TradeRoutePayoutBindings
         (   ChannelId,                 LegKey,                Recipient,       ModifierId   )
-VALUES  (   'TAILORS_TAILOR',          'IMPORT_YIELD',        'ORIGIN',        'MOD_CSC_TAILORS_IMPORT_TAILOR_CULTURE'   ),
+VALUES  (   'TAILORS_TEXTILES',        'IMPORT_YIELD',        'ORIGIN',        'MOD_CSC_TAILORS_TEXTILES_IMPORT_YIELD'   ),
+        (   'TAILORS_TEXTILES',        'EXPORT_PRODUCTION',   'DESTINATION',   'MOD_CSC_TAILORS_TEXTILES_EXPORT_PRODUCTION'   ),
+        (   'TAILORS_TAILOR',          'IMPORT_YIELD',        'ORIGIN',        'MOD_CSC_TAILORS_IMPORT_TAILOR_CULTURE'   ),
         (   'TAILORS_TAILOR',          'IMPORT_AMENITY',      'ORIGIN',        'MOD_CSC_TAILORS_IMPORT_TAILOR_AMENITY'   ),
         (   'TAILORS_TAILOR',          'EXPORT_PRODUCTION',   'DESTINATION',   'MOD_CSC_TAILORS_EXPORT_TAILOR_PRODUCTION'   ),
         (   'TAILORS_FASHION_HOUSE',   'IMPORT_YIELD',        'ORIGIN',        'MOD_CSC_TAILORS_IMPORT_FASHION_HOUSE_CULTURE'   ),

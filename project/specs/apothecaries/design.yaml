@@ -2,7 +2,7 @@ schema_version: 1
 quarter: apothecaries
 status: transcribed
 canonical_source: design/quarters/apothecaries.md
-canonical_source_sha256: 974bc2d55b1638a1ddc0f9301f3d3f24fff4716f7a8f7134f900165a4707345d
+canonical_source_sha256: 89340dd66c472d7073c167d622d8d8476f2509969eda89e1fae48e4326e04c9a
 transcription_rule: 'This file is a machine-readable transcription only. It must not resolve engine questions, select Bakers
   patterns, add replacement support, or reinterpret prose.
 

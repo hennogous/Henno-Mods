@@ -611,7 +611,6 @@ function T.Format(snapshot, key, index)
         Add(specialists, "YIELD_PRODUCTION", workers * 2)
         Add(specialists, "YIELD_GOLD", workers)
     end
-    Add(transactions, "YIELD_PRODUCTION", 2 * (plot:GetProperty("CSC_INTERNAL_SALES") or 0))
     -- Transactions already includes Industrial Schools through its native
     -- building yields. Adding the purchase counts again would double it.
     local maintenance = district.Maintenance or 0

@@ -518,7 +518,7 @@ VALUES  (   'BUILDING_CSC_BAKERS_BAKERY',                  'YIELD_FOOD',      2 
 -- do not restrict an ordinary building sale unless its declaration says so.
 -- Retain the GROWTH identifiers for the existing Service, art properties and probes.
 -- Its Food is separate from the unconditional Mill exchange with the Granary.
--- Stage 2: Storekeeper flour exports; Stage 3: Innkeeper Housing at Markets.
+-- Stage 2: Storekeeper at Granaries; Stage 3: Innkeeper Housing at Markets.
 -- Stage 4: Tourism, a specialist slot and Great Engineer points at supplied venues.
 
 INSERT INTO BuildingModifiers
@@ -820,9 +820,19 @@ VALUES
 --	CSC_TradeRouteChannels
 ----------------------------------------------------------------------------------------------------------------------------
 
+-- One Granary payment per supplier up to three. The first is common
+-- to both ranges. Each additional payment uses exactly one range.
+INSERT INTO BuildingModifiers
+        (   BuildingType,   ModifierId   )
+SELECT ProducerBuildingType, 'MOD_CSC_STOREKEEPER_' || Tier
+FROM CSC_MaterialTransactions CROSS JOIN (
+SELECT 'FIRST' Tier UNION ALL SELECT 'LOCAL_2' UNION ALL SELECT 'LOCAL_3'
+UNION ALL SELECT 'EXTENDED_2' UNION ALL SELECT 'EXTENDED_3'
+)
+WHERE TransactionId IN ('CSC_BAKERS_WATER_MILL_BASE', 'CSC_BAKERS_WIND_MILL_BASE');
+
 -- Name supplied producers and the eligibility properties read by the route
--- scanner. The Mills share the Storekeeper property. Check the actual
--- producer too so one Service never enables both exports.
+-- scanner. Wholesale Trade allows either supplied Mill to export independently of the Granary.
 -- Route payout identities are bound in section 6; the final shared route reader
 -- publishes their effective native amounts after compatibility loading.
 
@@ -843,7 +853,7 @@ VALUES
         'BAKERS_FLOUR_WATER',
         'BAKERS',
         'BUILDING_CSC_BAKERS_WATER_MILL',
-        'MOD_CSC_BAKERS_STAGE_2_PROP',
+        'MOD_CSC_BAKERS_WATER_MILL_SUPPLIED_PROPERTY',
         1,
         'ImportFlourWaterRoute',
         'ExportFlourWaterRoute',
@@ -854,7 +864,7 @@ VALUES
         'BAKERS_FLOUR_WIND',
         'BAKERS',
         'BUILDING_CSC_BAKERS_WIND_MILL',
-        'MOD_CSC_BAKERS_STAGE_2_PROP',
+        'MOD_CSC_BAKERS_WIND_MILL_SUPPLIED_PROPERTY',
         1,
         'ImportFlourWindRoute',
         'ExportFlourWindRoute',
@@ -1082,62 +1092,19 @@ VALUES  (   'CSC_BAKERS_WATER_MILL_BASE',   'INPUT_ORDINARY',               'REQ
         (   'CSC_BAKERS_CAFE_SPEC',         'RETURN_PRODUCTION_ORDINARY',   'REQSET_CSC_BAKERS_ADJ_PLOT_HAS_SPEC',   'REQ_CSC_BAKERS_PLOT_HAS_MATERIAL_SPEC',   'MATERIAL_TAG'   ),
         (   'CSC_BAKERS_CAFE_SPEC',         'RETURN_PRODUCTION_ORDINARY',   'REQSET_CSC_BAKERS_ADJ_PLOT_HAS_SPEC',   'REQ_CSC_PLOT_ADJ_TO_OWNER',               'ADJACENCY'   );
 
--- A Storekeeper sells flour independently of bread and cake. There is
--- one Food at the origin and one Production and one Gold at the Mill.
--- Keep the same five city-center bits as the other Bakers exports.
+-- Wholesale Trade exports flour independently of bread and cake, without an Amenity.
 INSERT INTO CSC_TradeRoutePayoutBindings
-        (   ChannelId,               LegKey,                Recipient,       ModifierId   )
-VALUES  (   'BAKERS_FLOUR_WATER',    'IMPORT_YIELD',        'ORIGIN',        'MOD_CSC_BAKERS_FLOUR_WATER_IMPORT_YIELD'   ),
-        (   'BAKERS_FLOUR_WATER',    'EXPORT_PRODUCTION',   'DESTINATION',   'MOD_CSC_BAKERS_FLOUR_WATER_EXPORT_PRODUCTION'   ),
-        (   'BAKERS_FLOUR_WIND',     'IMPORT_YIELD',        'ORIGIN',        'MOD_CSC_BAKERS_FLOUR_WIND_IMPORT_YIELD'   ),
-        (   'BAKERS_FLOUR_WIND',     'EXPORT_PRODUCTION',   'DESTINATION',   'MOD_CSC_BAKERS_FLOUR_WIND_EXPORT_PRODUCTION'   ),
-        (   'BAKERS_BAKERY',   'IMPORT_YIELD',        'ORIGIN',        'MOD_CSC_BAKERS_IMPORT_CONSUMER_FOOD'   ),
-        (   'BAKERS_BAKERY',   'IMPORT_AMENITY',      'ORIGIN',        'MOD_CSC_BAKERS_IMPORT_CONSUMER_AMENITY'   ),
-        (   'BAKERS_BAKERY',   'EXPORT_PRODUCTION',   'DESTINATION',   'MOD_CSC_BAKERS_EXPORT_BAKERY_PRODUCTION'   ),
-        (   'BAKERS_CAFE',     'IMPORT_YIELD',        'ORIGIN',        'MOD_CSC_BAKERS_IMPORT_SPECIALTY_FOOD'   ),
-        (   'BAKERS_CAFE',     'IMPORT_AMENITY',      'ORIGIN',        'MOD_CSC_BAKERS_IMPORT_SPECIALTY_AMENITY'   ),
-        (   'BAKERS_CAFE',     'EXPORT_PRODUCTION',   'DESTINATION',   'MOD_CSC_BAKERS_EXPORT_CAFE_PRODUCTION'   );
-
-CREATE TEMP TABLE CSC_BakersFlourPayments AS
-SELECT B.ModifierId || CASE WHEN X.Bit = 1 THEN '' ELSE '_BIT_' || X.Bit END AS ModifierId,
-       CASE B.Recipient WHEN 'ORIGIN' THEN C.ImportProperty ELSE C.ExportProperty END || '_BIT_' || X.Bit AS BitProperty,
-       CASE B.LegKey WHEN 'IMPORT_YIELD' THEN 'YIELD_FOOD'
-                     WHEN 'EXPORT_PRODUCTION' THEN 'YIELD_PRODUCTION' END AS YieldType,
-       CASE WHEN B.Recipient = 'DESTINATION' THEN C.ProducerBuildingType END AS BuildingType,
-       X.Bit AS Amount
-FROM CSC_TradeRoutePayoutBindings B
-JOIN CSC_TradeRouteChannels C USING (ChannelId)
-JOIN CSC_TradeRouteCounterBits X ON X.Bit <= C.MaxBit
-WHERE B.ChannelId IN ('BAKERS_FLOUR_WATER', 'BAKERS_FLOUR_WIND');
-
-INSERT INTO Requirements (RequirementId, RequirementType)
-SELECT 'REQ_' || BitProperty, 'REQUIREMENT_PLOT_PROPERTY_MATCHES' FROM CSC_BakersFlourPayments;
-
-INSERT INTO RequirementArguments (RequirementId, Name, Value)
-SELECT 'REQ_' || BitProperty, 'PropertyName', BitProperty FROM CSC_BakersFlourPayments
-UNION ALL
-SELECT 'REQ_' || BitProperty, 'PropertyMinimum', 1 FROM CSC_BakersFlourPayments;
-
-INSERT INTO RequirementSets (RequirementSetId, RequirementSetType)
-SELECT 'REQSET_' || BitProperty, 'REQUIREMENTSET_TEST_ALL' FROM CSC_BakersFlourPayments;
-
-INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId)
-SELECT 'REQSET_' || BitProperty, 'REQ_' || BitProperty FROM CSC_BakersFlourPayments;
-
-INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId)
-SELECT ModifierId, CASE WHEN BuildingType IS NULL THEN 'MODIFIER_SINGLE_CITY_ADJUST_YIELD_CHANGE'
-                        ELSE 'MODIFIER_BUILDING_YIELD_CHANGE' END, 'REQSET_' || BitProperty
-FROM CSC_BakersFlourPayments;
-
-INSERT INTO ModifierArguments (ModifierId, Name, Value)
-SELECT ModifierId, 'YieldType', YieldType FROM CSC_BakersFlourPayments
-UNION ALL SELECT ModifierId, 'Amount', Amount FROM CSC_BakersFlourPayments
-UNION ALL SELECT ModifierId, 'BuildingType', BuildingType FROM CSC_BakersFlourPayments WHERE BuildingType IS NOT NULL;
-
-INSERT INTO DistrictModifiers (DistrictType, ModifierId)
-SELECT 'DISTRICT_CITY_CENTER', ModifierId FROM CSC_BakersFlourPayments;
-
-DROP TABLE CSC_BakersFlourPayments;
+        (   ChannelId,              LegKey,                Recipient,       ModifierId   )
+VALUES  (   'BAKERS_FLOUR_WATER',   'IMPORT_YIELD',        'ORIGIN',        'MOD_CSC_BAKERS_FLOUR_WATER_IMPORT_YIELD'   ),
+        (   'BAKERS_FLOUR_WATER',   'EXPORT_PRODUCTION',   'DESTINATION',   'MOD_CSC_BAKERS_FLOUR_WATER_EXPORT_PRODUCTION'   ),
+        (   'BAKERS_FLOUR_WIND',    'IMPORT_YIELD',        'ORIGIN',        'MOD_CSC_BAKERS_FLOUR_WIND_IMPORT_YIELD'   ),
+        (   'BAKERS_FLOUR_WIND',    'EXPORT_PRODUCTION',   'DESTINATION',   'MOD_CSC_BAKERS_FLOUR_WIND_EXPORT_PRODUCTION'   ),
+        (   'BAKERS_BAKERY',        'IMPORT_YIELD',        'ORIGIN',        'MOD_CSC_BAKERS_IMPORT_CONSUMER_FOOD'   ),
+        (   'BAKERS_BAKERY',        'IMPORT_AMENITY',      'ORIGIN',        'MOD_CSC_BAKERS_IMPORT_CONSUMER_AMENITY'   ),
+        (   'BAKERS_BAKERY',        'EXPORT_PRODUCTION',   'DESTINATION',   'MOD_CSC_BAKERS_EXPORT_BAKERY_PRODUCTION'   ),
+        (   'BAKERS_CAFE',          'IMPORT_YIELD',        'ORIGIN',        'MOD_CSC_BAKERS_IMPORT_SPECIALTY_FOOD'   ),
+        (   'BAKERS_CAFE',          'IMPORT_AMENITY',      'ORIGIN',        'MOD_CSC_BAKERS_IMPORT_SPECIALTY_AMENITY'   ),
+        (   'BAKERS_CAFE',          'EXPORT_PRODUCTION',   'DESTINATION',   'MOD_CSC_BAKERS_EXPORT_CAFE_PRODUCTION'   );
 
 ----------------------------------------------------------------------------------------------------------------------------
 --	LegacyVenueIdentities
@@ -1228,9 +1195,9 @@ INSERT OR IGNORE INTO Modifiers
 VALUES  (   'MOD_CSC_BAKERS_RIVER_ACCESS_FLAG',                     'MODIFIER_SINGLE_CITY_GRANT_BUILDING_IN_CITY_IGNORE',    NULL,                                              'REQSET_CSC_PLOT_ADJ_TO_RIVER'   ),
         (   'MOD_CSC_BAKERS_NO_RIVER_ACCESS_FLAG',                  'MODIFIER_SINGLE_CITY_GRANT_BUILDING_IN_CITY_IGNORE',    NULL,                                              'REQSET_CSC_PLOT_NOT_ADJ_TO_RIVER'   ),
         (   'MOD_CSC_BAKERS_STAGE_2_EFFECT_ATTACH_CITY_WATER',      'MODIFIER_CSC_PLAYER_DISTRICTS_ATTACH_MODIFIER',         'REQSET_CSC_STAGE_2_EFFECT_PREREQ',                'REQSET_CSC_ADJ_CITY_CENTER_GRANARY'   ),
-        (   'MOD_CSC_BAKERS_STAGE_2_ENGINEER_WATER',           'MODIFIER_PLAYER_DISTRICT_ADJUST_GREAT_PERSON_POINTS',   NULL,                                              NULL   ),
+        (   'MOD_CSC_BAKERS_STAGE_2_ENGINEER_WATER',                'MODIFIER_PLAYER_DISTRICT_ADJUST_GREAT_PERSON_POINTS',   NULL,                                              NULL   ),
         (   'MOD_CSC_BAKERS_STAGE_2_EFFECT_ATTACH_CITY_WIND',       'MODIFIER_CSC_PLAYER_DISTRICTS_ATTACH_MODIFIER',         'REQSET_CSC_STAGE_2_EFFECT_PREREQ',                'REQSET_CSC_ADJ_CITY_CENTER_GRANARY'   ),
-        (   'MOD_CSC_BAKERS_STAGE_2_ENGINEER_WIND',            'MODIFIER_PLAYER_DISTRICT_ADJUST_GREAT_PERSON_POINTS',   NULL,                                              NULL   ),
+        (   'MOD_CSC_BAKERS_STAGE_2_ENGINEER_WIND',                 'MODIFIER_PLAYER_DISTRICT_ADJUST_GREAT_PERSON_POINTS',   NULL,                                              NULL   ),
         (   'MOD_CSC_BAKERS_STAGE_2_SERVICE_ATTACH_CITY',           'MODIFIER_CSC_PLAYER_DISTRICTS_ATTACH_MODIFIER',         'REQSET_CSC_STAGE_2_EFFECT_PREREQ',                'REQSET_CSC_ADJ_CITY_CENTER_GRANARY'   ),
         (   'MOD_CSC_BAKERS_STAGE_2_SERVICE_GRANT',                 'MODIFIER_SINGLE_CITY_GRANT_BUILDING_IN_CITY_IGNORE',    NULL,                                              NULL   ),
         (   'MOD_CSC_BAKERS_STAGE_2+4_GPP',                         'MODIFIER_PLAYER_DISTRICT_ADJUST_GREAT_PERSON_POINTS',   NULL,                                              NULL   ),
@@ -1309,11 +1276,11 @@ INSERT OR IGNORE INTO ModifierArguments
 VALUES  (   'MOD_CSC_BAKERS_RIVER_ACCESS_FLAG',                     'BuildingType',           'BUILDING_CSC_BAKERS_RIVER_ACCESS'   ),
         (   'MOD_CSC_BAKERS_NO_RIVER_ACCESS_FLAG',                  'BuildingType',           'BUILDING_CSC_BAKERS_NO_RIVER_ACCESS'   ),
         (   'MOD_CSC_BAKERS_STAGE_2_EFFECT_ATTACH_CITY_WATER',      'ModifierId',             'MOD_CSC_BAKERS_STAGE_2_ENGINEER_WATER'   ),
-        (   'MOD_CSC_BAKERS_STAGE_2_ENGINEER_WATER',           'GreatPersonClassType',   'GREAT_PERSON_CLASS_ENGINEER'   ),
-        (   'MOD_CSC_BAKERS_STAGE_2_ENGINEER_WATER',           'Amount',                 1   ),
+        (   'MOD_CSC_BAKERS_STAGE_2_ENGINEER_WATER',                'GreatPersonClassType',   'GREAT_PERSON_CLASS_ENGINEER'   ),
+        (   'MOD_CSC_BAKERS_STAGE_2_ENGINEER_WATER',                'Amount',                 1   ),
         (   'MOD_CSC_BAKERS_STAGE_2_EFFECT_ATTACH_CITY_WIND',       'ModifierId',             'MOD_CSC_BAKERS_STAGE_2_ENGINEER_WIND'   ),
-        (   'MOD_CSC_BAKERS_STAGE_2_ENGINEER_WIND',            'GreatPersonClassType',   'GREAT_PERSON_CLASS_ENGINEER'   ),
-        (   'MOD_CSC_BAKERS_STAGE_2_ENGINEER_WIND',            'Amount',                 1   ),
+        (   'MOD_CSC_BAKERS_STAGE_2_ENGINEER_WIND',                 'GreatPersonClassType',   'GREAT_PERSON_CLASS_ENGINEER'   ),
+        (   'MOD_CSC_BAKERS_STAGE_2_ENGINEER_WIND',                 'Amount',                 1   ),
         (   'MOD_CSC_BAKERS_STAGE_2_SERVICE_ATTACH_CITY',           'ModifierId',             'MOD_CSC_BAKERS_STAGE_2_SERVICE_GRANT'   ),
         (   'MOD_CSC_BAKERS_STAGE_2_SERVICE_GRANT',                 'BuildingType',           'BUILDING_CSC_BAKERS_STAGE_2_SERVICE'   ),
         (   'MOD_CSC_BAKERS_STAGE_2+4_GPP',                         'GreatPersonClassType',   'GREAT_PERSON_CLASS_ENGINEER'   ),
@@ -1796,7 +1763,85 @@ DROP TABLE CSC_BakersImportEffects;
 
 DROP TABLE CSC_BakersImportChannels;
 
+-- Count the same improved Base plots as the Mill directly in the native
+-- yield update. A threshold on the Lua purchase mirror can attach too late
+-- for the Granary's cached Food to refresh when an improvement is repaired.
+-- Keep the full Service gate in both ranges, including one adjacent supplier.
+-- Every plot counts once regardless of Industry or Corporation multipliers.
+CREATE TEMP TABLE CSC_StorekeeperSteps (Tier TEXT PRIMARY KEY, Minimum INTEGER, Radius INTEGER);
+INSERT INTO CSC_StorekeeperSteps VALUES
+    ('FIRST', 1, 1),
+    ('LOCAL_2', 2, 1),
+    ('LOCAL_3', 3, 1),
+    ('EXTENDED_2', 2, 2),
+    ('EXTENDED_3', 3, 2);
 
+INSERT INTO Requirements
+        (   RequirementId,                    RequirementType,                        Inverse   )
+VALUES  (   'REQ_CSC_STOREKEEPER_RANGE',      'REQUIREMENT_PLOT_ADJACENT_TO_OWNER',   0   ),
+        (   'REQ_CSC_STOREKEEPER_LOCAL',      'REQUIREMENT_PLOT_PROPERTY_MATCHES',    1   ),
+        (   'REQ_CSC_STOREKEEPER_EXTENDED',   'REQUIREMENT_PLOT_PROPERTY_MATCHES',    0   );
+
+INSERT INTO RequirementArguments
+        (   RequirementId,                    Name,                Value   )
+VALUES  (   'REQ_CSC_STOREKEEPER_RANGE',      'MinDistance',       1   ),
+        (   'REQ_CSC_STOREKEEPER_RANGE',      'MaxDistance',       2   ),
+        (   'REQ_CSC_STOREKEEPER_LOCAL',      'PropertyName',      'CSC_PUTTING_OUT'   ),
+        (   'REQ_CSC_STOREKEEPER_LOCAL',      'PropertyMinimum',   1   ),
+        (   'REQ_CSC_STOREKEEPER_EXTENDED',   'PropertyName',      'CSC_PUTTING_OUT'   ),
+        (   'REQ_CSC_STOREKEEPER_EXTENDED',   'PropertyMinimum',   1   );
+
+INSERT INTO RequirementSets
+        (   RequirementSetId,                RequirementSetType   )
+VALUES  (   'REQSET_CSC_STOREKEEPER_BASE',   'REQUIREMENTSET_TEST_ALL'   );
+INSERT INTO RequirementSetRequirements
+        (   RequirementSetId,                RequirementId   )
+VALUES  (   'REQSET_CSC_STOREKEEPER_BASE',   'REQ_CSC_BAKERS_PLOT_HAS_MATERIAL_BASE'   ),
+        (   'REQSET_CSC_STOREKEEPER_BASE',   'REQ_CSC_STOREKEEPER_RANGE'   );
+
+INSERT INTO Requirements
+        (   RequirementId,   RequirementType   )
+SELECT 'REQ_CSC_STOREKEEPER_' || Tier, 'REQUIREMENT_COLLECTION_COUNT_ATLEAST'
+FROM CSC_StorekeeperSteps WHERE Minimum > 1;
+
+INSERT INTO RequirementArguments
+        (   RequirementId,   Name,   Value   )
+SELECT 'REQ_CSC_STOREKEEPER_' || Tier, 'CollectionType', 'COLLECTION_PLAYER_IMPROVEMENTS' FROM CSC_StorekeeperSteps WHERE Minimum > 1
+UNION ALL SELECT 'REQ_CSC_STOREKEEPER_' || Tier, 'Count', Minimum FROM CSC_StorekeeperSteps WHERE Minimum > 1
+UNION ALL SELECT 'REQ_CSC_STOREKEEPER_' || Tier, 'RequirementSetId',
+    CASE Radius WHEN 1 THEN 'REQSET_CSC_BAKERS_ADJ_PLOT_HAS_BASE' ELSE 'REQSET_CSC_STOREKEEPER_BASE' END
+FROM CSC_StorekeeperSteps WHERE Minimum > 1;
+
+INSERT INTO RequirementSets
+        (   RequirementSetId,   RequirementSetType   )
+SELECT 'REQSET_CSC_STOREKEEPER_' || Tier, 'REQUIREMENTSET_TEST_ALL' FROM CSC_StorekeeperSteps WHERE Minimum > 1;
+
+INSERT INTO RequirementSetRequirements
+        (   RequirementSetId,   RequirementId   )
+SELECT 'REQSET_CSC_STOREKEEPER_' || Tier, 'REQ_CSC_STOREKEEPER_' || Tier FROM CSC_StorekeeperSteps WHERE Minimum > 1
+UNION ALL SELECT 'REQSET_CSC_STOREKEEPER_' || Tier,
+    CASE Radius WHEN 1 THEN 'REQ_CSC_STOREKEEPER_LOCAL' ELSE 'REQ_CSC_STOREKEEPER_EXTENDED' END
+FROM CSC_StorekeeperSteps WHERE Minimum > 1
+UNION ALL SELECT 'REQSET_CSC_STOREKEEPER_' || Tier, R.RequirementId
+FROM CSC_StorekeeperSteps CROSS JOIN RequirementSetRequirements R
+WHERE R.RequirementSetId = 'REQSET_CSC_STAGE_2_EFFECT_PREREQ' AND Minimum > 1;
+
+INSERT INTO Modifiers
+        (   ModifierId,   ModifierType,   OwnerRequirementSetId,   SubjectRequirementSetId   )
+SELECT 'MOD_CSC_STOREKEEPER_' || Tier, 'MODIFIER_CSC_PLAYER_DISTRICTS_ATTACH_MODIFIER',
+       CASE Minimum WHEN 1 THEN 'REQSET_CSC_STAGE_2_EFFECT_PREREQ' ELSE 'REQSET_CSC_STOREKEEPER_' || Tier END,
+       'REQSET_CSC_ADJ_CITY_CENTER_GRANARY'
+FROM CSC_StorekeeperSteps
+UNION ALL SELECT 'MOD_CSC_STOREKEEPER_' || Tier || '_FOOD', 'MODIFIER_BUILDING_YIELD_CHANGE', NULL, NULL FROM CSC_StorekeeperSteps;
+
+INSERT INTO ModifierArguments
+        (   ModifierId,   Name,   Value   )
+SELECT 'MOD_CSC_STOREKEEPER_' || Tier, 'ModifierId', 'MOD_CSC_STOREKEEPER_' || Tier || '_FOOD' FROM CSC_StorekeeperSteps
+UNION ALL SELECT 'MOD_CSC_STOREKEEPER_' || Tier || '_FOOD', 'BuildingType', 'BUILDING_GRANARY' FROM CSC_StorekeeperSteps
+UNION ALL SELECT 'MOD_CSC_STOREKEEPER_' || Tier || '_FOOD', 'YieldType', 'YIELD_FOOD' FROM CSC_StorekeeperSteps
+UNION ALL SELECT 'MOD_CSC_STOREKEEPER_' || Tier || '_FOOD', 'Amount', 1 FROM CSC_StorekeeperSteps;
+
+DROP TABLE CSC_StorekeeperSteps;
 
 --========================================================================================================================--
 /*	7. UI AND ART */
@@ -1937,8 +1982,8 @@ VALUES  (   'MOD_CSC_BAKERS_STAGE_2_EFFECT_ATTACH_CITY_WATER',      'ICON_BUILDI
 
 INSERT INTO ModifierStrings
         (   ModifierId,                                      Context,     'Text'   )
-VALUES  (   'MOD_CSC_BAKERS_STAGE_2_ENGINEER_WATER',    'Preview',   'LOC_CSC_BAKERS_STAGE_2_EFFECT_DESCRIPTION_WATER'   ),
-        (   'MOD_CSC_BAKERS_STAGE_2_ENGINEER_WIND',     'Preview',   'LOC_CSC_BAKERS_STAGE_2_EFFECT_DESCRIPTION_WIND'   ),
+VALUES  (   'MOD_CSC_BAKERS_STAGE_2_ENGINEER_WATER',         'Preview',   'LOC_CSC_BAKERS_STAGE_2_EFFECT_DESCRIPTION_WATER'   ),
+        (   'MOD_CSC_BAKERS_STAGE_2_ENGINEER_WIND',          'Preview',   'LOC_CSC_BAKERS_STAGE_2_EFFECT_DESCRIPTION_WIND'   ),
         (   'MOD_CSC_BAKERS_STAGE_3_EFFECT_HOUSING',         'Preview',   'LOC_CSC_BAKERS_STAGE_3_EFFECT_DESCRIPTION'   ),
         (   'MOD_CSC_BAKERS_STAGE_4_EFFECT_TOURISM_ENTER',   'Preview',   'LOC_CSC_BAKERS_STAGE_4_EFFECT_DESCRIPTION_ENTER'   ),
         (   'MOD_CSC_BAKERS_STAGE_4_EFFECT_TOURISM_WATER',   'Preview',   'LOC_CSC_BAKERS_STAGE_4_EFFECT_DESCRIPTION_WATER'   ),

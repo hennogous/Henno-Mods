@@ -1,6 +1,6 @@
 """Compare the complete economy/native graph to the reviewed gameplay hashes.
 
-The reference includes the reviewed Storekeeper changes of 31 Dec 2026. It includes core/Gold, Garden, M&C and replacement
+The 2 January 2027 reference includes Wholesale Trade and Storekeeper. It covers core/Gold, Garden, M&C and replacement
 combinations. Update it only after reviewing an intentional gameplay change.
 """
 import hashlib

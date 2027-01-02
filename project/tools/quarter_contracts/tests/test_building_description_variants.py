@@ -387,11 +387,9 @@ class BuildingDescriptionVariantTests(unittest.TestCase):
                     clause = text.split(", ", 1)[1]
                     if center:
                         self.assertIn("+1 [ICON_GreatEngineer] Great Engineer point per turn", clause)
-                        self.assertIn("lets the Mill export flour", clause)
-                        self.assertIn("without a Bakers’ Quarter", clause)
-                        self.assertIn("Mill +1 [ICON_Production] Production and +1 [ICON_Gold] Gold", clause)
-                        self.assertTrue(clause.endswith("origin receives +1 [ICON_Food] Food."))
-                        self.assertNotIn("from each", clause)
+                        self.assertIn("to the Granary for each [ICON_CSC_BASE] Base Materials improvement", clause)
+                        self.assertIn("up to +3 [ICON_Food] Food", clause)
+                        self.assertNotIn("export", clause)
                     elif not wonder:
                         district = clause.split(" service in the ")[-1].split(":")[0]
                         self.assertIn(" service in the ", clause)
@@ -486,11 +484,10 @@ class BuildingDescriptionVariantTests(unittest.TestCase):
                             self.assertEqual(lines.count(totals), int(source == mode))
                             if source == mode:
                                 self.assertEqual(lines[lines.index(exchange) + 1], totals)
-                            if building in ("WATER_MILL", "WIND_MILL"):
+                            if building in processors:
+                                self.assertIn("Wholesale Trade", text)
                                 self.assertIn("incoming trade route", text)
-                                self.assertIn("export flour", text)
-                            elif building in processors:
-                                self.assertNotIn("trade route", text.lower())
+                                self.assertIn("origin receives +1 [ICON_" + yield_name + "]", text)
 
     def test_cafe_effective_text_in_all_mode_and_garden_combinations(self):
         manifest = json.loads((ROOT / "project/modbuddy/CivSupplyChains.actions.json").read_text(encoding="utf-8"))

@@ -230,7 +230,6 @@ Customers and Services
 Stage 2 buildings sell intermediary goods to local producers and adjacent customers. A Water Mill or Wind Mill can supply only one Granary.
 
 - [ICON_Bullet] +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from the local stage 3 and stage 4 buildings, providing +1 of the Quarter's main yield to each in return.
-- [COLOR:DarkBlue]    [ICON_Bullet][ENDCOLOR] [COLOR:DarkBlue]Magnus’s Division of Labour[ENDCOLOR] adds 2 [ICON_Production] Production to the stage 2 building for each of these sales.
 
 - [ICON_Bullet] +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each adjacent customer building, and +1 of the customer's designated yield in return.
 
@@ -239,7 +238,7 @@ Stage 2 buildings sell intermediary goods to local producers and adjacent custom
 - [COLOR:DarkBlue]    [ICON_Bullet][ENDCOLOR] The Service also provides +1 Great Person point per turn of the relevant type.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_INTERMEDIARY_CHAPTER_SALES_PARA_2
-A [COLOR:DarkBlue]Storekeeper[ENDCOLOR] also lets the Mill sell flour to incoming domestic and international Traders from cities without a Bakers’ Quarter. Each sale gives the Mill +1 [ICON_Production] Production and +1 [ICON_Gold] Gold and the origin city +1 [ICON_Food] Food. Flour is an intermediary good. It provides no [ICON_Amenities] Amenity and does not count towards policies or research objectives for finished goods.
+With Magnus’s [COLOR:DarkBlue]Wholesale Trade[ENDCOLOR], a locally supplied stage 2 building sells intermediary goods to incoming domestic and international Traders from cities without the corresponding Quarter. The building earns +1 [ICON_Production] Production and +1 [ICON_Gold] Gold per sale. The origin receives +1 of the Quarter’s main yield. These goods grant no [ICON_Amenities] Amenity and do not count towards finished goods objectives.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_CONSUMER_TAB_NAME
 Stage 3 · Consumer goods

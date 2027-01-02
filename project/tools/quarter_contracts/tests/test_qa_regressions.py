@@ -60,6 +60,13 @@ class QARegressionTests(unittest.TestCase):
     def tearDown(self):
         self.db.close()
 
+    def test_liang_reaches_the_second_ring_without_doubling_the_first(self):
+        for adjacent in (True, False):
+            for leg in ('YIELD_PRODUCTION', 'YIELD_GOLD'):
+                delivered = material_total(self.db, 'BUILDING_CSC_BAKERS_WIND_MILL', 'RESOURCE_WHEAT',
+                                           'IMPROVEMENT_FARM', leg, adjacent=adjacent, putting_out=True)
+                self.assertEqual(delivered, 1, (adjacent, leg))
+
     def test_complete_material_graph_delivers_all_declared_totals(self):
         self.assertEqual(validate_material_returns(self.db, CASES), [])
 

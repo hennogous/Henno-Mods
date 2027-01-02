@@ -1041,10 +1041,9 @@ function F.New(player,placement,ui,context)
                 end
             end
             for _,channel in ipairs(base.definitions.channels)do if channel.quarter==profile.key then
-                -- Flour needs a working Mill, Feudalism and an adjacent
-                -- Granary. An improved Base alone cannot predict a Service.
-                -- Only reprice a currently observed export if a footprint
-                -- removes its supply. Avoid scheduling a second Mill.
+                -- Wholesale Trade still requires the observed Governor at
+                -- the destination. Reprice existing Stage 2 supply losses
+                -- without assuming a future assignment or a second Mill.
                 local presentProducer=endpoint.buildings[channel.producer]==true
                 if channel.stage~=2 or (presentProducer and (endpoint.properties[channel.supplyProperty]or 0)>0)then
                     local ready=R.SupplyReady(channel,suppliers)
