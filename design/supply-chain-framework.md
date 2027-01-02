@@ -84,14 +84,8 @@ The mod introduces the concept of a transaction as an atomic pattern for the yie
 ## Stage 2-4: Quarters
 
 * Stages 2, 3 and 4 of supply chains are implemented as buildings inside of 8 new districts called Quarters, each dedicated to the goods supply chain of a specific industry, e.g. Baking or Textiles.
-* All Quarters unlock at Craftsmanship and have a maintenance cost of 1 Gold.
+* All Quarters unlock at Craftsmanship, have a starting cost of 60 Production (this increases mildly as the game progresses) and a maintenance cost of 1 Gold.
 * Each city can build one Quarter of each type, and each Quarter consumes a district slot.
-
-#### Construction cost
-
-* On Standard speed, a Quarter costs 60 Production at 0% research progress, 105 at 50% and 150 at 100%.
-   * Compare the percentages of the Technology Tree and Civics Tree you’ve completed. The higher percentage sets the cost. Gold and Faith purchase prices rise with the Production cost.
-   * Each Quarter uses a district slot. Building more Quarters does not increase their cost.
 
 #### Yields & Specialists
 
@@ -101,13 +95,14 @@ The mod introduces the concept of a transaction as an atomic pattern for the yie
 
 ### Planning a Quarter
 
-* Quarters interact with upstream and downstream links in their supply chain in two steps:
+Quarters interact with upstream and downstream links in their supply chain in two steps:
 
 #### 1. Adjacencies
 
-Adjacency bonuses are initially used to abstractly represent the interaction between the Quarter and other game elements that are adjacent to it.
-   * These flat yields help small cities and reflect the Quarter's potential for production and trade.
-   * District adjacencies are bi-directional in order to guide the placement of both the Quarter and other districts, as adjacent districts are key to productive Quarters once the later stages of the supply chain are constructed.
+Adjacency bonuses are initially used to abstractly represent the interaction between the Quarter and other game elements that are adjacent to it. These flat yields help small cities and reflect the Quarter's potential for production and trade.
+
+> [!TIP]
+> District adjacencies are bi-directional in order to guide the placement of both the Quarter and other districts, as adjacent districts are key to productive Quarters once the later stages of the supply chain are constructed.
 
    * +1 Production from every 2 adjacent River segments. The Bakers' Quarter requires a Water Mill for this bonus, while a Wind Mill grants +1 Production on Hills instead.
    * +1 Production from each adjacent Base or Specialty Materials resource in this supply chain.
