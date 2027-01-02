@@ -369,8 +369,8 @@ function full(rate, five) {
   ])
   const middleX = 821
   route(middleX, 583, [
-    ["second", [697, 683], [750, 635], 714, 598, 773, 695],
-    ["third", [931, 490], [893, 534], 906, 462, 949, 567],
+    ["second", [697, 683], [750, 635], 702, 614, 771, 686],
+    ["third", [931, 490], [893, 534], 906, 462, 925, 566],
   ])
   // Align the overview bottoms. The detailed figure needs room for yield labels.
   specialists(middleX, simple ? consumerY + (consumerHeight - specialistHeight) / 2 : 797)
@@ -464,7 +464,7 @@ function secondView(rate) {
   customer("market", 167, 549, 268, 164)
   sale("second", "market", 587, 305, 527, rate)
   horizontalBonus("market", 601, -1, "main")
-  route(983, 312, [["second", [808, 438], [909, 363], 825, 346, 911, 457]])
+  route(983, 312, [["second", [808, 438], [909, 363], 795, 383, 924, 418]])
   specialists(987, 601, "second")
   customer("sales3", 626, 883, 319, 166)
   connect("secondSale", "sales3", ["second", "sales3"], () => {
@@ -499,7 +499,7 @@ function thirdView(five) {
     [1316, 634],
   ])
   specialists(248, 705, "third")
-  route(640, 815, [["third", [640, 624], [640, 740], 568, 672, 714, 700]])
+  route(640, 815, [["third", [640, 624], [640, 740], 592, 656, 688, 712]])
   legend(1230, 50, false)
   text(756, 319, "Adjacent", 23, "#999")
 }

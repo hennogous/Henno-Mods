@@ -276,8 +276,8 @@ export function illustration(q, links) {
       part(
         "wholesaleTrade",
         path("M976 797L1080 849", "trade") +
-          pair(1028, 765, 1, 24) +
-          amount(1029, 863, 1, focus, 24) +
+          pair(1011, 753, 1, 24) +
+          amount(1045, 863, 1, focus, 24) +
           label(1156, 757, mills ? "Flour" : apoth ? "Herbs" : "Textiles", 22) +
           label(1156, 785, "Wholesale Trade", 19, "muted"),
         [977, 727, 268, 74],
@@ -285,17 +285,17 @@ export function illustration(q, links) {
       part(
         makers[2].key + "Trade",
         path("M1234 813L1335 752", "trade") +
-          pair(1278, 726, 1, 24) +
-          amount(1283, 824, 1, focus, 24) +
-          amount(1283, 856, 1, "amenity", 24),
+          pair(1294, 724, 1, 24) +
+          amount(1268, 833, 1, focus, 24) +
+          amount(1268, 865, 1, "amenity", 24),
         [1236, 700, 98, 176],
       ) +
       part(
         makers[1].key + "Trade",
         path("M1080 964L977 1018", "trade") +
-          pair(1030, 1057, 1, 24) +
-          amount(1029, 910, 1, focus, 24) +
-          amount(1029, 942, 1, "amenity", 24),
+          pair(1011, 1060, 1, 24) +
+          amount(1045, 910, 1, focus, 24) +
+          amount(1045, 942, 1, "amenity", 24),
         [980, 890, 96, 199],
       )
     const workers =
