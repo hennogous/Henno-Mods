@@ -163,14 +163,23 @@ def validate(root, db, implementation):
             prefix='LOC_PEDIA_BUILDINGS_PAGE_'+target+'_CHAPTER_'
             expect({tag[len(prefix):] for tag in texts if tag.startswith(prefix)},{'CSCHAIN_TITLE','CSCHAIN_PARA_1','HISTORY_TITLE',*[f'HISTORY_PARA_{i}' for i in range(1,history_count+1)]},target+' Cafe-style Pedia chapter structure')
             expect(texts.get(prefix+'HISTORY_TITLE'),'Historical Context',target+' Historical Context title')
+        # The late Service text action splits the tooltip for the Building
+        # layout, including Wonders. Check the assembled pages, not only
+        # the narrative authored in CSC_TAILORS_TEXT.
+        from quarter_checks.design_text import effective_text, service_descriptions, text_actions
+        pedia = effective_text(text_actions(root), set())
+        descriptions = service_descriptions(garden=False)
         wonder_services = {v['host_wonder_type']: v['service_building_type'] for v in variants}
-        for target in effects['D.STAGE4.POP_CUSTOMERS']['customers']+['BUILDING_MARAE']:
-            section = 'WONDERS' if target in wonder_services else 'BUILDINGS'
-            prefix = f'LOC_PEDIA_{section}_PAGE_{target}_CHAPTER_CSCHAIN_'
-            expect(texts.get(prefix+'TITLE'), 'Supply Chains', target+' customer chapter')
-            paragraph = texts.get(prefix+'PARA_1', '')
-            name = 'LOC_' + wonder_services.get(target, service) + '_NAME'
-            expect(all(term in paragraph for term in ('from each adjacent Fashion House for every 5 [ICON_Citizen] Citizens in this city', name)),True,target+' integrated customer Pedia')
+        exchange = ('+1 [ICON_Culture] Culture from each adjacent Fashion House for every 5 '
+                    '[ICON_Citizen] Citizens in this city, and +1 [ICON_Production] Production '
+                    'and +1 [ICON_Gold] Gold in return.')
+        for target in effects['D.STAGE4.POP_CUSTOMERS']['customers'] + ['BUILDING_MARAE']:
+            tag = descriptions.get(target.removeprefix('BUILDING_'), '')
+            expect(pedia.get(tag + '_PEDIA'), exchange, target + ' Fashion House Description')
+            chapter = pedia.get(f'LOC_PEDIA_PAGE_{target}_CHAPTER_CSCSERVICES_PARA_1', '')
+            name = '{LOC_' + wonder_services.get(target, service) + '_NAME}'
+            expect(chapter.startswith('At Opera and Ballet:[NEWLINE]') and name in chapter,
+                   True, target + ' venue-specific Services chapter')
         for target in ['DISTRICT_THEATER','DISTRICT_ACROPOLIS']:
             expect('LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_NAME' in texts.get('LOC_PEDIA_DISTRICTS_PAGE_'+target+'_CHAPTER_CSCHAIN_PARA_1',''),True,target+' service pointer')
         for suffix, expected_name in [('', 'Stage Manager'), ('_BOLSHOI', 'Ballet Dancer'), ('_BROADWAY', 'Musical Actor'), ('_SYDNEY', 'Opera Singer')]:

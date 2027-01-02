@@ -111,12 +111,30 @@ bullets into game lines. Use the matching Civ VI icons and Service name tags.
 4. Append the two City Lights lines when active. Only include the Garden and
    Conservatory when their compatibility patch is active.
 
-The Market and Sukiennice share one Civilopedia entry in
-`project/localization/CSC_QUARTERS_TEXT.md`. When adding a Quarter, extend
-the list of receipts in the middle sentence with its adjacent producer and
-yield. State the common payment once. Keep the opening and the Innkeeper
-paragraph together with that sentence in `PARA_1`. Leave each Quarter's
-individual customer effects in its own building description text.
+### Civilopedia sections for producers and customers
+
+Keep the full rule in the normal production, purchase and map tooltips.
+The Civilopedia splits that same text across the native Building layout,
+including pages in the Wonders section.
+
+| Section | Contents |
+| --- | --- |
+| Description | Retain transactions and ordinary effects. Use the customer’s perspective on its page. Preserve existing text from the game and other mods. |
+| Services | State the unlock and the rule for each host. Group all active venues on the producer page. Each host shows only its own profession, rewards and applicable slot. |
+| Supply Chains | Write one narrative about the role of the producer or venue. Keep the numerical exchange and establishment rule in the two sections above. |
+| Historical Context | Keep the producer’s original history. Standalone profession pages retain their own Supply Chains narrative and history. |
+
+Register the producer and its hosts in `project/localization/CSC_ServicePedia_TEXT.md`.
+The late text action builds the `_PEDIA` variants after ordinary overrides,
+including bare and appended effects. The Civilopedia hook reads these only
+when the page has a Services chapter. A replacement shares the exchange and
+names its own venue in the rule. Use the common `LOC_PEDIA_PAGE_BUILDING_`
+prefix for Services on buildings and Wonders.
+
+The Market and Sukiennice share their narrative and combined Description in
+`project/localization/CSC_QUARTERS_TEXT.md`. Extend `LOC_CSC_MARKET_EXCHANGES_PEDIA`
+with each seller’s receipt and state the common payment once. Keep the
+Innkeeper in Services. Leave individual seller effects in the normal tooltips.
 
 Run `python project/tools/quarter_contracts/validate_localization_patterns.py`
 after generating SQL. It compares all ten producers and three districts with
@@ -126,7 +144,12 @@ For each external customer, include both the Supply Chains title and first
 paragraph under its Civilopedia section. Wonders use `LOC_PEDIA_WONDERS_PAGE_`
 even though they share the Building layout. Keep the linked Service's own
 page under `LOC_PEDIA_BUILDINGS_PAGE_`. When a new base customer has unique
-replacements, include them in the customer catalogue in `quarter_checks/design_text.py`.
+replacements, include them in `REPLACEMENTS` in `quarter_checks/design_text.py`.
+Maintain `BUILDINGS` for producers and `CUSTOMERS` for Service hosts. Run
+`python -m unittest discover -s project/tools/quarter_contracts/tests -p test_building_service_pedia.py`
+to check chapter order, the split under 6T and optional variants, and the Lua hook.
+
+### Improvement pages
 
 Improvements supplying Bakers', Tailors' or Apothecaries' materials share
 one short passage in `CSC_QUARTERS_TEXT.md`. This list is deliberately limited

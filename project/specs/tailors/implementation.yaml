@@ -51,6 +51,10 @@ mechanism_bindings:
     cache_keys: live_strings_or_serialized_hashes
 
 planned_outputs:
+  service_pedia_source: project/localization/CSC_ServicePedia_TEXT.md
+  service_pedia_generated: Civ Supply Chains/Text/CSC_ServicePedia_TEXT.sql
+  pedia_layout: Civ Supply Chains/Text/CSC_QUARTERS_PEDIA.sql
+  pedia_ui: Civ Supply Chains/Lua_UI/Pedia/CivilopediaPage_CSC_QuarterDistricts.lua
   exhibit_names_generated: Civ Supply Chains/Text/CSC_ALL_TEXT.sql
   exhibit_names_source: project/localization/CSC_ALL_TEXT.md
   regional_effects: Civ Supply Chains/Data/CSC_IndustryPolicyEffects.sql
@@ -108,6 +112,24 @@ build_wiring:
       value: 805cc499-c534-4e0a-bdce-32fb3c53ba38
       inverse: true
   actions:
+    service_pedia_generated:
+      id: CSC_ServicePediaText
+      type: UpdateText
+      file: Text/CSC_ServicePedia_TEXT.sql
+      load_order: 16001
+      criteria: []
+    pedia_layout:
+      id: CSC_QuarterPedia
+      type: UpdateDatabase
+      file: Text/CSC_QUARTERS_PEDIA.sql
+      load_order: 800015
+      criteria: []
+    pedia_ui:
+      id: CSC_SharedModules
+      type: ImportFiles
+      file: Lua_UI/Pedia/CivilopediaPage_CSC_QuarterDistricts.lua
+      load_order: 490
+      criteria: []
     regional_effects:
       id: CSC_IndustryPolicyEffects
       type: UpdateDatabase
@@ -285,15 +307,15 @@ phase_validation:
     required_suites: [contract, output_completeness, sql_style, sql_statement_boundaries, semantic_rows, replacement_coverage, localization_generation, localization_patterns, modbuddy_wiring]
     assertion_module: project/tools/quarter_contracts/quarter_checks/tailors_assertions.py
   materials_and_stage2:
-    required_outputs: [lens_support, art_mirror, core, gold, monopolies, monopolies_gold, localization_source, localization_generated, monopolies_localization_generated]
+    required_outputs: [service_pedia_source, service_pedia_generated, pedia_layout, pedia_ui, lens_support, art_mirror, core, gold, monopolies, monopolies_gold, localization_source, localization_generated, monopolies_localization_generated]
     required_suites: [contract, output_completeness, sql_style, sql_statement_boundaries, semantic_rows, modifier_graph, replacement_coverage, localization_generation, localization_patterns, modbuddy_wiring, conditional_load_boundaries, lua_contract]
     assertion_module: project/tools/quarter_contracts/quarter_checks/tailors_assertions.py
   stage3:
-    required_outputs: [regional_effects, lens_support, art_mirror, shared_economy_schema, customer_population_gameplay, core, gold, monopolies, monopolies_gold, localization_source, localization_generated, icons, trade_route_yield_presentation_suk, trade_route_yield_tooltip_suk]
+    required_outputs: [service_pedia_source, service_pedia_generated, pedia_layout, pedia_ui, regional_effects, lens_support, art_mirror, shared_economy_schema, customer_population_gameplay, core, gold, monopolies, monopolies_gold, localization_source, localization_generated, icons, trade_route_yield_presentation_suk, trade_route_yield_tooltip_suk]
     required_suites: [contract, output_completeness, sql_style, sql_statement_boundaries, semantic_rows, modifier_graph, replacement_coverage, localization_generation, localization_patterns, modbuddy_wiring, lua_contract]
     assertion_module: project/tools/quarter_contracts/quarter_checks/tailors_assertions.py
   stage4:
-    required_outputs: [exhibit_names_generated, exhibit_names_source, lens_support, art_mirror, shared_economy_schema, customer_population_gameplay, core, gold, monopolies, monopolies_gold, localization_source, localization_generated, icons, trade_route_yield_presentation_suk, trade_route_yield_tooltip_suk, wonder_service_gameplay, wonder_service_city_breakdown, wonder_service_plot_tooltip_base, wonder_service_plot_tooltip_suk, wonder_service_city_breakdown_lua, trade_route_state_ui, trade_route_state_context, trade_route_state_gameplay, trade_route_preview_bts, trade_route_preview_unit_panel, monopolies_localization_source, monopolies_localization_generated]
+    required_outputs: [service_pedia_source, service_pedia_generated, pedia_layout, pedia_ui, exhibit_names_generated, exhibit_names_source, lens_support, art_mirror, shared_economy_schema, customer_population_gameplay, core, gold, monopolies, monopolies_gold, localization_source, localization_generated, icons, trade_route_yield_presentation_suk, trade_route_yield_tooltip_suk, wonder_service_gameplay, wonder_service_city_breakdown, wonder_service_plot_tooltip_base, wonder_service_plot_tooltip_suk, wonder_service_city_breakdown_lua, trade_route_state_ui, trade_route_state_context, trade_route_state_gameplay, trade_route_preview_bts, trade_route_preview_unit_panel, monopolies_localization_source, monopolies_localization_generated]
     required_suites: [contract, output_completeness, sql_style, sql_statement_boundaries, semantic_rows, modifier_graph, replacement_coverage, localization_generation, localization_patterns, modbuddy_wiring, lua_contract]
     assertion_module: project/tools/quarter_contracts/quarter_checks/tailors_assertions.py
   compatibility:
@@ -301,7 +323,7 @@ phase_validation:
     required_suites: [contract, output_completeness, sql_style, sql_statement_boundaries, semantic_rows, modifier_graph, replacement_coverage, localization_generation, localization_patterns, modbuddy_wiring, conditional_load_boundaries, lua_contract]
     assertion_module: project/tools/quarter_contracts/quarter_checks/tailors_assertions.py
   localization_and_integration:
-    required_outputs: [shared_economy_schema, customer_population_gameplay, core, gold, monopolies, monopolies_gold, localization_source, localization_generated, hemp_localization_source, hemp_localization_generated, llamas_localization_source, llamas_localization_generated, r2_localization_source, r2_localization_generated, cashmere_localization_source, cashmere_localization_generated, sukritact_gold_localization_source, sukritact_gold_localization_generated, city_lights_gameplay, city_lights_localization_source, city_lights_localization_generated, trade_route_yield_presentation_suk, trade_route_yield_tooltip_suk, wonder_service_gameplay, wonder_service_city_breakdown, wonder_service_plot_tooltip_base, wonder_service_plot_tooltip_suk, wonder_service_city_breakdown_lua, trade_route_state_ui, trade_route_state_context, trade_route_state_gameplay, trade_route_preview_bts, trade_route_preview_unit_panel, monopolies_localization_source]
+    required_outputs: [service_pedia_source, service_pedia_generated, pedia_layout, pedia_ui, shared_economy_schema, customer_population_gameplay, core, gold, monopolies, monopolies_gold, localization_source, localization_generated, hemp_localization_source, hemp_localization_generated, llamas_localization_source, llamas_localization_generated, r2_localization_source, r2_localization_generated, cashmere_localization_source, cashmere_localization_generated, sukritact_gold_localization_source, sukritact_gold_localization_generated, city_lights_gameplay, city_lights_localization_source, city_lights_localization_generated, trade_route_yield_presentation_suk, trade_route_yield_tooltip_suk, wonder_service_gameplay, wonder_service_city_breakdown, wonder_service_plot_tooltip_base, wonder_service_plot_tooltip_suk, wonder_service_city_breakdown_lua, trade_route_state_ui, trade_route_state_context, trade_route_state_gameplay, trade_route_preview_bts, trade_route_preview_unit_panel, monopolies_localization_source]
     required_suites: [contract, output_completeness, sql_style, sql_statement_boundaries, semantic_rows, modifier_graph, replacement_coverage, localization_generation, localization_patterns, modbuddy_wiring, conditional_load_boundaries, lua_contract]
     assertion_module: project/tools/quarter_contracts/quarter_checks/tailors_assertions.py
 validation_ownership:
@@ -526,7 +548,7 @@ phases:
           - "Unlock=Construction, Cost=80, Maintenance=2."
           - "The base Textile Workshop description and every conditional patch obey LP.BUILDING.ENGINE_RENDERED_STATS_OMITTED."
           - "ICON_BUILDING_CSC_TAILORS_TEXTILE_WORKSHOP uses the shared Quarter atlas stage-2-building index 4."
-          - "Following the Water Mill and Wind Mill pages, the Textile Workshop Civilopedia has exactly one Supply Chains title and narrative paragraph, followed by a Historical Context title and two substantive history paragraphs; it has no Description chapter."
+          - "The Textile Workshop keeps its native Description, followed by Dockmaster in Services, one Supply Chains narrative and two Historical Context paragraphs."
           - "Its Supply Chains prose traces cotton, flax and available wool through spinning and weaving to cloth for the local Tailor and Fashion House, then canvas for an adjacent Lighthouse. Historical Context explains the sequence of textile work and the town and harbor demand for its output without listing modifier yields."
         runtime_scenarios:
           - "Textile Workshop requires only its designed technology and Quarter."
@@ -561,7 +583,7 @@ phases:
         outputs: [core, gold, localization_source]
         static_assertions:
           - "Lighthouse and local Stage 3/4 exchanges implement both directions."
-          - "The Lighthouse Supply Chains chapter connects sailmaking to the Textile Workshop and includes the Lighthouse exchange and Dockmaster at Naval Tradition."
+          - "The Lighthouse Description shows the Textile Workshop exchange. Services explains the Dockmaster at Naval Tradition. Supply Chains connects sailmaking to the Textile Workshop."
           - "As in the Bakery-to-Mill exchange, the Tailor owns its Production and Gold modifiers targeting the local Textile Workshop, while the Workshop owns its Culture modifier targeting the Tailor. No city-has-Tailor owner gate substitutes for sender attachment."
           - "Fashion House Production and Gold returns use the same sender-owned pattern, but their BuildingModifiers rows are inserted only when the Fashion House Buildings row exists."
           - "Lighthouse replacements inherit building-yield effects, while direct BuildingModifiers and text append rows are expanded exactly once."
@@ -667,12 +689,12 @@ phases:
           - "The completed Tailor description omits its Citizen slot, specialist yields, and intrinsic city Amenity because Civ VI renders those database fields below the authored description; it contains the remaining Stage 3 relationships in shared order: local Textile Workshop exchange; adjacent Temple/Market population exchange; Sacristan service establishment; trade-route exchange. Transaction effects granted to another city, including the trade-route origin Amenity, remain explicit."
           - "The Tailor description says a supplied Tailor establishes a Sacristan service in an adjacent Holy Site with a Temple at Divine Right; the word 'service' follows the localized Sacristan name."
           - "Both sales stages follow tailors.md. State Production and Gold received from each incoming route, Culture and Amenity to the origin in return, local supply and the origin restriction in one sentence."
-          - "The Tailor Civilopedia page matches the Bakery's format: exactly one Supply Chains title/paragraph followed by one Historical Context title with two history paragraphs, and no Civilopedia Description chapter."
+          - "The Tailor keeps its native Description, followed by Sacristan in Services, one Supply Chains narrative and two Historical Context paragraphs."
           - "Tailor Supply Chains prose follows cloth from the local Textile Workshop into finished garments for adjacent Temples and Markets; its history covers the specialized urban tailoring trade and its expansion through guild, religious, and market demand."
           - "ICON_BUILDING_CSC_TAILORS_TAILOR uses the Tailors atlas index 5, and Icons/CSC_TAILORS_ICONS.sql is Content loaded by the shared UpdateIcons action."
           - "The Tailor population transaction with an adjacent Temple or Market has no material-supply owner gate."
         runtime_scenarios:
-          - "Verify local exchange, specialist yields, and amenity independently; inspect the Tailor icon, complete description, and both Civilopedia chapters."
+          - "Verify local exchange, specialist yields, and amenity independently; inspect the Tailor icon, full tooltip and all Civilopedia sections."
 
       - id: I.REGIONAL_MARKETS
         design_refs: [buildings.D.STAGE3.effects.D.STAGE3.POP_CUSTOMERS, buildings.D.STAGE3.effects.D.STAGE3.SERVICE]
@@ -696,7 +718,7 @@ phases:
           - "For one Tailor, both its Production and Gold totals equal 0.1 times the sum over customer cities of (customer-city population times the number of qualifying adjacent Markets and Temples in that city). Each customer city's Culture from that Tailor equals 0.1 times its population times that same city-specific building count. The Tailor and customer may be the same city."
           - "Deduplicate by seller city, transaction ID, and adjacent customer plot; direct one-level replacements are included."
           - "CSC_Stage3CustomerTransactions has exactly one Tailor-Market row and one Tailor-Temple row, sharing the seller population and return properties. The shared Stage 3 Lua scanner reads both; no Tailor-specific scan branch remains."
-          - "Temple and Market pages each retain one integrated Supply Chains section describing their Tailor population exchange; the Temple entry also carries the concise Sacristan pointer required by I.SACRISTAN."
+          - "Temple and Market Descriptions explain the population exchange. Keep each Supply Chains narrative free of transaction amounts and Service rules."
         implementation_binding:
           stacking_unit: eligible_adjacent_customer_building_family
           transaction_registry: CSC_Stage3CustomerTransactions
@@ -750,7 +772,7 @@ phases:
           - "Its Supply Chains entry follows the Storekeeper/Innkeeper structure: the Tailor draws on cloth from the Textile Workshop, creates garments or vestments for the adjacent Temple, then after one paragraph break gives a Citizen employment as a Sacristan in the Holy Site and expresses Faith and Great Prophet development in-world."
           - "Its Historical Context entry explains the care of vestments, sacred furnishings, records, and daily material needs that connected textile crafts to religious institutions."
           - "CSC retains REQSET_CSC_TAILORS_STAGE_3_EFFECT_PREREQ as the complete Sacristan activation gate. CSC owns CSC_TAILORS_STAGE_3_EFFECT_FAITH and its building attachment in Quarter SQL, reusing that exact Service requirement set. The shared Lua mirror and alternate model are integrated in CSC. Markets retain their independent transaction gates; physical art is checked separately from gameplay phase outputs."
-          - "The Holy Site and Temple pages keep one integrated Supply Chains section, state that an adjacent supplied Tailor can establish a Sacristan at Divine Right, and point to the Sacristan page; direct one-level replacements receive equivalent text."
+          - "Keep the Holy Site district summary. The Temple, Stave Church and Prasat each show the Sacristan in Services with the correct venue and active unlock, Divine Right or Patronage under 6T."
           - "Divine Right description composition uses the bare service text only for NULL/empty base descriptions and a `[NEWLINE][NEWLINE]`-prefixed variant when visible base text exists."
         replacement_binding:
           holy_site_destination_requirement: engine_inherited
@@ -777,7 +799,7 @@ phases:
         outputs: [core, gold, localization_source, trade_route_yield_presentation_suk, trade_route_yield_tooltip_suk]
         static_assertions:
           - "Each eligible route grants +1 Culture and +1 Amenity to the origin and +1 Production and +1 Gold to the supplied destination Quarter. The origin must lack a Tailors’ Quarter."
-          - "The Temple, Stave Church and Prasat use the Temple exchange and Sacristan. The shared Market and Sukiennice chapter in CSC_QUARTERS_TEXT.md includes the Tailor's Culture in its single transaction sentence and only the Bakery's Innkeeper service."
+          - "Include Tailor Culture once in the combined Market and Sukiennice Description. Their Services section shows only the Innkeeper."
           - "The incoming route bullet follows the Service, with no separate material requirement sentence."
           - "The Tailor contributes one complete route transaction and stacks additively with the Fashion House transaction."
           - "Each eligible route to a distinct supplied Tailor destination pays its full +1 Culture and +1 Amenity. The 1/2/4/8/16 import bits and their generated CSC_TradeRouteYieldPresentation rows sum the route count; the base +1 Culture modifier has one explicit registry row and Sukritact's city-yield tooltip moves exactly that active amount from Modifiers to Outgoing Trade Routes without modifier-name inference."
@@ -820,7 +842,7 @@ phases:
           - "The completed Fashion House description omits its Citizen slot, specialist yields, and intrinsic regional Amenity because Civ VI renders those database fields below the authored description; it contains the remaining Stage 4 relationships in shared order: local Textile Workshop exchange; Specialty Material inputs; Amphitheater/Wonder population exchange; each performance Service; trade-route exchange. Transaction effects granted to another city, including the trade-route origin Amenity, remain explicit."
           - "Industry and Corporation Specialty Material sub-bullets appear only through the Monopolies_Mode text action; the always-loaded Fashion House description contains only the standard-improvement line."
           - "The M&C Fashion House text and any combined compatibility override retain the omission of owning-building Citizen slots, specialist yields and intrinsic Amenities. Validate each variant after its conditional UpdateText actions run in load order."
-          - "The Fashion House Civilopedia page matches the CafÃ©'s format and breadth: exactly one Supply Chains title/paragraph followed by one Historical Context title with three history paragraphs, and no Civilopedia Description chapter."
+          - "The Fashion House keeps its native Description, followed by four venue rules under one Opera and Ballet heading in Services, one Supply Chains narrative and three Historical Context paragraphs."
           - "Fashion House Supply Chains prose follows workshop cloth plus improved Specialty Materials into fashionable goods for Amphitheaters and the three named Wonders; its history separately covers the emergence of fashion houses, specialty materials and status, and the relationship between dress, performance, and civic display."
           - "ICON_BUILDING_CSC_TAILORS_FASHION_HOUSE uses the Tailors atlas index 6, and Icons/CSC_TAILORS_ICONS.sql is Content loaded by the shared UpdateIcons action."
         runtime_scenarios:
@@ -859,7 +881,7 @@ phases:
           - "Every refresh recomputes both sides from current ownership, adjacency, functioning buildings, and population, clearing obsolete raw and bit properties after loss of a transaction."
           - "Amphitheater and all three named Wonders are covered."
           - "Amphitheater replacements inherit their building-yield effect and are explicitly included once in Lua lookup and text; named Wonders are never expanded."
-          - "Amphitheater and each named Wonder page retain one integrated Supply Chains section describing the Fashion House exchange; Amphitheater and Theater Square entries also carry the concise Stage Manager pointer required by I.STAGE_MANAGER."
+          - "The Amphitheater, Marae and three Wonders show the complete population exchange in Description. Supply Chains tells each venue’s story without repeating the exchange or Service rules."
         implementation_binding:
           canonical_reference: bakers_cafe_stage4
           method: gameplay_lua_property_bits
@@ -914,7 +936,7 @@ phases:
           - "Each Supply Chains entry follows the service-page structure: the Fashion House draws on workshop cloth and improved Base and Specialty Materials, creates performance dress for the relevant destination, then after one paragraph break explains employment in the named profession and its contribution to Tourism and Great Artist development. Only the Theater Square service exposes an assignable Citizen slot."
           - "The Historical Context entries describe stage management, ballet dancing, musical acting, and operatic singing respectively, connecting each profession to performance dress and its venue."
           - "The Fashion House owns MOD_CSC_TAILORS_STAGE_4_ART_PROPERTY, which exposes CSC_TAILORS_STAGE_4_EFFECT_TOURISM under the exact complete Stage Manager effect gate. The shared Lua art mirror publishes its binary art flag. Physical art selection is integrated separately; the completed district base uses the conjunction of all three Stage 2/3/4 flags, without a parallel art-only gameplay gate."
-          - "The Theater Square, Amphitheater and direct one-level replacements keep one integrated Supply Chains section with the Stage Manager pointer. Bolshoi Theatre, Broadway and Sydney Opera House each use the WONDERS section for the title and prose with their own Service, without replacement expansion."
+          - "Keep the Theater Square and Acropolis district summaries. The Amphitheater and Marae each show Stage Manager in Services. Bolshoi Theatre, Broadway and Sydney Opera House each show only their own profession. Wonder narratives use WONDERS and Service rules use the shared Building layout."
           - "Opera and Ballet description composition uses the bare service text only for NULL/empty base descriptions and a `[NEWLINE][NEWLINE]`-prefixed variant when visible base text exists."
         replacement_binding:
           theater_destination_requirement: engine_inherited
@@ -1061,15 +1083,15 @@ phases:
           - LP.PEDIA.DISTRICT_CHAPTERS
           - LP.PEDIA.BUILDING_CHAPTERS
           - LP.PEDIA.CUSTOMER_APPEND
-          - LP.PEDIA.DISTRICT_CHAPTERS
+          - LP.PEDIA.SERVICE_CHAPTERS
           - LP.PEDIA.RESOURCE_REVERSE_APPEND
           - LP.PEDIA.SALES_DISTRICT_APPEND
           - LP.CIVIC.APPEND
-        outputs: [localization_source, localization_generated, hemp_localization_source, hemp_localization_generated, llamas_localization_source, llamas_localization_generated, r2_localization_source, r2_localization_generated, cashmere_localization_source, cashmere_localization_generated, sukritact_gold_localization_source, sukritact_gold_localization_generated, city_lights_localization_source, city_lights_localization_generated]
+        outputs: [service_pedia_source, service_pedia_generated, pedia_layout, pedia_ui, localization_source, localization_generated, hemp_localization_source, hemp_localization_generated, llamas_localization_source, llamas_localization_generated, r2_localization_source, r2_localization_generated, cashmere_localization_source, cashmere_localization_generated, sukritact_gold_localization_source, sukritact_gold_localization_generated, city_lights_localization_source, city_lights_localization_generated]
         static_assertions:
           - "Every implemented effect appears once across authored and engine-rendered gameplay tooltip text and no unimplemented effect is claimed; owning-building stats rendered by Civ VI must not be repeated in the authored description."
           - "All production-building text variants pass the shared omission validator, including base, M&C, compatibility, combined mode-plus-mod overrides and example sources; validate raw literal patches as well as ordinary and grouped entries."
-          - "Pedia customer and Civic append coverage is complete."
+          - "Register producer and host Services in CSC_ServicePedia_TEXT.md. Check the Civilopedia split after all text overrides, preserve full production and purchase tooltips, and verify Civic append coverage."
           - "Every replacement-sensitive customer description is appended to the base type and each direct replacement exactly once."
           - "Tailors district pedia has the plain headers Base Materials, Specialty Materials, Goods Providers, Sales Districts, and Historical Context in the Bakers order. Native Civilopedia chapter headings never contain texticons. Other visible relationship-class references carry their matching texticon, including prose, material shorthand, resource roles and lens text."
           - "Core and conditional modded Tailors resources each receive a Supply Chains reverse entry identifying their Base or Specialty material role."

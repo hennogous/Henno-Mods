@@ -390,6 +390,15 @@ def validate_phase(
             for failure in validate_statement_boundaries(path):
                 result.error(f"{output_key} SQL syntax: {failure}")
 
+    if "service_pedia_generated" in required_outputs:
+        from quarter_checks.design_text import customer_catalogue, effective_text, text_actions, validate_civilopedia
+        try:
+            texts = effective_text(text_actions(ROOT), set())
+            for failure in validate_civilopedia(texts, *customer_catalogue(ROOT)):
+                result.error(f"Civilopedia: {failure}")
+        except (OSError, KeyError, ValueError, sqlite3.Error) as failure:
+            result.error(f"Civilopedia: {failure}")
+
     if "localization_generated" in required_outputs:
         try:
             for failure in validate_history(implementation, phase_id):

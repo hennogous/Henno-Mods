@@ -1,6 +1,6 @@
 # [Governor requirements for new Quarters, 2 January](../project/docs/quarters/QUARTER-CONTRACT-WORKFLOW.md#governor-promotions-in-a-new-quarter)
 
-Use the shared governor patterns and run all three producer phase checks. Add the Stage 2 wholesale channel with the Stage 3 supply modifier. Register both regional reward attachments and the specialty goods label. The Tailors Stage 4 handoff still expects transaction and Service details in the Supply Chains narrative on five pages. The Description and Services sections already carry them. See test_building_service_pedia.py.
+Use the shared governor patterns and run all three producer phase checks. Add the Stage 2 wholesale channel with the Stage 3 supply modifier. Register both regional reward attachments and the specialty goods label. The [Civilopedia workflow](../project/docs/workflows/localization-markdown-workflow.md#civilopedia-sections-for-producers-and-customers) separates Description, Services and Supply Chains. Check the assembled text after late overrides. See test_building_service_pedia.py.
 
 # [Regional Markets, 2 January](../project/docs/workflows/regional-markets-20270102.md)
 

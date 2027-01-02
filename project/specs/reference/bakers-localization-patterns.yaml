@@ -315,12 +315,13 @@ patterns:
     applies_to: pedia
     authorship_mode: structured_original_prose
     authorship_guidance:
-      - "Copy the Bakery/Café chapter count and factual progression required by the owning implementation requirement, but write original prose for the Tailor or Fashion House."
+      - "Use the shared chapter layout and write original prose for each producer."
       - "The Bakers page is a structural and tonal reference only; do not perform noun substitution on its sentences."
     source_anchor: LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_BAKERS_WATER_MILL_CHAPTER_CSCHAIN_TITLE
-    required_chapters: [CSCHAIN, HISTORY]
+    required_chapters: [CSCSERVICES, CSCHAIN, HISTORY]
     invariant:
-      - "Every visible Quarter producer building has exactly one Supply Chains chapter followed by one Historical Context chapter; never add a duplicate Civilopedia Description chapter."
+      - "Keep the native Description for ordinary mechanics. Follow it with Services, Supply Chains and Historical Context. Preserve the full Service clauses in production, purchase and map tooltips."
+      - "Register producers and hosts in CSC_ServicePedia_TEXT.md. Group multiple venues under one active unlock on the producer page. Use one rule per venue and preserve optional venues, mode overrides and 6T unlocks."
       - "The Supply Chains prose narrates the complete implemented flow from upstream inputs through the building's transformed goods to its customer classes, without becoming a dry modifier list."
       - "Historical Context explains the real trade or institution and follows the building's designed progression from production inputs to its markets or cultural destinations without calling that progression an arc."
       - "Use the exact unadorned titles `Supply Chains` and `Historical Context`; icons belong in prose, not chapter headers."
@@ -339,26 +340,23 @@ patterns:
       - "The Supply Chains paragraph first names the upstream producer, its material inputs, the goods it makes, and the customer or destination receiving that flow."
       - "After exactly one `[NEWLINE][NEWLINE]`, the second paragraph uses `This gives a Citizen the opportunity to take up employment as a <Service> in the <district>...` and expresses the implemented effect in-world. Use an where the spoken name requires it and at for a Wonder venue."
       - "The Historical Context paragraph explains the real occupation and how its work connects the upstream goods flow to the service's destination and gameplay theme."
-      - "Dry prerequisites, unlock timing, and exact numerical effects remain in the normal building Description and are not duplicated as a Civilopedia Description chapter."
+      - "Keep the full rule in the normal tooltip and the Services chapters of the producer and host. The standalone profession keeps its own Supply Chains narrative and history."
 
   - id: LP.PEDIA.CUSTOMER_APPEND
     classification: exact_bakers_structure
     applies_to: pedia
     authorship_mode: curated_integrated_prose
     authorship_guidance:
-      - "Integrate the new Quarter relationship into the page's existing Supply Chains voice and flow; do not append generic one-line boilerplate when several Quarters participate."
-      - "Keep the gameplay transaction and Service-page pointer mechanically exact even while the surrounding prose is original."
+      - "Write one Supply Chains narrative for the venue. Integrate the roles of all participating Quarters in original prose."
+      - "Keep the ordinary tooltip complete. The Civilopedia draws the transaction and the Service rule in separate sections."
     source_anchor: LOC_PEDIA_BUILDINGS_PAGE_BUILDING_GRANARY_CHAPTER_CSCHAIN_TITLE
     invariant:
-      - "Patch every affected vanilla customer building or Wonder with its Tailors interaction."
-      - "The append text is generated from the same implementation requirement as gameplay."
-      - "A customer or destination page has one shared Supply Chains section integrating all Quarter relationships; it never receives one separate section per Quarter."
-      - "CSC_QUARTERS_TEXT.md owns the Market chapter and copies it to the Sukiennice. Quarter files must never append or replace Market prose. The Grand Bazaar replaces the Bank."
-      - "Use one Supply Chains title and one PARA_1 with three paragraphs. Keep the Bakery's final sale and the Market's role as the city's meeting place in the opening. Extend the single per-Citizen sentence with each new Market seller and its yield, then state Production and Gold once for all sellers. Close with the supplied Bakery and the Innkeeper at Medieval Faires."
-      - "When the customer enables a Service, the same integrated section concisely names the supplied producer and unlock and says the Service can be established there. Player-facing text must never direct readers to another Civilopedia page for requirements, effects or details; state relevant information directly and retain the service name as the normal link."
-      - "Base types and direct one-level replacements receive equivalent prose wherever localization does not inherit automatically; named Wonders are updated only when explicitly listed by the design."
-      - "Every external customer needs both CSCHAIN_TITLE and CSCHAIN_PARA_1 in its native section. Use LOC_PEDIA_BUILDINGS_PAGE_ for buildings and their replacements, and LOC_PEDIA_WONDERS_PAGE_ for Wonders even though both use the Building layout. Keep the Service building's own page under BUILDINGS."
-      - "Name the actual venue in the chapter. The Thermal Bath receives Culture from the Café and can establish a Groundskeeper at Urbanization. It must not tell players they need a Zoo."
+      - "Description gives the exchange from the customer's perspective, including the correct population basis and reciprocal payment. Preserve vanilla and modded descriptions. Keep bare and appended _PEDIA variants equivalent."
+      - "Services gives the unlock, host, adjacent supplied producer, linked Service, rewards and applicable slot. Each venue gets only its own Service. A customer that only buys goods from this producer gains no Service from that sale."
+      - "Supply Chains contains one title and one narrative PARA_1 per page. Keep exact payments and establishment rules in their mechanical sections."
+      - "Use LOC_PEDIA_BUILDINGS_PAGE_ for building narratives and LOC_PEDIA_WONDERS_PAGE_ for Wonder narratives. Both use LOC_PEDIA_PAGE_BUILDING_<page>_CHAPTER_CSCSERVICES_ for Services. Keep standalone Service pages under BUILDINGS."
+      - "Cover direct replacements and name the actual venue in its Service rule. A Thermal Bath can establish a Groundskeeper without a Zoo. Named Wonders have no replacement expansion."
+      - "CSC_QUARTERS_TEXT.md owns the shared Market and Sukiennice narrative and LOC_CSC_MARKET_EXCHANGES_PEDIA. Extend the single Description sentence with each seller and its yield, then state the common payment once. Only the Bakery establishes the Innkeeper. Keep individual seller effects in the regular tooltips."
 
   - id: LP.CIVIC.APPEND
     classification: exact_bakers_structure

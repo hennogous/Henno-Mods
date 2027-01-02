@@ -1,5 +1,5 @@
 """Compare the effective English mechanics with the public Quarter pages."""
-from itertools import product
+from itertools import chain, product
 import json
 from pathlib import Path
 import re
@@ -12,6 +12,40 @@ BUILDINGS = {
     "TAILORS": (("TEXTILE_WORKSHOP",), ("TAILOR",), ("FASHION_HOUSE",)),
     "APOTHECARIES": (("HERBALIST",), ("APOTHECARY",), ("ALCHEMIST",)),
 }
+
+# Only sites that host a Service need the Civilopedia description split.
+CUSTOMERS = {
+    "BAKERS": {"GRANARY": "2_EFFECT", "MARKET": "3_EFFECT", "ZOO": "4_EFFECT_ENTER",
+               "FERRIS_WHEEL": "4_EFFECT_WATER"},
+    "TAILORS": {"LIGHTHOUSE": "2_EFFECT", "TEMPLE": "3_TEMPLE_EFFECT",
+                "AMPHITHEATER": "4_AMPHITHEATER_EFFECT", "BOLSHOI_THEATRE": "4_BOLSHOI_EFFECT",
+                "BROADWAY": "4_BROADWAY_EFFECT", "SYDNEY_OPERA_HOUSE": "4_SYDNEY_EFFECT"},
+    "APOTHECARIES": {"SHRINE": "2_EFFECT", "ARMORY": "3_ARMORY_EFFECT", "UNIVERSITY": "4_UNIVERSITY_EFFECT"},
+}
+REPLACEMENTS = {
+    "SUKIENNICE": "MARKET", "THERMAL_BATH": "ZOO", "MADRASA": "UNIVERSITY",
+    "NAVIGATION_SCHOOL": "UNIVERSITY", "STAVE_CHURCH": "TEMPLE", "PRASAT": "TEMPLE",
+    "MARAE": "AMPHITHEATER",
+    "ALCHEMICAL_SOCIETY": "UNIVERSITY",
+}
+
+
+def service_descriptions(garden):
+    tags = {}
+    for quarter, stages in BUILDINGS.items():
+        for building in chain.from_iterable(stages):
+            page = f"CSC_{quarter}_{building}"
+            suffix = "_GARDEN" if garden and building == "CAFE" else ""
+            tags[page] = f"LOC_BUILDING_{page}_DESCRIPTION{suffix}"
+        for page, effect in CUSTOMERS[quarter].items():
+            tags[page] = f"LOC_CSC_{quarter}_STAGE_{effect}"
+    for page, base in REPLACEMENTS.items():
+        tags[page] = tags[base]
+    if garden:
+        tags["LEU_CONSERVATORY"] = "LOC_CSC_BAKERS_STAGE_4_EFFECT_GARDEN"
+    return tags
+
+
 # Check the game markup independently of Astro's icon renderer. Only the
 # mechanical bullets use this vocabulary, never resource tables or history.
 def game_icons(line):
@@ -105,15 +139,9 @@ def customer_catalogue(root):
         """))
         # Unique and game-mode buildings are in the game's BuildingReplaces table,
         # which is unavailable in the separate localization database.
-        for parent, replacements in {
-            "MARKET": ("SUKIENNICE",),
-            "TEMPLE": ("PRASAT", "STAVE_CHURCH"),
-            "AMPHITHEATER": ("MARAE",),
-            "ZOO": ("THERMAL_BATH",),
-            "UNIVERSITY": ("MADRASA", "NAVIGATION_SCHOOL", "ALCHEMICAL_SOCIETY"),
-        }.items():
+        for replacement, parent in REPLACEMENTS.items():
             if "BUILDING_" + parent in customers:
-                customers.update(("BUILDING_" + key, "BUILDINGS") for key in replacements)
+                customers["BUILDING_" + replacement] = "BUILDINGS"
         return sales, customers
 
 
@@ -123,10 +151,69 @@ def validate_customer_pages(texts, customers):
         prefix = f"LOC_PEDIA_{section}_PAGE_{building}_CHAPTER_CSCHAIN_"
         if texts.get(prefix + "TITLE") != "Supply Chains" or not texts.get(prefix + "PARA_1", "").strip():
             failures.append(f"Missing Supply Chains title or entry for {section}/{building}")
+        story = texts.get(prefix + "PARA_1", "")
+        if (" establishes " in story or "_EFFECT}" in story or "_SERVICE_" in story
+                or re.search(r"\+\d+(?:\.\d+)?%? \[ICON_", story)):
+            failures.append(f"{building} Supply Chains narrative repeats a transaction or Service rule")
         other = "BUILDINGS" if section == "WONDERS" else "WONDERS"
         wrong = f"LOC_PEDIA_{other}_PAGE_{building}_CHAPTER_CSCHAIN_"
         if wrong + "TITLE" in texts or wrong + "PARA_1" in texts:
             failures.append(f"{building} has a Supply Chains entry under the wrong section {other}")
+    return failures
+
+
+def validate_service_pages(texts, customers, garden=False):
+    """Compare final Civilopedia sections with the full, unsplit tooltip.
+
+    The native Building layout also draws Wonder pages. Only the narrative
+    uses the section-specific key. Services use the common page key.
+    """
+    failures = []
+    pages = service_descriptions(garden)
+    expected = {"BUILDING_" + page for page in pages}
+    actual = {key.removeprefix("LOC_PEDIA_PAGE_").removesuffix("_CHAPTER_CSCSERVICES_TITLE")
+              for key in texts if key.endswith("_CHAPTER_CSCSERVICES_TITLE")}
+    if expected != actual:
+        failures.append(f"Services pages missing={sorted(expected-actual)}, extra={sorted(actual-expected)}")
+
+    for page, tag in pages.items():
+        building = "BUILDING_" + page
+        if page.startswith("CSC_"):
+            failures.extend(validate_customer_pages(texts, {building: "BUILDINGS"}))
+        elif building not in customers:
+            failures.append(f"{building} has no registered customer site")
+        # A single host has "At <unlock>, <rule>". Producers with several
+        # venues have a shared heading and one line per establishment rule.
+        lines = texts.get(tag, "").split("[NEWLINE]")
+        rules = []
+        regular = []
+        heading = ""
+        for line in lines:
+            if " establishes " in line:
+                if line.startswith("At "):
+                    unlock, _, line = line.partition(", ")
+                    heading = unlock + ":"
+                if page in REPLACEMENTS:
+                    base = REPLACEMENTS[page].title()
+                    article = "an " if page == "ALCHEMICAL_SOCIETY" else "a "
+                    venue = article + page.replace("_", " ").title()
+                    line = re.sub(r"^an? " + base + r"(?= adjacent)", venue, line, flags=re.I)
+                rules.append(line[:1].upper() + line[1:])
+            elif line.startswith("At ") and line.endswith(":"):
+                heading = line
+            elif line:
+                regular.append(line)
+
+        description = texts.get(tag + "_PEDIA", "")
+        if not regular or description.removeprefix("[NEWLINE][NEWLINE]") != "[NEWLINE]".join(regular):
+            failures.append(f"{building} Description must retain exactly the non-Service tooltip lines")
+        if tag + "_APPEND" in texts and texts.get(tag + "_APPEND_PEDIA") != "[NEWLINE][NEWLINE]" + description:
+            failures.append(f"{building} appended Description differs from its bare exchange")
+        prefix = f"LOC_PEDIA_PAGE_{building}_CHAPTER_CSCSERVICES_"
+        body = heading + "[NEWLINE]" + "[NEWLINE][NEWLINE]".join(rules)
+        if (not heading or not rules or texts.get(prefix + "TITLE") != "Services"
+                or texts.get(prefix + "PARA_1") != body):
+            failures.append(f"{building} Services must match its unlock and establishment rules")
     return failures
 
 
@@ -181,6 +268,14 @@ def resolve_unlocks(text, texts):
     return re.sub(r"\{(LOC_CSC_\w+_UNLOCK_NAME)\}", lambda m: texts.get(m[1], m[0]), text)
 
 
+def validate_civilopedia(texts, sales, customers, garden=False):
+    sites = dict(customers)
+    if garden:
+        sites["BUILDING_LEU_CONSERVATORY"] = "BUILDINGS"
+    return (validate_market(texts, sales) + validate_customer_pages(texts, sites)
+            + validate_service_pages(texts, sites, garden))
+
+
 def validate_design_text(root: Path):
     actions = text_actions(root)
     sales, customers = customer_catalogue(root)
@@ -195,9 +290,7 @@ def validate_design_text(root: Path):
         mc, garden, cl = flags
         enabled = {k for k, on in zip(("Monopolies_Mode", "ModSupport_LGD", "ModSupport_CL"), flags) if on}
         texts = effective_text(actions, enabled)
-        failures.extend(validate_market(texts, sales))
-        optional = {"BUILDING_LEU_CONSERVATORY": "BUILDINGS"} if garden else {}
-        failures.extend(validate_customer_pages(texts, {**customers, **optional}))
+        failures.extend(validate_civilopedia(texts, sales, customers, garden))
         for quarter, stages in BUILDINGS.items():
             targets = [(f"LOC_DISTRICT_CSC_{quarter}_QUARTER_DESCRIPTION", 0)]
             for stage, keys in enumerate(stages, start=2):

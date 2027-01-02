@@ -167,6 +167,10 @@ common SQL inputs; those inputs are reused, rather than generated per Quarter.
    consumers and dependent temporary generators there. Let the common compiler
    generate ordinary effects and partner/Wonder registries.
 5. Put descriptions, notification observations, previews and art in section 7.
+   Follow the [Civilopedia section rules](../workflows/localization-markdown-workflow.md#civilopedia-sections-for-producers-and-customers).
+   Register each producer and Service host, including replacements and Wonders.
+   Check the complete tooltip and the separate Description, Services and
+   Supply Chains sections after conditional text actions run.
 6. Wire each output once with its intended criteria and load phase. Compatible
    declarative files can share an action; UI/gameplay contexts remain individual.
 7. Run the focused SQL architecture check, then the contract/phase checks and

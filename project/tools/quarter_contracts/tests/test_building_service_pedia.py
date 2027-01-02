@@ -14,54 +14,23 @@ except ImportError:
 ROOT = Path(__file__).resolve().parents[4]
 MOD = ROOT / "Civ Supply Chains"
 sys.path.insert(0, str(ROOT / "project/tools/quarter_contracts"))
-from quarter_checks.design_text import effective_text, text_actions
-
-MAKERS = {
-    "BAKERS": ("WATER_MILL", "WIND_MILL", "BAKERY", "CAFE"),
-    "TAILORS": ("TEXTILE_WORKSHOP", "TAILOR", "FASHION_HOUSE"),
-    "APOTHECARIES": ("HERBALIST", "APOTHECARY", "ALCHEMIST"),
-}
-CUSTOMERS = {
-    "BAKERS": {"GRANARY": "2_EFFECT", "MARKET": "3_EFFECT", "ZOO": "4_EFFECT_ENTER",
-               "FERRIS_WHEEL": "4_EFFECT_WATER"},
-    "TAILORS": {"LIGHTHOUSE": "2_EFFECT", "TEMPLE": "3_TEMPLE_EFFECT",
-                "AMPHITHEATER": "4_AMPHITHEATER_EFFECT", "BOLSHOI_THEATRE": "4_BOLSHOI_EFFECT",
-                "BROADWAY": "4_BROADWAY_EFFECT", "SYDNEY_OPERA_HOUSE": "4_SYDNEY_EFFECT"},
-    "APOTHECARIES": {"SHRINE": "2_EFFECT", "ARMORY": "3_ARMORY_EFFECT", "UNIVERSITY": "4_UNIVERSITY_EFFECT"},
-}
-REPLACEMENTS = {
-    "SUKIENNICE": "MARKET", "THERMAL_BATH": "ZOO", "MADRASA": "UNIVERSITY",
-    "NAVIGATION_SCHOOL": "UNIVERSITY", "STAVE_CHURCH": "TEMPLE", "PRASAT": "TEMPLE",
-    "MARAE": "AMPHITHEATER",
-    "ALCHEMICAL_SOCIETY": "UNIVERSITY",
-}
-
-
-def descriptions(garden):
-    tags = {}
-    for quarter, buildings in MAKERS.items():
-        for building in buildings:
-            page = f"CSC_{quarter}_{building}"
-            suffix = "_GARDEN" if garden and building == "CAFE" else ""
-            tags[page] = f"LOC_BUILDING_{page}_DESCRIPTION{suffix}"
-        for page, effect in CUSTOMERS[quarter].items():
-            tags[page] = f"LOC_CSC_{quarter}_STAGE_{effect}"
-    for page, base in REPLACEMENTS.items():
-        tags[page] = tags[base]
-    if garden:
-        tags["LEU_CONSERVATORY"] = "LOC_CSC_BAKERS_STAGE_4_EFFECT_GARDEN"
-    return tags
+from quarter_checks.design_text import (
+    BUILDINGS, REPLACEMENTS, customer_catalogue, effective_text, service_descriptions,
+    text_actions, validate_civilopedia,
+)
 
 
 class BuildingServicesTests(unittest.TestCase):
     def test_description_and_chapter_partition(self):
         actions = text_actions(ROOT)
+        sales, customers = customer_catalogue(ROOT)
         variants = ("ModSupport_LGD", "ModSupport_6T", "Monopolies_Mode")
         for flags in itertools.product((False, True), repeat=len(variants)):
             enabled = {key for key, active in zip(variants, flags) if active}
             garden, eras, industry = flags
             loc = effective_text(actions, enabled)
-            pages = descriptions(garden)
+            self.assertEqual(validate_civilopedia(loc, sales, customers, garden), [])
+            pages = service_descriptions(garden)
             self.assertEqual({k for k in loc if k.endswith("_CHAPTER_CSCSERVICES_TITLE")},
                              {f"LOC_PEDIA_PAGE_BUILDING_{p}_CHAPTER_CSCSERVICES_TITLE" for p in pages})
             for page, tag in pages.items():
@@ -107,6 +76,37 @@ class BuildingServicesTests(unittest.TestCase):
                     self.assertNotIn("_EFFECT}", story)
                     self.assertNotIn(" establishes ", story)
 
+    def test_building_layout_registers_services_before_supply_chains(self):
+        layout = (MOD / "Text/CSC_QUARTERS_PEDIA.sql").read_text(encoding="utf-8-sig")
+        with sqlite3.connect(":memory:") as db:
+            db.execute("CREATE TABLE CivilopediaPageLayoutChapters(PageLayoutId,ChapterId,SortIndex)")
+            for statement in re.findall(r"INSERT OR REPLACE INTO CivilopediaPageLayoutChapters\b[^;]+;", layout):
+                db.execute(statement)
+            chapters = db.execute("""
+                SELECT ChapterId, SortIndex FROM CivilopediaPageLayoutChapters
+                WHERE PageLayoutId='Building' AND ChapterId IN ('CSCSERVICES','CSCHAIN') ORDER BY SortIndex
+            """).fetchall()
+        self.assertEqual(chapters, [("CSCSERVICES", 8), ("CSCHAIN", 9)])
+
+    def test_validator_rejects_misplaced_or_missing_mechanics(self):
+        loc = effective_text(text_actions(ROOT), set())
+        sales, customers = customer_catalogue(ROOT)
+        self.assertEqual(validate_civilopedia(loc, sales, customers), [])
+        changes = {
+            "LOC_BUILDING_CSC_BAKERS_CAFE_DESCRIPTION_PEDIA": loc["LOC_BUILDING_CSC_BAKERS_CAFE_DESCRIPTION"],
+            "LOC_CSC_TAILORS_STAGE_4_BROADWAY_EFFECT_PEDIA": "",
+            "LOC_PEDIA_PAGE_BUILDING_MARAE_CHAPTER_CSCSERVICES_PARA_1":
+                loc["LOC_PEDIA_PAGE_BUILDING_AMPHITHEATER_CHAPTER_CSCSERVICES_PARA_1"],
+            "LOC_PEDIA_PAGE_BUILDING_BOLSHOI_THEATRE_CHAPTER_CSCSERVICES_PARA_1":
+                loc["LOC_PEDIA_PAGE_BUILDING_BROADWAY_CHAPTER_CSCSERVICES_PARA_1"],
+            "LOC_PEDIA_PAGE_BUILDING_ARMORY_CHAPTER_CSCSERVICES_TITLE": "",
+            "LOC_PEDIA_BUILDINGS_PAGE_BUILDING_UNIVERSITY_CHAPTER_CSCHAIN_PARA_1":
+                loc["LOC_CSC_APOTHECARIES_STAGE_4_UNIVERSITY_EFFECT_PEDIA"],
+        }
+        for key, value in changes.items():
+            with self.subTest(key=key):
+                self.assertTrue(validate_civilopedia({**loc, key: value}, sales, customers))
+
     def pedia(self):
         lua = LuaRuntime()
         loc = effective_text(text_actions(ROOT), set())
@@ -128,7 +128,7 @@ class BuildingServicesTests(unittest.TestCase):
     def test_market_keys_stay_flat_for_tooltips_and_share_one_pedia_sale(self):
         ui = self.pedia()
         updates = []
-        for quarter in MAKERS:
+        for quarter in BUILDINGS:
             sql = (MOD / "Data" / f"CSC_Q_{quarter}.sql").read_text(encoding="utf-8-sig")
             statements = [s for s in re.findall(r"UPDATE Buildings\s+SET Description[^;]+;", sql)
                           if "'BUILDING_MARKET'" in s]

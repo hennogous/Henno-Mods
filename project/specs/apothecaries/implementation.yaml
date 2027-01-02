@@ -60,6 +60,10 @@ mechanism_bindings:
     units: HP per owner turn, summed by the receiving city
     scope: Owner units on plots purchased by that city. Resolve ownership at turn activation and cap at damage.
 planned_outputs:
+  service_pedia_source: project/localization/CSC_ServicePedia_TEXT.md
+  service_pedia_generated: Civ Supply Chains/Text/CSC_ServicePedia_TEXT.sql
+  pedia_layout: Civ Supply Chains/Text/CSC_QUARTERS_PEDIA.sql
+  pedia_ui: Civ Supply Chains/Lua_UI/Pedia/CivilopediaPage_CSC_QuarterDistricts.lua
   exhibit_names_generated: Civ Supply Chains/Text/CSC_ALL_TEXT.sql
   exhibit_names_source: project/localization/CSC_ALL_TEXT.md
   regional_effects: Civ Supply Chains/Data/CSC_IndustryPolicyEffects.sql
@@ -131,6 +135,24 @@ build_wiring:
     icon_package: XLPs/CSC_Icons.xlp
   criteria_contracts: {}
   actions:
+    service_pedia_generated:
+      id: CSC_ServicePediaText
+      type: UpdateText
+      file: Text/CSC_ServicePedia_TEXT.sql
+      load_order: 16001
+      criteria: []
+    pedia_layout:
+      id: CSC_QuarterPedia
+      type: UpdateDatabase
+      file: Text/CSC_QUARTERS_PEDIA.sql
+      load_order: 800015
+      criteria: []
+    pedia_ui:
+      id: CSC_SharedModules
+      type: ImportFiles
+      file: Lua_UI/Pedia/CivilopediaPage_CSC_QuarterDistricts.lua
+      load_order: 490
+      criteria: []
     regional_effects:
       id: CSC_IndustryPolicyEffects
       type: UpdateDatabase
@@ -353,6 +375,10 @@ phase_validation:
     assertion_module: project/tools/quarter_contracts/quarter_checks/apothecaries_assertions.py
   materials_and_stage2:
     required_outputs:
+    - service_pedia_source
+    - service_pedia_generated
+    - pedia_layout
+    - pedia_ui
     - lens_support
     - core
     - gold
@@ -378,6 +404,10 @@ phase_validation:
     assertion_module: project/tools/quarter_contracts/quarter_checks/apothecaries_assertions.py
   stage3:
     required_outputs:
+    - service_pedia_source
+    - service_pedia_generated
+    - pedia_layout
+    - pedia_ui
     - regional_effects
     - lens_support
     - shared_economy_schema
@@ -408,6 +438,10 @@ phase_validation:
     assertion_module: project/tools/quarter_contracts/quarter_checks/apothecaries_assertions.py
   stage4:
     required_outputs:
+    - service_pedia_source
+    - service_pedia_generated
+    - pedia_layout
+    - pedia_ui
     - exhibit_names_generated
     - exhibit_names_source
     - lens_support
@@ -505,6 +539,10 @@ phase_validation:
     assertion_module: project/tools/quarter_contracts/quarter_checks/apothecaries_assertions.py
   localization_and_integration:
     required_outputs:
+    - service_pedia_source
+    - service_pedia_generated
+    - pedia_layout
+    - pedia_ui
     - shared_economy_schema
     - customer_population_gameplay
     - core
@@ -1075,8 +1113,8 @@ phases:
     static_assertions:
     - Separate Armory and Market transactions pay Science to the customer and Production and Gold to the seller at 0.1 per
       customer citizen. Use Q8 and 0.101.
-    - Include the Apothecary's Science once in the shared Market and Sukiennice transaction sentence in CSC_QUARTERS_TEXT.md.
-      Keep the Surgeon on the Armory page.
+    - Include the Apothecary's Science once in the combined Market and Sukiennice Description in CSC_QUARTERS_TEXT.md.
+      Keep the Surgeon in Armory Services and the Innkeeper in Market and Sukiennice Services.
     runtime_scenarios:
     - Place both sites in one city, change its population and remove one site.
     implementation_binding:
@@ -1419,6 +1457,10 @@ phases:
     - LP.PEDIA.SALES_DISTRICT_APPEND
     - LP.CIVIC.APPEND
     outputs:
+    - service_pedia_source
+    - service_pedia_generated
+    - pedia_layout
+    - pedia_ui
     - localization_source
     - localization_generated
     - r2_localization_source
@@ -1426,6 +1468,8 @@ phases:
     - city_lights_localization_source
     - city_lights_localization_generated
     static_assertions:
+    - Register producers and hosts in CSC_ServicePedia_TEXT.md. Keep exchanges in Description, professions in Services and narrative in Supply Chains. Preserve full tooltips.
+    - Check the Herbalist and Shrine for Incense Bearer, the Apothecary and Armory for Surgeon, and the Alchemist and University family for Pharmacologist. Match each replacement venue and active unlock.
     - Generate localization from Markdown. Verify every native preview, notification family and Civilopedia title.
     - Enforce historical_context from the localization catalog on the generated English text. Require two paragraphs each for the Quarter, Herbalist and Apothecary, three for the Alchemist and one for each of the three Services.
     - The Quarter connects local and imported supplies to ceremony, public care and scholarship. The Herbalist covers identification and trade. The Apothecary covers the shop and institutional orders. The Alchemist covers workshop practice, materials and university teaching.
