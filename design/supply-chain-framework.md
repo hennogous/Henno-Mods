@@ -179,8 +179,6 @@ Procures intermediary goods from a stage 2 supplier in the Quarter, and processe
    * +1 Production and +1 Gold from each incoming trade route, and +1 of the Quarter's main yield and +1 Amenity to the origin city in return, if the stage 3 building is locally supplied and the origin city does not have a Quarter of this type.
       * Trade routes allow sales even without an adjacent customer building.
 
-<!-- gallery: market-routes -->
-
 * At the required technology or civic, the designated customer needs an adjacent supplied stage 3 building to establish and maintain a **Service**.
    * The Service grants its benefit and adds one Citizen slot to the customer district.
    * The Service also provides +1 Great Person point per turn of the relevant type.
@@ -188,6 +186,7 @@ Procures intermediary goods from a stage 2 supplier in the Quarter, and processe
    * Stage 3 buildings supplying services can be identified on the map by their brighter roofs.
 
 <!-- gallery: consumer -->
+<!-- gallery: market-routes -->
 
 ## Stage 4 - Specialty goods building
 
