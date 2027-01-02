@@ -1,3 +1,7 @@
+# [Food Subsidies feasibility, 2 January](../project/docs/civ6-ai/food-subsidies-20270102.md)
+
+Proposal only. Native specialist Food attracted workers in three AI capitals. Check the first turn after losing a bonus and the opportunity cost in Production. The temporary diagnostic used simulated slots, with no CSC changes.
+
 # [Governor requirements for new Quarters, 2 January](../project/docs/quarters/QUARTER-CONTRACT-WORKFLOW.md#governor-promotions-in-a-new-quarter)
 
 Use the shared governor patterns and run all three producer phase checks. Add the Stage 2 wholesale channel with the Stage 3 supply modifier. Register both regional reward attachments and the specialty goods label. The [Civilopedia workflow](../project/docs/workflows/localization-markdown-workflow.md#civilopedia-sections-for-producers-and-customers) separates Description, Services and Supply Chains. Check the assembled text after late overrides. See test_building_service_pedia.py.

@@ -1,5 +1,12 @@
 # CSC findings and evidence
 
+## AI-C238 — Subsidised host districts attracted specialists
+
+2 January 2027, 14.3. Three AI capitals with simulated Service slots went
+from 4 to 22 specialists after one turn with +2 native Food per worker.
+One lost population on withdrawal. The [controlled study](food-subsidies-20270102.md)
+measured assignment and payout only. Reyna's promotion remains a proposal.
+
 ## AI-C237 — Strong customer prices reached their plots more often than their district types were selected
 
 15 December 2026. Problems 2.1 and 14.1. On 131226127 the integrated

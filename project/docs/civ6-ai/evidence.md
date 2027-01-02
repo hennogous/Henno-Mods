@@ -1,5 +1,7 @@
 # Research evidence archive
 
+- [Food Subsidies and specialist assignment — 2 January 2027](food-subsidies-20270102.md)
+
 - [Standalone Lite signed site pricing and timing in Texcoco — 15 December 2026](standalone-lite-customers.md#keeping-complete-pairs-intact)
 
 - [Standalone Lite customer opportunities and Sarpsborg Shrine test — 13 December 2026](standalone-lite-customers.md)
