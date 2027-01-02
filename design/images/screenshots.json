@@ -510,6 +510,17 @@
         468
       ]
     },
+    "rio-specialist-food": {
+      "label": "Food from Specialists",
+      "alt": "Rio de Janeiro’s Food tooltip shows +15 from Worked Tiles and +8 from Specialists on separate lines.",
+      "caption": "Four Specialists work in Rio’s Holy Site. With two active Services there, Food Subsidies gives each Specialist 2 Food. The 8 Food they produce is separate from the 15 Food from Worked Tiles.",
+      "crop": [
+        1648,
+        637,
+        1008,
+        567
+      ]
+    },
     "porto-sales": {
       "label": "Before the route",
       "alt": "City Details showing the Bakery and Café before a Trader arrives",
@@ -729,6 +740,9 @@
     "buildings": [
       "apothecaries-day",
       "salvador-services"
+    ],
+    "specialist-yields": [
+      "rio-specialist-food"
     ],
     "exports": [
       "porto-sales",

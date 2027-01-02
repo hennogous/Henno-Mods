@@ -33,6 +33,8 @@ Look for brighter roofs on the buildings **supplying** a Service. Open **City De
 
 Select a city and hover over any of its six yields. The **from Specialists** line shows what Citizens working in Quarters and other districts produce, including extra Food from Reyna’s [[design/gameplay-integrations#governor-promotions|Food Subsidies]]. The **from Worked Tiles** line excludes specialist yields, so each contribution counts once. Sukritact’s Simple UI Adjustments shows the same breakdown.
 
+<!-- gallery: specialist-yields -->
+
 ### Trade routes
 
 A Trader from Salvador da Bahia can buy from both the Bakery and the Café in Porto Alegre. Compare the two buildings in **City Details** before and after the Trader arrives. Each gains 1 Production and 1 Gold. The Food and Amenities go back to Salvador da Bahia. With Magnus established in Porto Alegre and promoted to Wholesale Trade, look for a third sale at the supplied Mill. Flour brings the three purchases to 3 Food and 2 Amenities. Surplus Logistics adds 1 more Food on this domestic route, even if Salvador da Bahia later builds its own Bakers’ Quarter and stops importing these goods.
