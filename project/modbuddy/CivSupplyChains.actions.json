@@ -1080,16 +1080,6 @@
       },
       {
         "type": "UpdateDatabase",
-        "id": "CSC_Q_ALL_Construction",
-        "properties": {
-          "LoadOrder": "110"
-        },
-        "files": [
-          "Data/CSC_Q_ALL_Construction.sql"
-        ]
-      },
-      {
-        "type": "UpdateDatabase",
         "id": "CSC_Eurekas",
         "properties": {
           "LoadOrder": "200"
@@ -1105,7 +1095,6 @@
         "type": "ImportFiles",
         "id": "CSC_SharedModules",
         "files": [
-          "Lua_UI/ToolTipLoader_CSCQuarterConstruction.lua",
           "Lua_UI/Pedia/CivilopediaPage_CSC_QuarterDistricts.lua",
           "Lua_UI/Adjacencies/CSC_AdjacencyCore.lua",
           "Lua_UI/HistoricMoments/NotificationPanel_CSC_Moments.lua",

@@ -5,17 +5,6 @@
 -- Shared economic table definitions live here; processors own temporary work
 -- tables, and subsystem schemas such as adjacency remain separate.
 
--- The Production tooltip reads the same per-target rates and caps as the
--- native district modifiers. This table holds rules, never per-city state.
-CREATE TABLE IF NOT EXISTS CSC_QuarterConstructionPenalties
-    (
-    ModifierId        TEXT PRIMARY KEY NOT NULL,
-    DistrictType      TEXT NOT NULL REFERENCES Districts (DistrictType),
-    SubjectStackLimit INTEGER NOT NULL,
-    Amount            INTEGER NOT NULL,
-    UNIQUE (DistrictType, SubjectStackLimit)
-    );
-
 CREATE TABLE IF NOT EXISTS CSC_QuarterMaterialAdjacencyConfig
     (
     QuarterKey      TEXT NOT NULL,

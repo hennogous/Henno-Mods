@@ -790,7 +790,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
       if (i === 0) {
         const costNote = $("#card-quarter .costs small")
         const construction = costNote.text().trim().replace(/\s+/g, " ")
-        assert.match(construction, /Standard speed.*same city.*about 30 more Production/)
+        assert.match(construction, /technologies and civics.*60 to 150 Production on Standard speed.*Gold and Faith/)
         assert.equal(panel.children("small").text().trim().replace(/\s+/g, " "), construction)
         for (const note of [costNote, panel.children("small")])
           assert.equal(note.find('img[src$="/icons/production.webp"]').length, 1)

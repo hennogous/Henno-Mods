@@ -17,7 +17,7 @@ Mysticism
 Apothecaries' Quarter
 
 ## LOC_DISTRICT_CSC_APOTHECARIES_QUARTER_DESCRIPTION
-A district in your city specializing in the preparation and sale of medicines.
+A district in your city specializing in the preparation and sale of medicines.[NEWLINE]{LOC_CSC_QUARTER_COST_PROGRESS}
 
 - +1 [ICON_Production] Production from every 2 adjacent River segments.
 - +1 [ICON_Production] Production from each adjacent [ICON_CSC_BASE] Base or [ICON_CSC_SPEC] Specialty Materials resource from this supply chain.

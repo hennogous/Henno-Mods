@@ -78,7 +78,8 @@ VALUES
 --------------------------------------------------------------
 INSERT OR REPLACE INTO CivilopediaPageLayoutChapters
 		(PageLayoutId,					ChapterId,			        SortIndex)	
-VALUES	('District',					'CSCBASE',					7),
+VALUES	('District',					'CSCCONSTRUCTION',			6),
+		('District',					'CSCBASE',					7),
 		('District',					'CSCSPEC',					8),
 		('District',					'CSCGOODS',					9),
 		('District',					'CSCSALES',					10),
@@ -89,6 +90,17 @@ VALUES	('District',					'CSCBASE',					7),
 		('Improvement',					'CSCHAIN',					9),
 		('Resource',					'CSCQUAR',					9),
 		('Project',						'CSCSPEC',					9);
+
+-- Each loaded Quarter shares the construction rules from the Quarters overview.
+INSERT OR REPLACE INTO CivilopediaPageChapterHeaders (SectionId, PageId, ChapterId, Header)
+SELECT 'DISTRICTS', DistrictType, 'CSCCONSTRUCTION', 'LOC_CSC_QUARTER_CONSTRUCTION_TITLE'
+FROM Districts
+WHERE DistrictType GLOB 'DISTRICT_CSC_*_QUARTER';
+
+INSERT OR IGNORE INTO CivilopediaPageChapterParagraphs (SectionId, PageId, ChapterId, Paragraph, SortIndex)
+SELECT SectionId, PageId, ChapterId, 'LOC_PEDIA_CONCEPTS_PAGE_CSC_QUARTERS_CHAPTER_CONSTRUCTION_PARA_1', 1
+FROM CivilopediaPageChapterHeaders
+WHERE SectionId = 'DISTRICTS' AND ChapterId = 'CSCCONSTRUCTION';
 
 -- Run after CSC_MaterialTransactions has reconciled optional resource packs.
 -- Match each supplier to a legal resource in its own material class, including

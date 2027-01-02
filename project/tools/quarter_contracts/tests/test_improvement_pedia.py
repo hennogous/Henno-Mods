@@ -32,6 +32,7 @@ class ImprovementPediaTests(unittest.TestCase):
             CREATE TABLE CivilopediaPageChapterHeaders(SectionId,PageId,ChapterId,Header);
             CREATE TABLE CivilopediaPageChapterParagraphs(SectionId,PageId,ChapterId,Paragraph,SortIndex);
             CREATE TABLE Resources(ResourceType,Name);
+            CREATE TABLE Districts(DistrictType);
             CREATE TABLE Improvements(ImprovementType);
             CREATE TABLE Improvement_ValidResources(ImprovementType,ResourceType);
             CREATE TABLE TypeTags(Type,Tag);

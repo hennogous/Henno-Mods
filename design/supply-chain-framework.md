@@ -89,9 +89,9 @@ The mod introduces the concept of a transaction as an atomic pattern for the yie
 
 #### Construction cost
 
-* On Standard speed, the first Quarter in each city costs 60 Production. Each additional Quarter in that city takes 30 more Production to build than the previous one, before other bonuses.
-   * Only the number of Quarters in that city matters. The game era, build order and Quarters in other cities have no effect.
-   * The city builds each additional Quarter more slowly. The listed cost stays the same, as do purchase prices in Gold or Faith.
+* On Standard speed, a Quarter costs 60 Production at 0% research progress, 105 at 50% and 150 at 100%.
+   * Compare the percentages of the Technology Tree and Civics Tree you’ve completed. The higher percentage sets the cost. Gold and Faith purchase prices rise with the Production cost.
+   * Each Quarter uses a district slot. Building more Quarters does not increase their cost.
 
 #### Yields & Specialists
 

@@ -11,7 +11,7 @@ Urbanization
 Bakers' Quarter
 
 ## LOC_DISTRICT_CSC_BAKERS_QUARTER_DESCRIPTION
-A district in your city specializing in baking.
+A district in your city specializing in baking.[NEWLINE]{LOC_CSC_QUARTER_COST_PROGRESS}
 
 - +1 [ICON_Production] Production from every 2 adjacent River segments once the Water Mill is built, or +1 [ICON_Production] Production if built on Hills terrain once the Wind Mill is built.
 - +1 [ICON_Production] Production from each adjacent [ICON_CSC_BASE] Base or [ICON_CSC_SPEC] Specialty Materials resource from this supply chain.

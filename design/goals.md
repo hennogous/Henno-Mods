@@ -30,7 +30,7 @@ There are a number of principles and objectives I've tried to keep in mind when 
 ### Balance & Pacing
 
 * **Opportunity Cost**: Quarters consume limited city district slots, balancing their significant yields.
-* **Cost Scaling**: Keep the first Quarter affordable in every city, even late in the game. On Standard speed, each additional Quarter in the same city takes about 30 Production to build than the previous one.
+* **Cost Scaling**: Keep Quarters affordable for small cities in the early and middle game. Let costs rise gradually with research so that founding an industry still takes a meaningful investment late in the game.
 * **Progression Pacing**: Integrate Quarter and building unlocks smoothly within the technology / civic progression and overall game flow.
 * **Internal & External Balance**: Strive for relative balance between the eight different Quarter types and ensure that investing in Quarters is a viable, but not dominant, strategy compared to focusing solely on standard game mechanics.
 

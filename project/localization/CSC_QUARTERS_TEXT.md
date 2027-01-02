@@ -128,11 +128,8 @@ Monopolies & Corporations
 - [ICON_Bullet] With this setting enabled, Industries and Corporations now serve as highly productive and profitable sources of [ICON_CSC_BASE] Base and [ICON_CSC_SPEC] Specialty Materials to Quarters instead: all three yields from transactions with Materials improvements increase to +2 for an Industry or +3 for a Corporation.
 - [ICON_Bullet] [ICON_Tourism] Tourism from resource Monopolies remains unchanged by this mod, regardless of whether the resource is used by a Quarter or not.
 
-## LOC_CSC_QUARTER_FIRST_CONSTRUCTION
-No [ICON_Production] Production penalty from other Quarters in this city.
-
-## LOC_CSC_QUARTER_CONSTRUCTION_PENALTY
-{1_rate}% [ICON_Production] Production towards construction because this city has {2_count} other {2_count : plural 1?Quarter; other?Quarters;}. The listed cost stays the same.
+## LOC_CSC_QUARTER_COST_PROGRESS
+As you unlock technologies and civics, the cost rises from 60 to 150 [ICON_Production] Production on Standard speed. [ICON_Gold] Gold and [ICON_Faith] Faith prices rise with it.
 
 ## LOC_CSC_QUARTER_CONSTRUCTION_TITLE
 Quarter construction
@@ -149,9 +146,9 @@ Stages 2–4: Quarters
 Construction cost
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_QUARTERS_CHAPTER_CONSTRUCTION_PARA_1
-- [ICON_Bullet] On Standard speed, the first Quarter in each city costs 60 [ICON_Production] Production. Each additional Quarter in that city takes 30 more [ICON_Production] Production to build than the previous one, before other bonuses.
-- [COLOR:DarkBlue]    [ICON_Bullet][ENDCOLOR] Only the number of Quarters in that city matters. The game era, build order and Quarters in other cities have no effect.
-- [COLOR:DarkBlue]    [ICON_Bullet][ENDCOLOR] The city builds each additional Quarter more slowly. The listed cost stays the same, as do purchase prices in [ICON_Gold] Gold or [ICON_Faith] Faith.
+- [ICON_Bullet] On Standard speed, a Quarter costs 60 [ICON_Production] Production at 0% research progress, 105 at 50% and 150 at 100%.
+- [COLOR:DarkBlue]    [ICON_Bullet][ENDCOLOR] Compare the percentages of the Technology Tree and Civics Tree you’ve completed. The higher percentage sets the cost. [ICON_Gold] Gold and [ICON_Faith] Faith purchase prices rise with the [ICON_Production] Production cost.
+- [COLOR:DarkBlue]    [ICON_Bullet][ENDCOLOR] Each Quarter uses a district slot. Building more Quarters does not increase their cost.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_QUARTERS_CHAPTER_YIELDS_TITLE
 Yields & Specialists

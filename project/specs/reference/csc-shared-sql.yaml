@@ -21,10 +21,6 @@ files:
     file: Data/CSC_Q_ALL_Common.sql
     load_order: 95
     criteria: []
-  construction:
-    file: Data/CSC_Q_ALL_Construction.sql
-    load_order: 110
-    criteria: []
   transactions:
     file: Data/CSC_Q_ALL_TransactionProcessor.sql
     load_order: 2500
@@ -105,6 +101,7 @@ generated_registries:
   - CSC_TradeRoutePayouts
 
 retired_files:
+  - Data/CSC_Q_ALL_Construction.sql
   - Data/CSC_Q_ALL.sql
   - Data/CSC_BuildingTransactionSchema.sql
   - Data/CSC_TradeRouteSchema.sql

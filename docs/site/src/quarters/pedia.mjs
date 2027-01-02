@@ -1,4 +1,4 @@
-import { inlineText, textIcons } from "../content.mjs"
+import { textIcons } from "../content.mjs"
 import { annotate, renderIcons } from "../icons.mjs"
 import { readFileSync } from "node:fs"
 import { DatabaseSync } from "node:sqlite"
@@ -120,9 +120,7 @@ export function pedia(q) {
     focus: inline("{{" + q.focus + "}} " + q.focus[0].toUpperCase() + q.focus.slice(1)),
     civic: q.district.unlock,
     cost: keepAmounts(inline(q.district.cost + " {{production}} Production")),
-    construction: inlineText(
-      "On Standard speed, each additional Quarter in the same city takes about 30 more Production to build than the previous one. The listed cost and purchase prices stay the same.",
-    ),
+    construction: keepAmounts(inline(resolve("LOC_CSC_QUARTER_COST_PROGRESS"))),
     maintenance: keepAmounts(inline(q.district.maintenance_gold + " {{gold}} Gold")),
   }
 
