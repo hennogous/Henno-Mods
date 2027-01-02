@@ -41,12 +41,16 @@ files:
     file: Data/CSC_Q_ALL_MaterialHosts.sql
     load_order: 800010
     criteria: []
+  industry_policy_effects:
+    file: Data/CSC_IndustryPolicyEffects.sql
+    load_order: 9998000
+    criteria: []
   route_reader:
     file: Data/CSC_Q_ALL_TradeRouteReader.sql
     load_order: 9999000
     criteria: []
 
-dependency_order: [adjacency_schema, adjacency_sources, schema, common, construction, transactions, adjacencies, material_hosts, ai_connectors, route_reader]
+dependency_order: [adjacency_schema, adjacency_sources, schema, common, construction, transactions, adjacencies, material_hosts, ai_connectors, industry_policy_effects, route_reader]
 
 # The compiler must see all authored terms, including optional venue/mode legs.
 declaration_tables:

@@ -25,6 +25,7 @@ REQUIREMENTS_BY_PHASE = {
         "I.DISTRICT_RIVER",
     },
     "materials_and_stage2": {
+        "I.PUTTING_OUT_BASE",
         "I.MATERIAL_IMPROVEMENT_EXCHANGES",
         "I.STAGE2_DEFINITION",
         "I.STAGE2_BASE_INPUT",
@@ -32,12 +33,16 @@ REQUIREMENTS_BY_PHASE = {
         "I.DOCKMASTER",
     },
     "stage3": {
+        "I.WHOLESALE_TRADE",
+        "I.REGIONAL_MARKETS",
         "I.STAGE3_DEFINITION_LOCAL_SPECIALISTS",
         "I.STAGE3_POP_CUSTOMERS",
         "I.SACRISTAN",
         "I.STAGE3_TRADE",
     },
     "stage4": {
+        "I.PUTTING_OUT_SPECIALTY",
+        "I.GREAT_EXHIBITIONS",
         "I.STAGE4_DEFINITION_LOCAL_SPECIALISTS",
         "I.STAGE4_SPEC_INPUT",
         "I.STAGE4_POP_CUSTOMERS",
@@ -1592,7 +1597,7 @@ def _stage3_assertions(
     for token in ("R.ReadDefinitions(GameInfo)", "R.Accumulate(", "definitions.channels"):
         if token not in route_ui:
             failures.append(f"Tailors route UI bridge missing {token}")
-    for token in ("CSC_TradeRouteCore.Fields(definitions)", "local BITS = {1, 2, 4, 8, 16}"):
+    for token in ("CSC_TradeRouteCore.Fields(definitions)", "for _, bit in ipairs(field[3]) do"):
         if token not in route_gameplay:
             failures.append(f"Tailors route gameplay bridge missing {token}")
     preview_lua = (root / "Civ Supply Chains/Lua_UI/TradeRoutes/CSC_BTS_TradeRoutePreviewSupport.lua").read_text(encoding="utf-8")

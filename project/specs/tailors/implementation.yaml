@@ -18,6 +18,10 @@ authority_order:
   - "An approved exception is required when the design and an applicable pattern cannot both be satisfied."
 
 mechanism_bindings:
+  governor_promotions:
+    regional_benefit: MOD_CSC_TAILORS_SACRISTAN_FAITH_ATTACH_HOLY_SITE
+    regional_points: MOD_CSC_TAILORS_SACRISTAN_GPP_ATTACH_HOLY_SITE
+    exhibit: Fashion
   material_producer_returns:
     implementation: shared_material_transactions
     catalogue: CSC_MaterialTransactions
@@ -47,6 +51,11 @@ mechanism_bindings:
     cache_keys: live_strings_or_serialized_hashes
 
 planned_outputs:
+  exhibit_names_generated: Civ Supply Chains/Text/CSC_ALL_TEXT.sql
+  exhibit_names_source: project/localization/CSC_ALL_TEXT.md
+  regional_effects: Civ Supply Chains/Data/CSC_IndustryPolicyEffects.sql
+  lens_support: Civ Supply Chains/Lua_UI/Lenses/CSC_QuarterLensSupport.lua
+  art_mirror: Civ Supply Chains/Lua_UI/ArtProperties/CSC_ArtProperties.lua
   shared_economy_schema: Civ Supply Chains/Data/CSC_Q_ALL_Schema.sql
   customer_population_gameplay: Civ Supply Chains/Lua_UI/CustomerPopulationReturns/CSC_CustomerPopulationReturns.lua
   core: Civ Supply Chains/Data/CSC_Q_TAILORS.sql
@@ -99,6 +108,30 @@ build_wiring:
       value: 805cc499-c534-4e0a-bdce-32fb3c53ba38
       inverse: true
   actions:
+    regional_effects:
+      id: CSC_IndustryPolicyEffects
+      type: UpdateDatabase
+      file: Data/CSC_IndustryPolicyEffects.sql
+      load_order: 9998000
+      criteria: []
+    exhibit_names_generated:
+      id: CSC_CommonText
+      type: UpdateText
+      file: Text/CSC_ALL_TEXT.sql
+      load_order: 100
+      criteria: []
+    art_mirror:
+      id: CSC_ArtProperties
+      type: AddGameplayScripts
+      file: Lua_UI/ArtProperties/CSC_ArtProperties.lua
+      load_order: 505
+      criteria: []
+    lens_support:
+      id: CSC_SharedModules
+      type: ImportFiles
+      file: Lua_UI/Lenses/CSC_QuarterLensSupport.lua
+      load_order: 490
+      criteria: []
     shared_economy_schema:
       id: CSC_Q_ALL
       type: UpdateDatabase
@@ -252,15 +285,15 @@ phase_validation:
     required_suites: [contract, output_completeness, sql_style, sql_statement_boundaries, semantic_rows, replacement_coverage, localization_generation, localization_patterns, modbuddy_wiring]
     assertion_module: project/tools/quarter_contracts/quarter_checks/tailors_assertions.py
   materials_and_stage2:
-    required_outputs: [core, gold, monopolies, monopolies_gold, localization_source, localization_generated, monopolies_localization_generated]
+    required_outputs: [lens_support, art_mirror, core, gold, monopolies, monopolies_gold, localization_source, localization_generated, monopolies_localization_generated]
     required_suites: [contract, output_completeness, sql_style, sql_statement_boundaries, semantic_rows, modifier_graph, replacement_coverage, localization_generation, localization_patterns, modbuddy_wiring, conditional_load_boundaries, lua_contract]
     assertion_module: project/tools/quarter_contracts/quarter_checks/tailors_assertions.py
   stage3:
-    required_outputs: [shared_economy_schema, customer_population_gameplay, core, gold, monopolies, monopolies_gold, localization_source, localization_generated, icons, trade_route_yield_presentation_suk, trade_route_yield_tooltip_suk]
+    required_outputs: [regional_effects, lens_support, art_mirror, shared_economy_schema, customer_population_gameplay, core, gold, monopolies, monopolies_gold, localization_source, localization_generated, icons, trade_route_yield_presentation_suk, trade_route_yield_tooltip_suk]
     required_suites: [contract, output_completeness, sql_style, sql_statement_boundaries, semantic_rows, modifier_graph, replacement_coverage, localization_generation, localization_patterns, modbuddy_wiring, lua_contract]
     assertion_module: project/tools/quarter_contracts/quarter_checks/tailors_assertions.py
   stage4:
-    required_outputs: [shared_economy_schema, customer_population_gameplay, core, gold, monopolies, monopolies_gold, localization_source, localization_generated, icons, trade_route_yield_presentation_suk, trade_route_yield_tooltip_suk, wonder_service_gameplay, wonder_service_city_breakdown, wonder_service_plot_tooltip_base, wonder_service_plot_tooltip_suk, wonder_service_city_breakdown_lua, trade_route_state_ui, trade_route_state_context, trade_route_state_gameplay, trade_route_preview_bts, trade_route_preview_unit_panel, monopolies_localization_source, monopolies_localization_generated]
+    required_outputs: [exhibit_names_generated, exhibit_names_source, lens_support, art_mirror, shared_economy_schema, customer_population_gameplay, core, gold, monopolies, monopolies_gold, localization_source, localization_generated, icons, trade_route_yield_presentation_suk, trade_route_yield_tooltip_suk, wonder_service_gameplay, wonder_service_city_breakdown, wonder_service_plot_tooltip_base, wonder_service_plot_tooltip_suk, wonder_service_city_breakdown_lua, trade_route_state_ui, trade_route_state_context, trade_route_state_gameplay, trade_route_preview_bts, trade_route_preview_unit_panel, monopolies_localization_source, monopolies_localization_generated]
     required_suites: [contract, output_completeness, sql_style, sql_statement_boundaries, semantic_rows, modifier_graph, replacement_coverage, localization_generation, localization_patterns, modbuddy_wiring, lua_contract]
     assertion_module: project/tools/quarter_contracts/quarter_checks/tailors_assertions.py
   compatibility:
@@ -481,7 +514,7 @@ phases:
           - "Industry totals are 2/2 and Corporation totals are 3/3."
           - "Industry and Corporation wording is emitted only by a Monopolies_Mode-gated UpdateText action."
         runtime_scenarios:
-          - "Regression CSC-QA-004/005: follow the existing Bakers attach-modifier pattern, with +1 ordinary and additional +1 Industry/+2 Corporation returns. Evaluate all attachments together: ordinary/Industry/Corporation plots receive exactly +1/+1, +2/+2, +3/+3 Production/Gold per source, for Base/Workshop and Specialty/Fashion House. Wrong classes, nonadjacent and foreign plots receive zero; two sources stack."
+          - "Regression CSC-QA-004/005: follow the existing Bakers attach-modifier pattern, with +1 ordinary and additional +1 Industry/+2 Corporation returns. Evaluate all attachments together: ordinary/Industry/Corporation plots receive exactly +1/+1, +2/+2, +3/+3 Production/Gold per source, for Base/Workshop and Specialty/Fashion House. Wrong classes and foreign plots receive zero. Without Putting-Out System, nonadjacent plots also receive zero. Two sources stack."
           - "Test standard improvement, Industry, and Corporation adjacent to the correct stage building."
 
       - id: I.STAGE2_DEFINITION
@@ -497,6 +530,16 @@ phases:
           - "Its Supply Chains prose traces cotton, flax and available wool through spinning and weaving to cloth for the local Tailor and Fashion House, then canvas for an adjacent Lighthouse. Historical Context explains the sequence of textile work and the town and harbor demand for its output without listing modifier yields."
         runtime_scenarios:
           - "Textile Workshop requires only its designed technology and Quarter."
+
+      - id: I.PUTTING_OUT_BASE
+        design_refs: [buildings.D.STAGE2.effects.D.STAGE2.BASE_INPUT]
+        gameplay_patterns: [GP.GOVERNOR.PUTTING_OUT_SYSTEM]
+        localization_patterns: []
+        outputs: [core, gold, monopolies, monopolies_gold, art_mirror, lens_support]
+        static_assertions:
+          - "CSC_TAILORS_TEXTILE_WORKSHOP_BASE binds both buyer and improvement returns for CLASS_CSC_TAILORS_BASE. Register the Stage 2 flow producer and INPUT_ORDINARY now. Add its Wholesale Trade channel with the Stage 3 supply gate."
+        runtime_scenarios:
+          - "With Liang established, the distance-two purchase shows one raised flow and pays both ends once. Retest adjacent and distant inputs together, then remove the adjacent input. The bridge alone cannot provide local supply for Services or exports."
 
       - id: I.STAGE2_BASE_INPUT
         design_refs: [buildings.D.STAGE2.effects.D.STAGE2.BASE_INPUT]
@@ -631,6 +674,17 @@ phases:
         runtime_scenarios:
           - "Verify local exchange, specialist yields, and amenity independently; inspect the Tailor icon, complete description, and both Civilopedia chapters."
 
+      - id: I.REGIONAL_MARKETS
+        design_refs: [buildings.D.STAGE3.effects.D.STAGE3.POP_CUSTOMERS, buildings.D.STAGE3.effects.D.STAGE3.SERVICE]
+        gameplay_patterns: [GP.GOVERNOR.REGIONAL_MARKETS]
+        localization_patterns: [LP.GOVERNOR.REGIONAL_MARKETS]
+        outputs: [core, gold, localization_source, localization_generated, regional_effects, customer_population_gameplay, art_mirror, lens_support]
+        static_assertions:
+          - "Cover every declared population customer. Register the declared benefit and points together in CSC_RegionalRoots. Keep the Sacristan grant adjacent."
+        runtime_scenarios:
+          - "With Reyna established in the customer city, verify each distance-two sale and its raised flow. A distant supplier alone cannot establish Sacristan."
+          - "With an adjacent supplied seller at the Temple, each supplied distant seller adds +10% Faith and +1 Great Prophet point. Check Service focus and ledger, then remove the adjacent supplier. Both stacks disappear while the ordinary distant sale remains."
+
       - id: I.STAGE3_POP_CUSTOMERS
         design_refs: [buildings.D.STAGE3.effects.D.STAGE3.POP_CUSTOMERS]
         gameplay_patterns: [GP.BUILDING.CUSTOMER_TRANSACTION, GP.SCALING.PER_POPULATION_DECIMAL, GP.REPLACEMENT.DIRECT_ONE_LEVEL]
@@ -706,6 +760,16 @@ phases:
         runtime_scenarios:
           - "Prove each prerequisite gate and remove one prerequisite after establishment; verify one MCUIS icon/notification stream and inspect the Sacristan, Holy Site, and Temple pedia integration."
 
+      - id: I.WHOLESALE_TRADE
+        design_refs: [buildings.D.STAGE3.effects.D.STAGE3.TRADE]
+        gameplay_patterns: [GP.GOVERNOR.WHOLESALE_TRADE]
+        localization_patterns: [LP.GOVERNOR.WHOLESALE_TRADE]
+        outputs: [core, gold, localization_source, localization_generated, trade_route_yield_presentation_suk]
+        static_assertions:
+          - "TAILORS_TEXTILES uses the Stage 3 Base supply gate and the supplied Textile Workshop as its required producer. Bind +1 Culture at origin and +1 Production at destination in core, +1 Gold at destination in the Gold companion."
+        runtime_scenarios:
+          - "Compare route preview and payments before and after establishing Magnus with Wholesale Trade. A matching Quarter at origin blocks even domestic National Market routes. No Amenity or exhibit from textiles."
+
       - id: I.STAGE3_TRADE
         design_refs: [buildings.D.STAGE3.effects.D.STAGE3.TRADE]
         gameplay_patterns: [GP.TRADE.SUPPLIED_ROUTE, GP.TRADE.CITY_YIELD_PRESENTATION]
@@ -761,6 +825,16 @@ phases:
           - "ICON_BUILDING_CSC_TAILORS_FASHION_HOUSE uses the Tailors atlas index 6, and Icons/CSC_TAILORS_ICONS.sql is Content loaded by the shared UpdateIcons action."
         runtime_scenarios:
           - "Verify local/specialist effects and cities at radii 5, 6, and 7; inspect the Fashion House icon, complete description, and all Civilopedia history paragraphs."
+
+      - id: I.PUTTING_OUT_SPECIALTY
+        design_refs: [buildings.D.STAGE4.effects.D.STAGE4.SPEC_INPUT]
+        gameplay_patterns: [GP.GOVERNOR.PUTTING_OUT_SYSTEM]
+        localization_patterns: []
+        outputs: [core, gold, monopolies, monopolies_gold, art_mirror, lens_support]
+        static_assertions:
+          - "CSC_TAILORS_FASHION_HOUSE_SPEC binds both buyer and improvement returns for CLASS_CSC_TAILORS_SPEC. Match the Stage 4 flow producer, including optional improvement hosts."
+        runtime_scenarios:
+          - "With Liang established, the distance-two purchase shows one raised flow and pays both ends once. Retest adjacent and distant inputs together, then remove the adjacent input. The bridge alone cannot provide local supply for Services or exports."
 
       - id: I.STAGE4_SPEC_INPUT
         design_refs: [material_improvements.D.MATERIAL.SPECIALTY, buildings.D.STAGE4.effects.D.STAGE4.SPEC_INPUT]
@@ -893,13 +967,23 @@ phases:
           - "Save/reload and advance a turn. The reconciler must keep correct locations, repair deliberately misplaced legacy instances, and remain deterministic. City Breakdown and both supported plot-tooltip paths must show only the actual co-located Service under/on its host Wonder."
           - "Reload a save with supplied Fashion Houses adjacent to the named Wonders and Opera and Ballet unlocked. Previously unestablished variants must appear on their host plots without unset-property/startup errors; confirm separate venue icons and the usual notification transitions when supply is lost/restored. Place two Fashion Houses belonging to different cities beside one venue: expect +4 Tourism and +2 Artist points, falling to +2 Tourism and +1 Artist point when one loses supply."
 
+      - id: I.GREAT_EXHIBITIONS
+        design_refs: [buildings.D.STAGE4.effects.D.STAGE4.TRADE]
+        gameplay_patterns: [GP.GOVERNOR.GREAT_EXHIBITIONS]
+        localization_patterns: []
+        outputs: [core, icons, exhibit_names_source, exhibit_names_generated]
+        static_assertions:
+          - "Link TAILORS_FASHION_HOUSE to its Stage 4 flow producer. Author LOC_CSC_EXHIBIT_TAILORS as Fashion in shared text and regenerate SQL."
+        runtime_scenarios:
+          - "With Pingala established, show Fashion once for +5 Tourism in City Details. Compare local supply, a first import and a duplicate import against route previews. Remove the last source and verify the bonus clears."
+
       - id: I.STAGE4_TRADE
         design_refs: [buildings.D.STAGE4.effects.D.STAGE4.TRADE]
         gameplay_patterns: [GP.TRADE.SUPPLIED_ROUTE, GP.TRADE.CITY_YIELD_PRESENTATION]
         localization_patterns: [LP.TRADE.ROUTE]
         outputs: [core, gold, localization_source, trade_route_yield_presentation_suk, trade_route_yield_tooltip_suk, trade_route_state_ui, trade_route_state_context, trade_route_state_gameplay, trade_route_preview_bts, trade_route_preview_unit_panel]
         static_assertions:
-          - "Each eligible route grants +1 Culture and +1 Amenity to the origin and +1 Production and +1 Gold to the supplied destination Quarter. The origin must lack a Tailors’ Quarter."
+          - "Each eligible route grants +1 Culture and +1 Amenity to the origin and +1 Production and +1 Gold to the supplied destination Quarter. The origin must lack a functioning Tailors’ Quarter unless National Market applies to a domestic route."
           - "The Fashion House contributes one complete route transaction and stacks additively with the Tailor transaction."
           - "Each eligible route to a distinct supplied Fashion House destination pays its full +1 Culture and +1 Amenity through 1/2/4/8/16 import bits. Each Culture bit receives its own presentation row generated from CSC_TradeRoutePayouts; when Tailor and Fashion House transactions both apply, their active registry entries add under Outgoing Trade Routes."
         trade_route_yield_presentation:

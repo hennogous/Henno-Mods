@@ -177,3 +177,26 @@ uses the current 256-scaled Q8 aggregate rate (15 bits, capped at 32767); the
 calibrated 0.101 input represents the designed 0.1 rate under that encoding.
 Stage 4 retains whole per-customer population steps. These implementation units
 are checked against the existing gameplay, rather than inferred from old files.
+
+### Governor promotions in a new Quarter
+
+Use the five phase requirements in the Tailors or Apothecaries
+`implementation.yaml` and the four `GP.GOVERNOR.*` patterns in
+[bakers-gameplay-patterns.yaml](../../specs/reference/bakers-gameplay-patterns.yaml).
+Declare the two Stage 3 reward attachment IDs and the player-facing specialty
+goods name under `mechanism_bindings.governor_promotions`. Reuse the shared
+actions for the policy SQL, text, art refresh and lens. The new Quarter owns
+its declarations and the following checks.
+
+| Phase | Quarter work | In-game check |
+| --- | --- | --- |
+| Materials and Stage 2 | For Liang, register every alternative as a flow producer, bind the Base purchase and both improvement returns, and preserve the ordinary input yield. | Check both ends of a two-tile purchase, including Gold on and off. Remove the adjacent input. Local supply must clear. |
+| Stage 3 | For Magnus, add the Stage 2 channel and payout bindings alongside the ordinary Stage 3 route. The compiler reads the main yield from `INPUT_ORDINARY` and the Base gate from the Stage 3 supply modifier. Include the Wholesale Trade line on every Stage 2 alternative. | Check the preview and paid amounts before and after establishment. Verify the origin exclusion and absence of an Amenity. |
+| Stage 3 | For Reyna, include all population sales and add one `CSC_RegionalRoots` row in `CSC_IndustryPolicyEffects.sql` for the Service benefit and Great Person points. Preserve the adjacent grant and single slot. Use the standard Stage 3 host name and customer requirement ID. | Place a supplied seller two tiles from the customer. Add and remove an adjacent supplied seller. Only the middle state earns both stacks. Check Service focus, ledger and ordinary raised sale throughout. |
+| Stage 4 | Repeat Liang’s purchase checks with Specialty Materials. For Pingala, register the Stage 4 route and add `LOC_CSC_EXHIBIT_<KEY>` in `project/localization/CSC_ALL_TEXT.md`. Regenerate SQL. | Local production and duplicate imports together represent one good worth +5 Tourism. Verify the first and last source in City Details and route previews. |
+
+Use the two `LP.GOVERNOR.*` patterns in producer descriptions, including
+full-text overrides. Refer to Reyna’s customers collectively. Use the existing
+Service count wording without implying that all suppliers are adjacent.
+Surplus Logistics is a shared route bonus. The Storekeeper cap belongs to
+Bakers alone. Neither requires a new Quarter registration.

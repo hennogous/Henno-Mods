@@ -13,6 +13,17 @@ ModSupport mappings, declared ModBuddy wiring, Bakers-derived SQL style for
 outputs that exist, and the clean-start rule. Open design/engine decisions are
 warnings until their phase is approved.
 
+The [governor checklist](../../docs/quarters/QUARTER-CONTRACT-WORKFLOW.md#governor-promotions-in-a-new-quarter)
+covers the four promotions. The contract check requires their patterns in the
+owning phases and the two Regional Markets attachment IDs and exhibit name.
+Run `validate_phase.py <quarter> <phase> --handoff` for each of
+`materials_and_stage2`, `stage3` and `stage4`. The governor checks load the
+Quarter’s literal declarations into an isolated SQLite database. They check
+purchase bindings, wholesale payouts, population customers, the regional
+reward pair, specialty channels and the shared exhibit label. The normal
+localization generation check covers the generated SQL. Use the contract’s
+runtime scenarios to check actual payments, stacking and UI transitions.
+
 Quarter icon layout is an implementation convention inherited from the gameplay
 catalog: district normal/FOW use 0/1, stage 2/3/4 buildings use 4/5/6, and stage
 2/3/4 services use 8/9/10. Quarter contracts may declare a narrow override;

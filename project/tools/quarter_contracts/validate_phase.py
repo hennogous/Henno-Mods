@@ -397,6 +397,12 @@ def validate_phase(
         except (OSError, KeyError, TypeError, ValueError, sqlite3.Error, yaml.YAMLError) as failure:
             result.error(f"Historical Context: {failure}")
 
+    try:
+        for failure in CONTRACTS.governors.phase_errors(ROOT, implementation, phase_id):
+            result.error(failure)
+    except (OSError, KeyError, sqlite3.Error) as failure:
+        result.error(f"Governor declarations: {failure}")
+
     assertion_module = ROOT / str(phase_validation.get("assertion_module", ""))
     run_assertion_module(
         assertion_module, quarter, phase_id, implementation, result

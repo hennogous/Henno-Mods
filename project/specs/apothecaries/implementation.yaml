@@ -13,6 +13,10 @@ authority_order:
 - The current Apothecaries design defines intent.
 - The design contract supplies stable references. Use the shared SQL contract and production Tailors structure for implementation.
 mechanism_bindings:
+  governor_promotions:
+    regional_benefit: MOD_CSC_APOTHECARIES_SURGEON_HEALING_ATTACH_ENCAMPMENT
+    regional_points: MOD_CSC_APOTHECARIES_SURGEON_GPP_ATTACH_ENCAMPMENT
+    exhibit: Chemical Preparations
   material_producer_returns:
     implementation: shared_material_transactions
     catalogue: CSC_MaterialTransactions
@@ -56,6 +60,9 @@ mechanism_bindings:
     units: HP per owner turn, summed by the receiving city
     scope: Owner units on plots purchased by that city. Resolve ownership at turn activation and cap at damage.
 planned_outputs:
+  exhibit_names_generated: Civ Supply Chains/Text/CSC_ALL_TEXT.sql
+  exhibit_names_source: project/localization/CSC_ALL_TEXT.md
+  regional_effects: Civ Supply Chains/Data/CSC_IndustryPolicyEffects.sql
   shared_economy_schema: Civ Supply Chains/Data/CSC_Q_ALL_Schema.sql
   customer_population_gameplay: Civ Supply Chains/Lua_UI/CustomerPopulationReturns/CSC_CustomerPopulationReturns.lua
   core: Civ Supply Chains/Data/CSC_Q_APOTHECARIES.sql
@@ -115,10 +122,8 @@ build_wiring:
     trade_route_state_ui: Lua_UI/TradeRoutes/CSC_TradeRouteInteractions.lua
     trade_route_preview_bts: Lua_UI/TradeRoutes/CSC_BTS_TradeRoutePreviewSupport.lua
     adjacency_rules: Lua_UI/Adjacencies/CSC_AdjacencyProcessor.sql
-    art_mirror: Lua_UI/ArtProperties/CSC_ArtProperties.lua
     lens_palette: Lua_UI/Lenses/CSC_Lens_Colors.sql
     lens_descriptions: Lua_UI/Lenses/CSC_Lens_Text.sql
-    lens_support: Lua_UI/Lenses/CSC_QuarterLensSupport.lua
     service_presentation: Lua_UI/Notifications_Suk_MCUIS/CSC_ServicePresentation.lua
     lens_panel: Lua_UI/Lenses/CSC_SupplyChainsLensPanel.lua
     service_pins: Lua_UI/Lenses/CSC_QuarterServicePins.lua
@@ -126,6 +131,30 @@ build_wiring:
     icon_package: XLPs/CSC_Icons.xlp
   criteria_contracts: {}
   actions:
+    regional_effects:
+      id: CSC_IndustryPolicyEffects
+      type: UpdateDatabase
+      file: Data/CSC_IndustryPolicyEffects.sql
+      load_order: 9998000
+      criteria: []
+    exhibit_names_generated:
+      id: CSC_CommonText
+      type: UpdateText
+      file: Text/CSC_ALL_TEXT.sql
+      load_order: 100
+      criteria: []
+    art_mirror:
+      id: CSC_ArtProperties
+      type: AddGameplayScripts
+      file: Lua_UI/ArtProperties/CSC_ArtProperties.lua
+      load_order: 505
+      criteria: []
+    lens_support:
+      id: CSC_SharedModules
+      type: ImportFiles
+      file: Lua_UI/Lenses/CSC_QuarterLensSupport.lua
+      load_order: 490
+      criteria: []
     shared_economy_schema:
       id: CSC_Q_ALL
       type: UpdateDatabase
@@ -324,6 +353,7 @@ phase_validation:
     assertion_module: project/tools/quarter_contracts/quarter_checks/apothecaries_assertions.py
   materials_and_stage2:
     required_outputs:
+    - lens_support
     - core
     - gold
     - monopolies
@@ -348,6 +378,8 @@ phase_validation:
     assertion_module: project/tools/quarter_contracts/quarter_checks/apothecaries_assertions.py
   stage3:
     required_outputs:
+    - regional_effects
+    - lens_support
     - shared_economy_schema
     - customer_population_gameplay
     - core
@@ -376,6 +408,9 @@ phase_validation:
     assertion_module: project/tools/quarter_contracts/quarter_checks/apothecaries_assertions.py
   stage4:
     required_outputs:
+    - exhibit_names_generated
+    - exhibit_names_source
+    - lens_support
     - shared_economy_schema
     - customer_population_gameplay
     - core
@@ -906,6 +941,16 @@ phases:
     - Irrigation, 80 Production and 2 maintenance.
     runtime_scenarios:
     - Check unlock, maintenance and zero intrinsic specialist slots.
+  - id: I.PUTTING_OUT_BASE
+    design_refs: [buildings.D.STAGE2.effects.D.STAGE2.BASE_INPUT]
+    gameplay_patterns: [GP.GOVERNOR.PUTTING_OUT_SYSTEM]
+    localization_patterns: []
+    outputs: [core, gold, monopolies, monopolies_gold, art_mirror, lens_support]
+    static_assertions:
+      - "CSC_APOTHECARIES_HERBALIST_BASE binds both buyer and improvement returns for CLASS_CSC_APOTHECARIES_BASE. Register the Stage 2 flow producer and INPUT_ORDINARY now. Add its Wholesale Trade channel with the Stage 3 supply gate."
+    runtime_scenarios:
+      - "With Liang established, the distance-two purchase shows one raised flow and pays both ends once. Retest adjacent and distant inputs together, then remove the adjacent input. The bridge alone cannot provide local supply for Services or exports."
+
   - id: I.STAGE2_BASE_INPUT
     design_refs:
     - buildings.D.STAGE2.effects.D.STAGE2.BASE_INPUT
@@ -1000,6 +1045,17 @@ phases:
       Amenity.
     runtime_scenarios:
     - Check the local exchange and specialist yields.
+  - id: I.REGIONAL_MARKETS
+    design_refs: [buildings.D.STAGE3.effects.D.STAGE3.POP_CUSTOMERS, buildings.D.STAGE3.effects.D.STAGE3.SERVICE]
+    gameplay_patterns: [GP.GOVERNOR.REGIONAL_MARKETS]
+    localization_patterns: [LP.GOVERNOR.REGIONAL_MARKETS]
+    outputs: [core, gold, localization_source, localization_generated, regional_effects, customer_population_gameplay, art_mirror, lens_support]
+    static_assertions:
+      - "Cover every declared population customer. Register the declared benefit and points together in CSC_RegionalRoots. Keep the Surgeon grant adjacent."
+    runtime_scenarios:
+      - "With Reyna established in the customer city, verify each distance-two sale and its raised flow. A distant supplier alone cannot establish Surgeon."
+      - "With an adjacent supplied seller at the Armory, each supplied distant seller adds +10 HP healing and +1 Great General point. Check Service focus and ledger, then remove the adjacent supplier. Both stacks disappear while the ordinary distant sale remains."
+
   - id: I.STAGE3_POP_CUSTOMERS
     design_refs:
     - buildings.D.STAGE3.effects.D.STAGE3.POP_CUSTOMERS
@@ -1056,6 +1112,16 @@ phases:
     - Gunpowder, Base and Armory gate +10 healing and one General point per supplier. The city owns the healing sum.
     runtime_scenarios:
     - Test two suppliers, crossing a city border, a foreign unit, loss of supply and a same-turn reload.
+  - id: I.WHOLESALE_TRADE
+    design_refs: [buildings.D.STAGE3.effects.D.STAGE3.TRADE]
+    gameplay_patterns: [GP.GOVERNOR.WHOLESALE_TRADE]
+    localization_patterns: [LP.GOVERNOR.WHOLESALE_TRADE]
+    outputs: [core, gold, localization_source, localization_generated, trade_route_yield_presentation_suk]
+    static_assertions:
+      - "APOTHECARIES_HERBS uses the Stage 3 Base supply gate and the supplied Herbalist as its required producer. Bind +1 Science at origin and +1 Production at destination in core, +1 Gold at destination in the Gold companion."
+    runtime_scenarios:
+      - "Compare route preview and payments before and after establishing Magnus with Wholesale Trade. A matching Quarter at origin blocks even domestic National Market routes. No Amenity or exhibit from herbs."
+
   - id: I.STAGE3_TRADE
     design_refs:
     - buildings.D.STAGE3.effects.D.STAGE3.TRADE
@@ -1117,6 +1183,16 @@ phases:
       and one Amenity within six tiles.
     runtime_scenarios:
     - Check radius six and seven and the local Herbalist exchange.
+  - id: I.PUTTING_OUT_SPECIALTY
+    design_refs: [buildings.D.STAGE4.effects.D.STAGE4.SPEC_INPUT]
+    gameplay_patterns: [GP.GOVERNOR.PUTTING_OUT_SYSTEM]
+    localization_patterns: []
+    outputs: [core, gold, monopolies, monopolies_gold, art_mirror, lens_support]
+    static_assertions:
+      - "CSC_APOTHECARIES_ALCHEMIST_SPEC binds both buyer and improvement returns for CLASS_CSC_APOTHECARIES_SPEC. Match the Stage 4 flow producer, including optional improvement hosts."
+    runtime_scenarios:
+      - "With Liang established, the distance-two purchase shows one raised flow and pays both ends once. Retest adjacent and distant inputs together, then remove the adjacent input. The bridge alone cannot provide local supply for Services or exports."
+
   - id: I.STAGE4_SPEC_INPUT
     design_refs:
     - material_improvements.D.MATERIAL.SPECIALTY
@@ -1197,6 +1273,16 @@ phases:
     - Chemistry, both materials and University gate +10% Science and one Scientist point per supplier.
     runtime_scenarios:
     - Remove each material in turn. Verify Campus slot persistence and notification transitions.
+  - id: I.GREAT_EXHIBITIONS
+    design_refs: [buildings.D.STAGE4.effects.D.STAGE4.TRADE]
+    gameplay_patterns: [GP.GOVERNOR.GREAT_EXHIBITIONS]
+    localization_patterns: []
+    outputs: [core, icons, exhibit_names_source, exhibit_names_generated]
+    static_assertions:
+      - "Link APOTHECARIES_ALCHEMIST to its Stage 4 flow producer. Author LOC_CSC_EXHIBIT_APOTHECARIES as Chemical Preparations in shared text and regenerate SQL."
+    runtime_scenarios:
+      - "With Pingala established, show Chemical Preparations once for +5 Tourism in City Details. Compare local supply, a first import and a duplicate import against route previews. Remove the last source and verify the bonus clears."
+
   - id: I.STAGE4_TRADE
     design_refs:
     - buildings.D.STAGE4.effects.D.STAGE4.TRADE

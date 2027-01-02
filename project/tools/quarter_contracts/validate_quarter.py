@@ -17,6 +17,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from quarter_checks.source import design_digest
+from quarter_checks import governors
 from sql_architecture import load_contract as load_sql_contract, validate_pipeline
 
 
@@ -801,6 +802,8 @@ def validate_quarter(quarter: str, check_clean_start: bool) -> Validation:
             result.error(f"{pattern_id}: missing Bakers source anchor")
 
     requirements = flatten_requirements(implementation)
+    for failure in governors.contract_errors(implementation):
+        result.error(failure)
     requirement_ids = {requirement.get("id") for requirement in requirements}
     if len(requirement_ids) != len(requirements):
         result.error("implementation contains duplicate requirement IDs")

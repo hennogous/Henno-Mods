@@ -278,14 +278,55 @@ patterns:
       - "A conventional customer building whose district is unique in the city retains the normal persistent SQL-grant path; the exact-plot Lua path is only for Wonder-hosted variants."
       - "Wonder-only Great Person effects cannot leak to normal customers."
 
+  - id: GP.GOVERNOR.PUTTING_OUT_SYSTEM
+    classification: reusable_parameterized
+    source_anchor: "CSC_IndustryPolicyEffects.sql (CSC_Procurement), CSC_ArtProperties.lua and CSC_QuarterLensSupport.lua"
+    parameters: [quarter_key, flow_stage, producer_buildings, material_transactions]
+    invariant:
+      - "Register every Stage 2 Base and Stage 4 Specialty buyer in CSC_QuarterFlowBuildings, including alternatives. The shared art property refresh derives policy participants from the flows and material transactions. Verify the Quarter lens reads them. Declare the purchases and both directions of payment using CSC_MaterialTransactions, yield legs, native bindings and improvement hosts."
+      - "The late compiler mirrors the material bindings at exactly two tiles. Preserve Gold, M&C and optional hosts on the same identities. Do not hand-author duplicate distance-two payments. Liang belongs to the buying Quarter city."
+      - "The bridge is a purchase. It cannot satisfy local supply, grant adjacency, start a Service or enable exports. The active Storekeeper counting distant inputs up to +3 Food is Bakers-specific."
+    risk: high
+
+  - id: GP.GOVERNOR.WHOLESALE_TRADE
+    classification: reusable_parameterized
+    source_anchor: "CSC_Q_TAILORS.sql (TAILORS_TEXTILES), CSC_Q_ALL_TransactionProcessor.sql (CSC_WholesaleSources), CSC_Q_ALL_TradeRouteReader.sql and CSC_TradeRouteCore.lua"
+    parameters: [quarter_key, stage2_producers, channels, main_yield]
+    invariant:
+      - "Declare one CSC_TradeRouteChannels row per Stage 2 alternative with unique counters, RequireProducerBuilding=1 and a producer-owned physical Base supply property. Register the producer at Stage 2 with INPUT_ORDINARY for the main yield. Add the channel alongside the single ordinary Stage 3 route whose supply modifier provides the adjacent Base gate. The shared eligibility check reads established Magnus at the destination. Keep the Governor out of the physical supply gate."
+      - "Bind IMPORT_YIELD to +1 main yield at the origin and EXPORT_PRODUCTION to +1 Production at the producer. Bind EXPORT_GOLD to +1 Gold in the Gold companion alone. Supply binding IDs only. The shared processor generates the Stage 2 supply modifier and native payout bits. The route reader feeds origin presentation automatically. No Amenity, finished-goods objective or exhibit."
+      - "Domestic and international origins lacking the corresponding functioning Quarter qualify. National Market bypasses the exclusion for domestic Stage 4 only. Verify preview, live payments, origin yield presentation and cancellation."
+    risk: high
+
+  - id: GP.GOVERNOR.REGIONAL_MARKETS
+    classification: reusable_parameterized
+    source_anchor: "CSC_IndustryPolicyEffects.sql (CSC_RegionalRoots), CSC_CustomerPopulationReturns.lua and CSC_ArtProperties.lua"
+    parameters: [quarter_key, stage3_customers, service_host, benefit_attachment, points_attachment]
+    invariant:
+      - "Declare every ordinary consumer sale once under CSC_BuildingTransactions with ADJACENT_OWNED and PARTNER_POPULATION. The shared scanner adds exact distance two in the same empire for established Reyna in the customer city. Both sides use ordinary customer population rates. Market Rights counts adjacent sellers only."
+      - "Register the two existing producer attachment IDs in CSC_RegionalRoots, benefit first and Great Person points second. Keep both on the same unlock, adjacent improved Base and functioning venue gates. The producer gate must isolate the customer test as REQ_CSC_<KEY>_HAS_ADJ_STAGE_3_SERVICE_CUSTOMER. Preserve direct replacements and 6T unlock edits."
+      - "Retain the adjacent grant, slot, observer and art. Use BUILDING_CSC_<KEY>_STAGE_3_SERVICE with the correct PrereqDistrict. Each supplied distant seller adds one full stack only with a matching adjacent supplied seller. The shared district mirror checks independent local supply even during repair. Multiple distinct Stage 3 Services in one industry require separate host and supply identities before extending this convention."
+      - "Keep the primary attachment as the presentation anchor. Service focus and the ledger require the matching live contribution. Dim other sales and keep an ordinary raised sale visible if the last adjacent supplier disappears. Use neutral count wording that also fits distant sellers."
+    risk: high
+
+  - id: GP.GOVERNOR.GREAT_EXHIBITIONS
+    classification: reusable_parameterized
+    source_anchor: "CSC_ExhibitionGoods.lua, CSC_ExhibitionSupport.lua and project/localization/CSC_ALL_TEXT.md"
+    parameters: [quarter_key, stage4_producers, channels, specialty_goods_label]
+    invariant:
+      - "Register each Stage 4 producer and its specialty route channel under one stable QuarterKey. The route reader derives ProducerStage and SupplyProperty. Local production needs the working producer and both adjacent material classes. Imports use the channel ImportProperty."
+      - "Add LOC_CSC_EXHIBIT_<KEY> naming the specialty goods to CSC_ALL_TEXT.md and regenerate SQL. Supply the normal ICON_<ProducerBuildingType>. City Details and route previews discover the catalogue from Stage 4 channels."
+      - "Only established Pingala with Great Exhibitions earns +5 Tourism per represented QuarterKey. Local output, variants and repeated imports count once. Preserve ordinary Service Tourism. No hardcoded total or new per-Quarter tourism modifier."
+    risk: high
+
   - id: GP.TRADE.SUPPLIED_ROUTE
     classification: specialized_optional
     source_anchor: "CSC_Q_BAKERS.sql plus Quarter trade-route Lua/UI consumers"
     parameters: [source_buildings, destination_yield, quarter_return_yields, origin_amenity, exclusion]
     invariant:
       - "Domestic and international routes pay the same fixed CSC amounts when the destination source building is supplied. Native international route multipliers do not multiply these city/building modifier payouts."
-      - "Quarter return applies only if the origin lacks a functioning Quarter; the cities may belong to different players."
-      - "Amenity applies to the origin city."
+      - "The origin must lack a functioning matching Quarter except for domestic Stage 4 under National Market. Magnus unlocks Stage 2 at the destination."
+      - "Only finished goods provide the origin Amenity. See GP.GOVERNOR.WHOLESALE_TRADE for Stage 2."
       - "Gameplay, route preview, and UnitPanel display use the same property-bit contract."
     risk: high
 
@@ -294,7 +335,7 @@ patterns:
     source_anchor: "ModSupport/ModSupport_SUIA.sql plus UI/Common/Additions/Suk_YieldTT.lua"
     parameters: [registry_output, entry_id, quarter_key, modifier_id, property_name, property_scope, yield_type, amount, display_bucket]
     invariant:
-      - "Every post-route city-yield modifier that should appear as a trade-route source has one explicit CSC_TradeRouteYieldPresentation allowlist row; presentation code never infers eligibility from modifier-name shape."
+      - "Every post-route city-yield modifier that should appear as a trade-route source has one generated CSC_TradeRouteYieldPresentation allowlist row, including Stage 2 wholesale imports; presentation code never infers eligibility from modifier-name shape."
       - "ModSupport_SUIA.sql projects each origin yield from CSC_TradeRoutePayouts. EntryId is CSC_ROUTE_<ChannelId>_<LegKey>_BIT_<Bit>, including BIT_1. Amenities stay separate."
       - "ModifierId is traceability metadata. Runtime detection reads the same city-center plot property consumed by the modifier's REQUIREMENT_PLOT_PROPERTY_MATCHES gate."
       - "The declared YieldType and Amount exactly match the modifier arguments, and the contract's entries aggregate to the designed origin_yields."

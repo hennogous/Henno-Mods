@@ -23,7 +23,7 @@ global_rules:
   - "Use design/quarters/<quarter>.md for the English gameplay bullets, including direction, punctuation and order. Add game icons, substitute Service names, omit engine fields, and apply active mode and mod conditions."
   - "Use Base cost for scaling district construction and Costs for fixed building construction. Show maintenance as a positive Maintenance cost in both cases. Use River segments for the terrain bonus and Garden (Leugi) and Conservatory (Leugi) for optional venues."
   - "Lead every exchange with what the page subject receives, then what it gives in return. Reverse the perspective on the counterpart page. Benefits are additive."
-  - "Trade comes last. Lead with the destination payment, then the origin benefits. Local supply belongs inside this sentence. Explain improved-material requirements only in the general Civilopedia."
+  - "Ordinary Stage 3 and 4 trade comes last. Lead with the destination payment, then the origin benefits. Local supply belongs inside this sentence. Explain improved-material requirements only in the general Civilopedia."
   - "Gold-only generated rows remain in the Gold localization output when the generator supports a split."
   - "Use existing icon tokens and Civ VI typography exactly."
   - "Every visible mention of Base Materials, Specialty Materials, Sales Districts and Goods Providers is immediately preceded by its matching ICON_CSC_BASE, ICON_CSC_SPEC, ICON_CSC_SALES or ICON_CSC_GOODS texticon. This includes prose, descriptions, lens labels and resource role labels, in any case or grammatical number. Native Civilopedia chapter headings stay plain and must never contain texticons. Shared-noun Base and Specialty Materials references require both icons. SQL search needles and comments are not visible text."
@@ -56,6 +56,7 @@ building_description_order:
   - material_input
   - downstream_output
   - customer_output
+  - governor
   - service
   - trade_output
 
@@ -193,6 +194,26 @@ patterns:
       - "The authored building description contains no Citizen-slot/specialist-yield bullet sourced from engine-rendered building fields."
       - "The authored building description contains no standalone local or regional Amenity bullet sourced from engine-rendered building fields."
       - "Localization generation and --check reject duplicate stats in every production-building variant, including grouped tags, explicit WHERE targets and raw literal patches; the catalog validator audits all sources recursively."
+
+  - id: LP.GOVERNOR.WHOLESALE_TRADE
+    classification: exact_bakers_parameterized
+    applies_to: building_description
+    authorship_mode: strict_template
+    authorship_guidance: ["Include every Stage 2 alternative and full description override. Use the correct article in origin_quarter. Keep the Gold payment conditional on the active rules."]
+    source_anchor: LOC_BUILDING_CSC_BAKERS_WATER_MILL_DESCRIPTION
+    order_group: governor
+    template: "With Magnus’s Wholesale Trade, a supplied {producer} can export {goods}. Each incoming trade route from a city without {origin_quarter} gives the building {payment}. The origin receives {main_yield}."
+    required_slots: [producer, goods, origin_quarter, payment, main_yield]
+
+  - id: LP.GOVERNOR.REGIONAL_MARKETS
+    classification: exact_bakers_parameterized
+    applies_to: building_description
+    authorship_mode: strict_template
+    authorship_guidance: ["Follow the ordinary Stage 3 sale. Refer to customers collectively. Keep the adjacent establishment clause in the Service bullet and omit adjacent from the combined supplier count in the Service notification."]
+    source_anchor: LOC_BUILDING_CSC_BAKERS_BAKERY_DESCRIPTION
+    order_group: governor
+    template: "With Reyna’s Regional Markets, customers in her city can buy these goods from up to 2 tiles away at the same rates. A supplied {producer} 2 tiles away also adds its bonuses to {existing_service}."
+    required_slots: [producer, existing_service]
 
   - id: LP.SERVICE.INTRO
     classification: exact_bakers_parameterized

@@ -1,3 +1,7 @@
+# [Governor requirements for new Quarters, 2 January](../project/docs/quarters/QUARTER-CONTRACT-WORKFLOW.md#governor-promotions-in-a-new-quarter)
+
+Use the shared governor patterns and run all three producer phase checks. Add the Stage 2 wholesale channel with the Stage 3 supply modifier. Register both regional reward attachments and the specialty goods label. The Tailors Stage 4 handoff still expects transaction and Service details in the Supply Chains narrative on five pages. The Description and Services sections already carry them. See test_building_service_pedia.py.
+
 # [Regional Markets, 2 January](../project/docs/workflows/regional-markets-20270102.md)
 
 Regional Markets supersedes Consumer Credit. Reyna governs the buyer. Liang governs the Quarter. Two-tile sales pay ordinary rates. Each supplied producer adds full bonuses to an existing Stage 3 Service under Reyna. Keep activation and Market Rights adjacent. The host observer can lag during repair, so check the adjacent producer’s independent supply flag. Great Exhibitions appears only in the established, promoted Pingala city.
@@ -8,7 +12,7 @@ Magnus replaces Division of Labour with Wholesale Trade. Surplus Logistics now g
 
 # [Governor replacements, 1 January](../project/docs/workflows/governor-replacements-20270101.md)
 
-Use the seven Economic cards and four replacement promotions in design/gameplay/policies.md. This supersedes the earlier additive design. Keep the four vanilla tree positions. Great Exhibitions belongs to Pingala alone. Use the customer city's population for Reyna's three-Citizen sale step on both sides. Prices stay unchanged. Liang's reach affects purchases only. Dismiss the Wonder movie before reading Governor events in FireTuner.
+Use the seven Economic cards and four replacement promotions in design/gameplay/policies.md. This supersedes the earlier additive design. Keep the four vanilla tree positions. Great Exhibitions belongs to Pingala alone. Use the customer city's population for both sides of Stage 3 sales at ordinary rates. Prices stay unchanged. Liang's reach affects purchases only. Dismiss the Wonder movie before reading Governor events in FireTuner.
 
 # [Gameplay QA, 31 December](../project/docs/workflows/gameplay-qa-20261231.md)
 
