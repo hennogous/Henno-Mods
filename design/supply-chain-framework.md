@@ -137,21 +137,19 @@ Procures various Base Materials from stage 1 suppliers and processes those into 
 
 *  **Purchases** inputs as +1 of the Quarter's main yield from each adjacent Base Materials improvement in this supply chain, and +1 Production and +1 Gold in return.
    * In Monopolies & Corporations, all three yields increase to +2 for an Industry or +3 for a Corporation.
+   * With Liang's [[design/gameplay-integrations#governor-promotions|Putting-Out System]] promotion, stage 2 buildings can buy Materials from improvements up to two tiles away.
 
 * The stage 2 building **processes** these materials into intermediary goods. Maintenance costs 2 Gold per turn.
 
 * Stage 2 buildings **sell** intermediary goods to local producers and adjacent customers.
    * +1 Production and +1 Gold from the stage 3 and stage 4 buildings in the Quarter, providing +1 of the Quarter's main yield to each in return.
    * +1 Production and +1 Gold from each adjacent customer building, and +1 of the customer's designated yield in return.
+   * With Magnus’s [[design/gameplay-integrations#governor-promotions|Wholesale Trade]] promotion, each locally supplied stage 2 building can also sell intermediary goods to incoming domestic and international Traders from cities without the corresponding Quarter. Each sale gives the seller +1 Production and +1 Gold and the origin city +1 of the Quarter’s main yield.
 
 * At the required technology or civic, a customer adjacent to a supplied stage 2 building establishes a **Service**.
    * The Service grants its benefit and adds one Citizen slot unless the host is the City Center.
    * The Service also provides +1 Great Person point per turn of the relevant type.
-
-### Governor promotions
-
-* With Magnus’s [[design/gameplay-integrations#governor-promotions|Wholesale Trade]], each locally supplied stage 2 building can sell intermediary goods to incoming domestic and international Traders from cities without the corresponding Quarter. Each sale gives the seller +1 Production and +1 Gold and the origin city +1 of the Quarter’s main yield. Intermediary goods grant no Amenity to trade routes, and do not count towards policies or research objectives for finished goods.
-* With Liang's [[design/gameplay-integrations#governor-promotions|Putting-Out System]], stage 2 buildings can buy Materials from improvements up to two tiles away.
+   * Stage 2 buildings supplying services can be identified on the map by their brighter roofs.
 
 <!-- gallery: intermediary -->
 
@@ -187,6 +185,7 @@ Procures intermediary goods from a stage 2 supplier in the Quarter, and processe
    * The Service grants its benefit and adds one Citizen slot to the customer district.
    * The Service also provides +1 Great Person point per turn of the relevant type.
    * With Regional Markets, each matching supplier 2 tiles away also contributes the full Service benefit and Great Person point if it has an adjacent improved Base Material. The Service however still grants only a single Citizen slot. Losing the last adjacent supplier ends the Service, but ordinary sales can continue.
+   * Stage 3 buildings supplying services can be identified on the map by their brighter roofs.
 
 <!-- gallery: consumer -->
 
@@ -218,6 +217,7 @@ Procures intermediary goods from a stage 2 supplier in the Quarter and various S
       * At the required technology or civic, the designated customer establishes a Service if the stage 4 building is supplied with both Base and Specialty Materials.
       * The Service grants its benefit and adds one Citizen slot unless the host is a Wonder.
       * The Service also provides +1 Great Person point per turn of the relevant type.
+      * Stage 4 buildings supplying services can be identified on the map by their brighter roofs.
 
    * +1 Production and +1 Gold from each incoming trade route, and +1 of the Quarter's main yield and +1 Amenity to the origin city in return, if the stage 4 building is locally supplied and the origin city does not have a Quarter of this type. National Market lifts the origin restriction for domestic specialty goods imports.
       * Trade routes allow sales even without an adjacent customer building.
