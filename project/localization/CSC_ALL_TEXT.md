@@ -142,8 +142,8 @@ Specialists in this city earn +1 [ICON_Food] Food for each active Service in the
 ## LOC_CSC_WORKED_TILES_TOOLTIP
 {1_Value : number +#.#;-#.#} from Worked Tiles
 
-## LOC_CSC_FOOD_SUBSIDIES_TOOLTIP
-{1_Value : number +#.#;-#.#} from Reyna’s Food Subsidies
+## LOC_CSC_SPECIALIST_YIELD_TOOLTIP
+{1_Value : number +#.#;-#.#} from Specialists
 
 ## LOC_GOVERNOR_PROMOTION_MERCHANT_CURATOR_NAME
 Great Exhibitions

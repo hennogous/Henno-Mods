@@ -6,7 +6,7 @@ from test_population_catalogue import GAMEPLAY, compile_catalogue, make_world, p
 
 
 class GovernorEconomy(unittest.TestCase):
-    def test_subsidy_tooltips_keep_native_totals_and_filter_only_internal_rows(self):
+    def test_city_tooltips_split_all_specialist_yields_and_subsidies_once(self):
         from lupa.lua51 import LuaRuntime
         from population_catalogue_fixture import MOD
 
@@ -18,11 +18,42 @@ class GovernorEconomy(unittest.TestCase):
             local kind = 'BUILDING_CSC_SUBSIDY_DISTRICT_HOLY_SITE_1'
             local name = 'LOC_GOVERNOR_PROMOTION_MERCHANT_RENEWABLE_ENERGY_NAME'
             GameInfo = {Buildings={{BuildingType='SHRINE'}, {BuildingType=kind}, {BuildingType='TEMPLE'}}}
+            GameInfo.Districts = {}
+            YieldTypes = {FOOD=0, PRODUCTION=1, GOLD=2, SCIENCE=3, CULTURE=4, FAITH=5}
+            local sites = {}
+            local function site(kind, workers, rate, complete)
+                local i = #sites+1
+                GameInfo.Districts[i] = {DistrictType='DISTRICT_'..kind}
+                local d = {workers=workers}
+                function d:GetType() return i end
+                function d:IsComplete() return complete end
+                function d:GetX() return i end
+                function d:GetY() return 0 end
+                function d:GetWorkerCount() return self.workers end
+                function d:GetYield(y) return rate[y] or 0 end
+                sites[i] = d
+                return d
+            end
+            site('CITY_CENTER', 1, 2, true)
+            site('WONDER', 1, 4, true)
+            site('CAMPUS', 1, 3, false)
+            holy = site('HOLY_SITE', 3, {[0]=2, [4]=1, [5]=3}, true)
+            bakers = site('CSC_BAKERS_QUARTER', 2, {[0]=3, [1]=1, [2]=2, [3]=1, [4]=2}, true)
+            Map = {GetPlot=function(x,y) return sites[x] end}
+            city = {GetDistricts=function() return {Members=function() return ipairs(sites) end} end}
             Locale = {Lookup=function(key, amount)
-                return '+'..amount..(key=='LOC_CSC_WORKED_TILES_TOOLTIP' and ' from Worked Tiles' or ' subsidy')
+                assert(key=='LOC_CSC_WORKED_TILES_TOOLTIP' or key=='LOC_CSC_SPECIALIST_YIELD_TOOLTIP')
+                return '+'..amount..(key=='LOC_CSC_WORKED_TILES_TOOLTIP' and ' from Worked Tiles' or ' from Specialists')
             end}
-            function GetCityData(workers, text)
+            function GetCityData(city, text, ordinary)
+                if ordinary then return {FoodPerTurnToolTip=text, Buildings={}, BuildingsAndDistricts={}} end
+                local workers = holy.workers
                 return {FoodPerTurn=30, FoodPerTurnToolTip=text, BuildingsNum=3,
+                    ProductionPerTurnToolTip='+4.5 from Worked Tiles',
+                    GoldPerTurnToolTip='+4 from Worked Tiles[NEWLINE]+1 from Districts',
+                    SciencePerTurnToolTip='+6 from Population[NEWLINE]+4 from Worked Tiles',
+                    CulturePerTurnToolTip='+8 from Worked Tiles',
+                    FaithPerTurnToolTip='+9 from Worked Tiles',
                     Buildings={{Name='Shrine'},{Name=name},{Name=name}},
                     BuildingsAndDistricts={{Buildings={{Type='SHRINE'},
                         {Type=kind,isBuilt=true,Citizens=workers},
@@ -34,12 +65,24 @@ class GovernorEconomy(unittest.TestCase):
             install()
             install()
             local text = '+6 from Buildings[NEWLINE]+24 from Worked Tiles'
-            local d = GetCityData(3, text)
+            local d = GetCityData(city, text)
             assert(d.FoodPerTurn==30 and d.BuildingsNum==1 and #d.Buildings==1)
             assert(#d.BuildingsAndDistricts[1].Buildings==1)
-            assert(d.FoodPerTurnToolTip=='+6 from Buildings[NEWLINE]+18 from Worked Tiles[NEWLINE]+6 subsidy')
-            assert(GetCityData(0, text).FoodPerTurnToolTip==text)
-            assert(GetCityData(3, '+24 custom').FoodPerTurnToolTip=='+24 custom')
+            assert(d.FoodPerTurnToolTip=='+6 from Buildings[NEWLINE]+12 from Worked Tiles[NEWLINE]+12 from Specialists')
+            assert(d.ProductionPerTurnToolTip=='+2.5 from Worked Tiles[NEWLINE]+2 from Specialists')
+            assert(d.GoldPerTurnToolTip=='+4 from Specialists[NEWLINE]+1 from Districts')
+            assert(d.SciencePerTurnToolTip=='+6 from Population[NEWLINE]+2 from Worked Tiles[NEWLINE]+2 from Specialists')
+            assert(d.CulturePerTurnToolTip=='+1 from Worked Tiles[NEWLINE]+7 from Specialists')
+            assert(d.FaithPerTurnToolTip=='+9 from Specialists')
+            holy.workers = 0
+            assert(GetCityData(city, text).FaithPerTurnToolTip=='+9 from Worked Tiles')
+            assert(GetCityData(city, text, true).FoodPerTurnToolTip==
+                '+6 from Buildings[NEWLINE]+18 from Worked Tiles[NEWLINE]+6 from Specialists')
+            assert(GetCityData(city, '+6 from Worked Tiles', true).FoodPerTurnToolTip=='+6 from Specialists')
+            assert(GetCityData(city, '+24 custom').FoodPerTurnToolTip=='+24 custom')
+            assert(GetCityData(city, '+1 from Worked Tiles').FoodPerTurnToolTip=='+1 from Worked Tiles')
+            bakers.workers = 0
+            assert(GetCityData(city, text).FoodPerTurnToolTip==text)
             local raw = {BuildingTypes={1,2,3}, BuildingNames={'Shrine','Hidden','Temple'},
                 BuildingsPillaged={false,false,true}, Yields={YIELD_FOOD=6}}
             local plot = CSC_ServicePresentation.VisiblePlotData(raw)

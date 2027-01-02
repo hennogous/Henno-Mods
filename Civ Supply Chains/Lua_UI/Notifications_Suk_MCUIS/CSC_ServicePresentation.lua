@@ -68,25 +68,60 @@ end
 -- CityPanel and Suk's yield table both start with the game's breakdown.
 -- Split only a known, round-trippable localized subtotal. If another mod
 -- changes its format, leave the original arithmetic and labels intact.
-local function separateFood(text, amount)
+local function separateSpecialists(text, amount)
     -- Firaxis uses a named Value argument that Lua cannot populate.
     local key = "LOC_CSC_WORKED_TILES_TOOLTIP"
     return (text:gsub("[^%[%]]+", function(line)
         local number = line:match("[%+%-]?%d+[.,]?%d*")
         local value = number and tonumber((number:gsub(",", ".")))
         if value and value >= amount and line == Locale.Lookup(key, value) then
-            local label = Locale.Lookup("LOC_CSC_FOOD_SUBSIDIES_TOOLTIP", amount)
+            local label = Locale.Lookup("LOC_CSC_SPECIALIST_YIELD_TOOLTIP", amount)
             if value == amount then return label end
             return Locale.Lookup(key, value - amount) .. "[NEWLINE]" .. label
         end
     end))
 end
 
+-- Match PlotToolTip's Specialists section. The plot rate already includes
+-- all citizen yields (including Food Subsidies). District:GetYield is a
+-- separate source. Count each worked district once, even with no buildings.
+local cityTooltips = {
+    FoodPerTurnToolTip = "FOOD",
+    ProductionPerTurnToolTip = "PRODUCTION",
+    GoldPerTurnToolTip = "GOLD",
+    SciencePerTurnToolTip = "SCIENCE",
+    CulturePerTurnToolTip = "CULTURE",
+    FaithPerTurnToolTip = "FAITH",
+}
+
+local function splitSpecialistYields(data, city)
+    local totals = {}
+    for _, district in city:GetDistricts():Members() do
+        local row = GameInfo.Districts[district:GetType()]
+        local kind = row and row.DistrictType
+        if kind and kind ~= "DISTRICT_CITY_CENTER" and kind ~= "DISTRICT_WONDER" and district:IsComplete() then
+            local plot = Map.GetPlot(district:GetX(), district:GetY())
+            local workers = plot and plot:GetWorkerCount() or 0
+            if workers > 0 then
+                for field, yield in pairs(cityTooltips) do
+                    if data[field] then
+                        totals[field] = (totals[field] or 0) + workers * plot:GetYield(YieldTypes[yield])
+                    end
+                end
+            end
+        end
+    end
+    for field, amount in pairs(totals) do
+        if amount > 0 then data[field] = separateSpecialists(data[field], amount) end
+    end
+end
+
 -- InternalOnly still appears in both of CitySupport's building lists.
--- Each installed tier contributes exactly one Food per actual worker.
 -- Strip the entries only from the snapshot, retaining all native yields.
-local function visibleCityData(data)
-    if not data or not data.Buildings or not data.BuildingsAndDistricts then return data end
+local function visibleCityData(data, city)
+    if not data then return data end
+    if city then splitSpecialistYields(data, city) end
+    if not data.Buildings or not data.BuildingsAndDistricts then return data end
     local found = false
     for i = #data.Buildings, 1, -1 do
         if data.Buildings[i].Name == subsidyName then
@@ -95,20 +130,14 @@ local function visibleCityData(data)
         end
     end
     if not found then return data end
-    local food = 0
     for _, district in ipairs(data.BuildingsAndDistricts) do
         local list = district.Buildings or {}
         for i = #list, 1, -1 do
-            local b = list[i]
-            if isSubsidy(b.Type) then
-                if b.isBuilt and not b.isPillaged then food = food + (b.Citizens or 0) end
+            if isSubsidy(list[i].Type) then
                 table.remove(list, i)
                 data.BuildingsNum = data.BuildingsNum - 1
             end
         end
-    end
-    if food > 0 and data.FoodPerTurnToolTip then
-        data.FoodPerTurnToolTip = separateFood(data.FoodPerTurnToolTip, food)
     end
     return data
 end
@@ -147,7 +176,7 @@ if UI and Events and Events.LoadGameViewStateDone then
     Events.LoadGameViewStateDone.Add(function()
         if type(GetCityData) ~= "function" or P.cityReader then return end
         P.cityReader = GetCityData
-        GetCityData = function(...) return visibleCityData(P.cityReader(...)) end
+        GetCityData = function(city, ...) return visibleCityData(P.cityReader(city, ...), city) end
         watchSubsidies()
     end)
 end
