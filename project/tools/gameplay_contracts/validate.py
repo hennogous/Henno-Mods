@@ -212,6 +212,9 @@ def policies(db, spec, md, loc, grand):
         name = loc["LOC_" + promo + "_NAME"]
         expect(name + " description", bool(loc["LOC_" + promo + "_DESCRIPTION"]), True)
         expect(name + " promotion", "| **" + name + "** |" in md, True)
+    for table in ("BuildingModifiers", "ImprovementModifiers"):
+        expect("remove Renewable Subsidizer power from " + table, values(db,
+               f"SELECT ModifierId FROM {table} WHERE ModifierId GLOB 'MERCHANT_RENEWABLE_ENERGY_*'"), [])
     tourism = list(db.execute("""SELECT P.Value, CAST(A.Value AS INTEGER) FROM TraitModifiers T
         JOIN Modifiers M USING(ModifierId) JOIN ModifierArguments A USING(ModifierId)
         JOIN RequirementSetRequirements R ON R.RequirementSetId=M.SubjectRequirementSetId

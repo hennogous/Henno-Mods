@@ -1,6 +1,6 @@
-# [Food Subsidies feasibility, 2 January](../project/docs/civ6-ai/food-subsidies-20270102.md)
+# [Food Subsidies, 2 January](../project/docs/civ6-ai/food-subsidies-20270102.md)
 
-Proposal only. Native specialist Food attracted workers in three AI capitals. Check the first turn after losing a bonus and the opportunity cost in Production. The temporary diagnostic used simulated slots, with no CSC changes.
+Reyna replaces Renewable Subsidizer with Food Subsidies. Native specialist Food scales by active Service in the district up to +2. Keep the plot total and split Worked Tiles in the city tooltip. Two AI capitals staffed real Holy Sites at both rates. Watch displaced Production and low Food reserves on withdrawal.
 
 # [Governor requirements for new Quarters, 2 January](../project/docs/quarters/QUARTER-CONTRACT-WORKFLOW.md#governor-promotions-in-a-new-quarter)
 

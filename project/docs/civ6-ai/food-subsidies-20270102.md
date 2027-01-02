@@ -1,11 +1,88 @@
 # Food Subsidies and specialist assignment
 
-2 January 2027 · AI-C238 · roadmap 14.3 · feasibility only
+2 January 2027 · AI-C238 and AI-C239 · roadmap 14.3
+
+## Implemented promotion with real Services
+
+Both AI capitals worked more Holy Site slots with the subsidy. The return
+is district-wide. Every worker earns +1 Food per active profession, capped
+at +2. It remains worth checking the tiles workers leave and the city's
+Food reserves before moving Reyna.
+
+The follow-up used the same DX11 ruleset and seeds as the initial study,
+with a temporary CSC package based on ccce3e04 plus the Food Subsidies
+changes and Sukritact’s Simple UI Adjustments. The package used the installed
+cooked assets. The separate Quarter construction changes were outside this
+test. Local evidence lives in
+`Desktop/Codex/CSC-Food-Subsidies-Implementation-20270102/suk02`.
+The gameplay SQL and ArtProperties Lua SHA256 prefixes were
+`B646B08B8E7C123C` and `65EDFE886D69D62A`.
+
+### Citizen assignment
+
+Requests 01–02 built a Holy Site, Shrine, Temple, supplied Herbalist and
+supplied Tailor in each AI capital at players 1 and 3. Their Holy Sites
+were plots 1421 and 430. Player 2 was too close to the test cities.
+Both native Service observers and both grants were present. FireTuner
+switched the promotion's city property on and off for these two AIs.
+The game's regular citizen allocation saw the actual CSC specialist yields.
+No orders or locks were placed. Governor selection and placement remain untested.
+
+* **Two Services, requests 05–07.** Zero Holy Site workers on T2 became
+  four per city on T3 and T4. Withdrawing the property took effect on
+  the turn refresh. By T5 both sites were empty. Player 1 dropped from
+  11 population to 10 after holding just 1.27 Food on T4. Player 3 stayed
+  at 10 with 103 stored. Its earlier decline from 11 to 10 preceded treatment.
+* **One Service, requests 10–16.** Pillage the Herbalist and keep the
+  Sacristan. From zero each on T7 the sites reached 0 and 2 workers on
+  T8, then 3 and 2 on T9. Withdrawal and a gameplay refresh immediately
+  reduced Food by 3 and 2. By T10 both were empty and populations held.
+  A flood paused UI playback on T8. Use gameplay observations for T9
+  until the popup was dismissed before request 15.
+
+**Matched T14 check, request 17.** Raise population by one and return it
+to 12 and 10 respectively to trigger fresh assignment. Repeat without
+the subsidy after each treatment. Both baselines reproduced exactly.
+
+| Active Services | Workers before → during → after | Combined Food before → during | Combined Production before → during |
+| --- | --- | --- | --- |
+| Sacristan | 0 → 5 → 0 | 53 → 47 | 46.5 → 41.9 |
+| Sacristan and Incense Bearer | 0 → 8 → 0 | 53 → 55 | 49.9 → 36.9 |
+
+The second comparison follows Herbalist repair. Compare each treatment
+with its own baseline. At +1 the five specialists collectively received
+5 Food, yet the cities lost 6 net Food through reassignment. At +2 the
+eight workers earned 16 gross Food for a net gain of 2. These are small
+constructed cases. They establish responsiveness and a potential cost.
+
+### Governor and interface checks
+
+The human capital used the actual promotion in place on T6. One Holy
+Site worker and three Commercial Hub workers added 5 Food, raising the
+city from 23.32 to 28.32. Request 08 showed 2 and 3 Food on the respective
+plots. The city, overview and report retained 14 buildings. Worked Tiles
+went from a native 24 to a displayed 19 plus 5 from Food Subsidies.
+Suk's FoodGrid parsed both rows before consumption, Amenities and Housing.
+Unknown localized breakdowns retain their original total.
+
+Request 09 tested two, one and zero live Holy Site Services as well as
+Market pillage and repair. An open panel could miss a removal. The
+CityPanel event refresh was loaded live in request 12. On T9, after
+the flood, request 15 verified the open FoodGrid changed from +6 to +3
+on Herbalist pillage, back to +6 on repair and cleared on reassignment.
+The original city lost both subsidies immediately. The destination gained
++3 for its three Commercial Hub workers only on T14 (request 16).
+The first launch had failed to create the internal buildings until the
+temporary SQL column received an explicit alias. Use only suk02 for results.
+The controller verified a clean exit, removal of the temporary package,
+all 145 mod preferences and restoration of the six original autosave files.
+
+## Earlier feasibility study
 
 In three constructed AI capitals a native +2 Food per specialist changed
 which plots citizens worked. The first AI turn with the bonus moved total
-district staffing from 4 to 22. If Reyna gets this promotion, count each
-eligible district once and test the loss of Food when she moves.
+district staffing from 4 to 22. The later implementation above counts
+distinct active Services within each eligible district.
 
 ## What was measured
 

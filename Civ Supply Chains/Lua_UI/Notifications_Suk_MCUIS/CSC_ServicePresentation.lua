@@ -60,6 +60,98 @@ function P.FilterUIYields()
     P.filtered = true
 end
 
+local subsidyName = "LOC_GOVERNOR_PROMOTION_MERCHANT_RENEWABLE_ENERGY_NAME"
+local function isSubsidy(kind)
+    return type(kind) == "string" and kind:find("^BUILDING_CSC_SUBSIDY_") ~= nil
+end
+
+-- CityPanel and Suk's yield table both start with the game's breakdown.
+-- Split only a known, round-trippable localized subtotal. If another mod
+-- changes its format, leave the original arithmetic and labels intact.
+local function separateFood(text, amount)
+    -- Firaxis uses a named Value argument that Lua cannot populate.
+    local key = "LOC_CSC_WORKED_TILES_TOOLTIP"
+    return (text:gsub("[^%[%]]+", function(line)
+        local number = line:match("[%+%-]?%d+[.,]?%d*")
+        local value = number and tonumber((number:gsub(",", ".")))
+        if value and value >= amount and line == Locale.Lookup(key, value) then
+            local label = Locale.Lookup("LOC_CSC_FOOD_SUBSIDIES_TOOLTIP", amount)
+            if value == amount then return label end
+            return Locale.Lookup(key, value - amount) .. "[NEWLINE]" .. label
+        end
+    end))
+end
+
+-- InternalOnly still appears in both of CitySupport's building lists.
+-- Each installed tier contributes exactly one Food per actual worker.
+-- Strip the entries only from the snapshot, retaining all native yields.
+local function visibleCityData(data)
+    if not data or not data.Buildings or not data.BuildingsAndDistricts then return data end
+    local found = false
+    for i = #data.Buildings, 1, -1 do
+        if data.Buildings[i].Name == subsidyName then
+            table.remove(data.Buildings, i)
+            found = true
+        end
+    end
+    if not found then return data end
+    local food = 0
+    for _, district in ipairs(data.BuildingsAndDistricts) do
+        local list = district.Buildings or {}
+        for i = #list, 1, -1 do
+            local b = list[i]
+            if isSubsidy(b.Type) then
+                if b.isBuilt and not b.isPillaged then food = food + (b.Citizens or 0) end
+                table.remove(list, i)
+                data.BuildingsNum = data.BuildingsNum - 1
+            end
+        end
+    end
+    if food > 0 and data.FoodPerTurnToolTip then
+        data.FoodPerTurnToolTip = separateFood(data.FoodPerTurnToolTip, food)
+    end
+    return data
+end
+
+-- Pillage can remove a tier without refreshing an open city panel.
+-- Removal sends coordinates only. Coalesce changes for the selected city
+-- until the game has published the final buildings and specialist rates.
+local function watchSubsidies()
+    if ContextPtr:GetID() ~= "CityPanel" or type(RefreshIfMatch) ~= "function" then return end
+    local dirty
+    local function schedule(x, y)
+        local city = UI.GetHeadSelectedCity()
+        if dirty or not city then return end
+        local plot = Map.GetPlot(x, y)
+        local host = plot and Cities.GetPlotPurchaseCity(plot)
+        if host and host:GetOwner() == city:GetOwner() and host:GetID() == city:GetID() then
+            dirty = true
+        end
+    end
+    Events.BuildingRemovedFromMap.Add(schedule)
+    Events.BuildingAddedToMap.Add(function(x, y, index)
+        local row = GameInfo.Buildings[index]
+        if row and isSubsidy(row.BuildingType) then schedule(x, y) end
+    end)
+    Events.GameCoreEventPublishComplete.Add(function()
+        if not dirty then return end
+        dirty = false
+        local city = UI.GetHeadSelectedCity()
+        if city then RefreshIfMatch(city:GetOwner(), city:GetID()) end
+    end)
+end
+
+-- ToolTipLoader can run before CitySupport defines GetCityData. Install
+-- once per UI context after other mods have supplied their city readers.
+if UI and Events and Events.LoadGameViewStateDone then
+    Events.LoadGameViewStateDone.Add(function()
+        if type(GetCityData) ~= "function" or P.cityReader then return end
+        P.cityReader = GetCityData
+        GetCityData = function(...) return visibleCityData(P.cityReader(...)) end
+        watchSubsidies()
+    end)
+end
+
 local function copyFields(source)
     local copy = {}
     for k, v in pairs(source) do copy[k] = v end
@@ -85,8 +177,23 @@ end
 function P.VisiblePlotData(data)
     local plot = visibleYields(data.Yields)
     local district = visibleYields(data.DistrictYields)
-    if plot == data.Yields and district == data.DistrictYields then return data end
-    local visible = copyFields(data)
+    local visible
+    for i = #(data.BuildingTypes or {}), 1, -1 do
+        local row = GameInfo.Buildings[data.BuildingTypes[i]]
+        if row and isSubsidy(row.BuildingType) then
+            if not visible then
+                visible = copyFields(data)
+                for _, key in ipairs({"BuildingTypes", "BuildingNames", "BuildingsPillaged"}) do
+                    if data[key] then visible[key] = copyFields(data[key]) end
+                end
+            end
+            table.remove(visible.BuildingTypes, i)
+            if visible.BuildingNames then table.remove(visible.BuildingNames, i) end
+            if visible.BuildingsPillaged then table.remove(visible.BuildingsPillaged, i) end
+        end
+    end
+    if not visible and plot == data.Yields and district == data.DistrictYields then return data end
+    visible = visible or copyFields(data)
     visible.Yields, visible.DistrictYields = plot, district
     return visible
 end

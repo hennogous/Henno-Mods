@@ -240,6 +240,8 @@ Gameplay-wise, Services normally grant a Citizen slot in specialist-capable host
 
 Alternate Quarter-building art follows the same activation conditions as the related Service: the appropriate era unlock, the required adjacent improved Material supply, and an eligible adjacent customer. It illustrates the visible impact of the industry that enabled the Service, or the changed activity around the Quarter once that Service relationship is in place; it is not a visual indicator for every ordinary adjacent-building transaction.
 
+Reyna’s [[design/gameplay-integrations#governor-promotions|Food Subsidies]] gives every Specialist in her city +1 Food per active Service in their district, up to +2 Food each. Count each Service once, even when several suppliers support it. Empty slots earn nothing. City Center and Wonder Services have no Specialists to subsidise.
+
 <!-- gallery: services -->
 
 You can earn [[design/gameplay-integrations#eurekas-and-inspirations|Eurekas and Inspirations]] from supplied buildings before their Services unlock.

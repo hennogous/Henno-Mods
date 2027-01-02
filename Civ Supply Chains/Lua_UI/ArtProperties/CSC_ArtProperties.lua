@@ -51,6 +51,7 @@ end
 -- damaged producers. Publish these on the Quarter tile for native policies.
 -- The policy flags never depend on the cosmetic variant or a local UI.
 local quarterPlots, inputs, hosts, regionalHosts = {}, {}, {}, {};
+local subsidies = {};
 if GameInfo.CSC_MaterialTransactions then
     include("CSC_AdjacencyCore");
     for row in GameInfo.CSC_MaterialTransactions() do
@@ -58,7 +59,7 @@ if GameInfo.CSC_MaterialTransactions then
     end
     for row in GameInfo.Buildings() do
         if row.BuildingType:find("^BUILDING_CSC_.*SERVICE") and row.PrereqDistrict and row.PrereqDistrict ~= "DISTRICT_WONDER" then
-            local host = { key = "CSC_HOST_" .. row.BuildingType, district = row.PrereqDistrict };
+            local host = { key = "CSC_HOST_" .. row.BuildingType, district = row.PrereqDistrict, index = row.Index };
             hosts[#hosts+1] = host;
             local industry = row.BuildingType:match("^BUILDING_CSC_(.+)_STAGE_3_SERVICE$");
             if industry and GameInfo.Districts[host.district] then
@@ -75,8 +76,14 @@ if GameInfo.CSC_MaterialTransactions then
                 table.sort(host.sites);
                 regionalHosts[#regionalHosts+1] = host;
             end
+        elseif row.BuildingType:find("^BUILDING_CSC_SUBSIDY_") then
+            subsidies[#subsidies+1] = {
+                index = row.Index, district = row.PrereqDistrict,
+                level = tonumber(row.BuildingType:match("_(%d+)$"))
+            };
         end
     end
+    table.sort(subsidies, function(a,b) return a.index < b.index; end);
     for row in GameInfo.CSC_QuarterWonderServices() do
         hosts[#hosts+1] = { key = row.ActivationProperty };
     end
@@ -157,10 +164,48 @@ local function publishRegionalHosts(city, center)
     setFact(center, "CSC_REGIONAL_CITY", active and 1 or 0);
 end
 
+-- Each internal building adds one Food to the native specialist rate.
+-- The Service grant can outlive supply, so require its live observer too.
+-- Use the grant's actual plot (including unique district replacements).
+-- Adding/removing a building can synchronously trigger another refresh.
+local applyingSubsidies = false;
+local function syncSubsidies(city)
+    if applyingSubsidies or #subsidies == 0 then return; end
+    local buildings = city:GetBuildings();
+    local counts, locations = {}, {};
+    if (city:GetProperty("CSC_FOOD_SUBSIDIES") or 0) > 0 then
+        for _, host in ipairs(hosts) do
+            if host.index and host.district ~= "DISTRICT_CITY_CENTER"
+                and (city:GetProperty(host.key) or 0) > 0 and buildings:HasBuilding(host.index)
+                and not buildings:IsPillaged(host.index) then
+                local location = buildings:GetBuildingLocation(host.index);
+                local plot = Map.GetPlotByIndex(location);
+                local district = plot and plot:GetDistrictType() >= 0
+                    and city:GetDistricts():GetDistrictByType(plot:GetDistrictType());
+                if district and district:IsComplete() and not district:IsPillaged() then
+                    counts[host.district] = (counts[host.district] or 0) + 1;
+                    locations[host.district] = location;
+                end
+            end
+        end
+    end
+    applyingSubsidies = true;
+    for _, tier in ipairs(subsidies) do
+        local needed = (counts[tier.district] or 0) >= tier.level;
+        if buildings:HasBuilding(tier.index) then
+            if not needed then buildings:RemoveBuilding(tier.index); end
+        elseif needed then
+            city:GetBuildQueue():CreateBuilding(tier.index, locations[tier.district]);
+        end
+    end
+    applyingSubsidies = false;
+end
+
 local function publishServices(city)
     local center = Map.GetPlot(city:GetX(), city:GetY());
     if center and CSC_ExhibitionGoods then CSC_ExhibitionGoods.Publish(city, center); end
     if #hosts == 0 then return; end
+    syncSubsidies(city);
     local seen, services, districts = {}, 0, 0;
     for _, host in ipairs(hosts) do
         if (city:GetProperty(host.key) or 0) > 0 then
@@ -595,6 +640,18 @@ if GameEvents ~= nil and GameEvents.OnImprovementPillaged ~= nil then
 	GameEvents.OnImprovementPillaged.Add(CSC_OnImprovementPillaged);
 end
 -- Do not write persistent properties from client-local loading callbacks.
+
+-- A repair or governor change can settle after the initial building event.
+-- Retain the regular refreshes for changes that emit no property event.
+if Events.CityPropertyChanged then
+    -- GS supplies owner and city ID only, including for unrelated properties.
+    -- Outside Reyna's city the regular governor/transfer refresh handles removal.
+    Events.CityPropertyChanged.Add(function(owner, cityID)
+        local player = Players[owner];
+        local city = player and player:GetCities():FindID(cityID);
+        if city and (city:GetProperty("CSC_FOOD_SUBSIDIES") or 0) > 0 then syncSubsidies(city); end
+    end);
+end
 
 for _, name in ipairs({"GovernorAssigned", "GovernorChanged", "GovernorPromoted", "GovernorEstablished", "GovernorEjected"}) do
     if Events[name] then Events[name].Add(CSC_RefreshAllArtProperties); end

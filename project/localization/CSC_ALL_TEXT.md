@@ -133,6 +133,18 @@ Regional Markets
 ## LOC_GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR_DESCRIPTION
 Customers in this city can buy consumer goods from Quarters up to 2 tiles away. Supplied Quarters 2 tiles away also add their bonuses to Services maintained by adjacent suppliers.
 
+## LOC_GOVERNOR_PROMOTION_MERCHANT_RENEWABLE_ENERGY_NAME
+Food Subsidies
+
+## LOC_GOVERNOR_PROMOTION_MERCHANT_RENEWABLE_ENERGY_DESCRIPTION
+Specialists in this city earn +1 [ICON_Food] Food for each active Service in their district, up to +2 [ICON_Food] Food per Specialist.
+
+## LOC_CSC_WORKED_TILES_TOOLTIP
+{1_Value : number +#.#;-#.#} from Worked Tiles
+
+## LOC_CSC_FOOD_SUBSIDIES_TOOLTIP
+{1_Value : number +#.#;-#.#} from Reyna’s Food Subsidies
+
 ## LOC_GOVERNOR_PROMOTION_MERCHANT_CURATOR_NAME
 Great Exhibitions
 

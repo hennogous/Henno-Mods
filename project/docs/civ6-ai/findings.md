@@ -1,11 +1,19 @@
 # CSC findings and evidence
 
+## AI-C239 — Real Service districts attracted workers at both subsidy rates
+
+2 January 2027, 14.3. In a [fixed-turn comparison](food-subsidies-20270102.md#citizen-assignment)
+two AI capitals assigned 0, 5 and 8 Holy Site workers at +0, +1 and +2.
+Moving workers reduced combined Food at +1 and Production at both rates.
+One city lost population on withdrawal in ordinary turns. The promotion
+property was controlled. Governor selection was outside the test.
+
 ## AI-C238 — Subsidised host districts attracted specialists
 
 2 January 2027, 14.3. Three AI capitals with simulated Service slots went
 from 4 to 22 specialists after one turn with +2 native Food per worker.
 One lost population on withdrawal. The [controlled study](food-subsidies-20270102.md)
-measured assignment and payout only. Reyna's promotion remains a proposal.
+measured assignment and payout only. See AI-C239 for the implemented rates.
 
 ## AI-C237 — Strong customer prices reached their plots more often than their district types were selected
 

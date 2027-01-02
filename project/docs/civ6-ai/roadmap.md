@@ -2651,9 +2651,9 @@ ordinary repair and no material restored.
   bindings across 10 Service variants. It pools Housing relief per city and
   resolves the six Wonder bindings through the shared exact-plot host registry.
   Citizen slots are recorded as capacity for future staffing estimates.
-  [Food Subsidies, 2 January](food-subsidies-20270102.md) showed automatic
-  staffing responds to native Food. Check displaced tile yields and the
-  first turn after withdrawal before pricing a proposed subsidy.
+  [Food Subsidies, 2 January](food-subsidies-20270102.md) confirmed staffing
+  responds at +1 and +2 with real Services. Price displaced tiles and Food
+  reserves on withdrawal. Check organic promotion and city selection separately.
   Native zero-turn100/250 checks repeat all bids/plans: Bakers+3018Q8, Tailors−687Q8
   from two-turn Service delay. Mean diagnostic player-pass cost0.380→0.449s at100,
   1.739→2.164s at250; measure whole-turn overhead on the next full run. Customer

@@ -1,8 +1,8 @@
 # Current CSC AI status
 
-**2 January — [Food Subsidies feasibility](food-subsidies-20270102.md).**
-AI citizens responded to native specialist Food. Watch Production and
-Food reserves on withdrawal. No promotion or tuning changes shipped.
+**2 January — [Food Subsidies](food-subsidies-20270102.md).**
+AI citizens responded at both implemented rates with real Services. Check
+displaced Production and Food reserves. AI promotion choice remains untested.
 
 **2 January — [Regional Markets](../workflows/regional-markets-20270102.md).**
 Lite can request Stage 3 producer and customer buildings for an existing

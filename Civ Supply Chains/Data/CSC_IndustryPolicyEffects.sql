@@ -169,12 +169,13 @@ UPDATE ModifierArguments SET Value = 1
 WHERE ModifierId = 'SURPLUS_LOGISTICS_TRADE_ROUTE_FOOD' AND Name = 'Amount';
 
 -- Preserve promotion IDs, prerequisites and icons. Detach only the Firaxis
--- effects on these four nodes. Other users of the modifier rows are unaffected.
+-- effects on these five nodes. Other users of the modifier rows are unaffected.
 CREATE TEMP TABLE CSC_GovernorBenefits (Promotion TEXT, Property TEXT);
 INSERT INTO CSC_GovernorBenefits VALUES
     ('GOVERNOR_PROMOTION_ZONING_COMMISSIONER', 'CSC_PUTTING_OUT'),
     ('GOVERNOR_PROMOTION_RESOURCE_MANAGER_INDUSTRIALIST', 'CSC_WHOLESALE_TRADE'),
     ('GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR', 'CSC_REGIONAL_MARKETS'),
+    ('GOVERNOR_PROMOTION_MERCHANT_RENEWABLE_ENERGY', 'CSC_FOOD_SUBSIDIES'),
     ('GOVERNOR_PROMOTION_MERCHANT_CURATOR', 'CSC_GREAT_EXHIBITIONS');
 
 -- Gathering Storm assigns MERCHANT_CURATOR to Pingala.
@@ -187,10 +188,23 @@ WHERE GovernorPromotionType IN (SELECT Promotion FROM CSC_GovernorBenefits)
     'INDUSTRIALIST_OIL_POWER_PLANT_PRODUCTION',
     'INDUSTRIALIST_RESOURCE_POWER_PROVIDED',
     'TAX_COLLECTOR_ADJUST_CITIZEN_GPT',
+    'RENEWABLE_ENERGY_IMPROVEMENT_PLOTS_GOLD',
+    'RENEWABLE_ENERGY_IMPROVEMENT_BUILDING_GOLD',
     'CURATOR_DOUBLE_LANDSCAPE_TOURISM', 'CURATOR_DOUBLE_MUSIC_TOURISM',
     'CURATOR_DOUBLE_PORTRAIT_TOURISM', 'CURATOR_DOUBLE_RELIGIOUS_TOURISM',
     'CURATOR_DOUBLE_SCULPTURE_TOURISM', 'CURATOR_DOUBLE_WRITING_TOURISM'
   );
+
+-- Renewable Subsidizer also attaches Power directly to its generating sites.
+DELETE FROM BuildingModifiers
+WHERE ModifierId = 'MERCHANT_RENEWABLE_ENERGY_HYDROELECTRIC_DAM_FREE_POWER';
+DELETE FROM ImprovementModifiers
+WHERE ModifierId IN (
+    'MERCHANT_RENEWABLE_ENERGY_SOLAR_FARM_GENERATE_POWER',
+    'MERCHANT_RENEWABLE_ENERGY_WIND_FARM_GENERATE_POWER',
+    'MERCHANT_RENEWABLE_ENERGY_GEOTHERMAL_GENERATE_POWER',
+    'MERCHANT_RENEWABLE_ENERGY_OFFSHORE_WIND_FARM_GENERATE_POWER'
+);
 
 -- Each property belongs to the city while its Governor is established.
 INSERT INTO Modifiers
@@ -293,7 +307,52 @@ SELECT B.BuildingType, Root || '_OBSERVE' FROM CSC_CityObservers JOIN BuildingMo
 INSERT INTO ImprovementModifiers
         (   ImprovementType,   ModifierId   )
 SELECT I.ImprovementType, Root || '_OBSERVE' FROM CSC_CityObservers JOIN ImprovementModifiers I ON I.ModifierId = Root WHERE Kind = 'INPUT';
+-- Food Subsidies uses the native specialist rate so the citizen allocator
+-- sees the same return as the player. One reversible +1 per distinct live
+-- Service, up to two. Only generate tiers the district can actually reach.
+CREATE TEMP TABLE CSC_Subsidies AS
+SELECT 'BUILDING_CSC_SUBSIDY_' || B.PrereqDistrict || '_' || T.Level AS BuildingType,
+       B.PrereqDistrict AS PrereqDistrict
+FROM CSC_CityObservers O JOIN Buildings B ON O.Property = 'CSC_HOST_' || B.BuildingType
+CROSS JOIN (SELECT 1 AS Level UNION ALL SELECT 2) T
+WHERE O.Kind = 'SERVICE' AND B.PrereqDistrict NOT IN ('DISTRICT_CITY_CENTER', 'DISTRICT_WONDER')
+GROUP BY B.PrereqDistrict, T.Level
+HAVING COUNT(DISTINCT B.BuildingType) >= T.Level;
 DROP TABLE CSC_CityObservers;
+
+INSERT INTO Types
+        (   Type,   Kind   )
+SELECT BuildingType, 'KIND_BUILDING' FROM CSC_Subsidies;
+INSERT INTO Buildings
+    (
+        BuildingType,
+        Name,
+        Description,
+        Cost,
+        PrereqDistrict,
+        CitizenSlots,
+        InternalOnly,
+        AdvisorType
+    )
+SELECT BuildingType,
+       'LOC_GOVERNOR_PROMOTION_MERCHANT_RENEWABLE_ENERGY_NAME',
+       'LOC_GOVERNOR_PROMOTION_MERCHANT_RENEWABLE_ENERGY_DESCRIPTION',
+       0,
+       PrereqDistrict,
+       0,
+       1,
+       'ADVISOR_GENERIC'
+FROM CSC_Subsidies;
+INSERT INTO Building_CitizenYieldChanges
+        (   BuildingType,   YieldType,   YieldChange   )
+SELECT BuildingType, 'YIELD_FOOD', 1 FROM CSC_Subsidies;
+INSERT INTO Buildings_XP2
+        (   BuildingType,   Pillage   )
+SELECT BuildingType, 0 FROM CSC_Subsidies;
+INSERT INTO CivilopediaPageExcludes
+        (   SectionId,   PageId   )
+SELECT 'BUILDINGS', BuildingType FROM CSC_Subsidies;
+DROP TABLE CSC_Subsidies;
 
 -- Regional Markets increases the benefits of a working Stage 3 Service.
 -- Keep the adjacent grant, its live host observer, slot and art gates intact.

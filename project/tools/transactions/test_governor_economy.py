@@ -6,6 +6,72 @@ from test_population_catalogue import GAMEPLAY, compile_catalogue, make_world, p
 
 
 class GovernorEconomy(unittest.TestCase):
+    def test_subsidy_tooltips_keep_native_totals_and_filter_only_internal_rows(self):
+        from lupa.lua51 import LuaRuntime
+        from population_catalogue_fixture import MOD
+
+        vm = LuaRuntime()
+        vm.execute("""
+            UI = {}
+            ContextPtr = {GetID=function() return 'ReportScreen' end}
+            Events = {LoadGameViewStateDone={Add=function(f) install=f end}}
+            local kind = 'BUILDING_CSC_SUBSIDY_DISTRICT_HOLY_SITE_1'
+            local name = 'LOC_GOVERNOR_PROMOTION_MERCHANT_RENEWABLE_ENERGY_NAME'
+            GameInfo = {Buildings={{BuildingType='SHRINE'}, {BuildingType=kind}, {BuildingType='TEMPLE'}}}
+            Locale = {Lookup=function(key, amount)
+                return '+'..amount..(key=='LOC_CSC_WORKED_TILES_TOOLTIP' and ' from Worked Tiles' or ' subsidy')
+            end}
+            function GetCityData(workers, text)
+                return {FoodPerTurn=30, FoodPerTurnToolTip=text, BuildingsNum=3,
+                    Buildings={{Name='Shrine'},{Name=name},{Name=name}},
+                    BuildingsAndDistricts={{Buildings={{Type='SHRINE'},
+                        {Type=kind,isBuilt=true,Citizens=workers},
+                        {Type='BUILDING_CSC_SUBSIDY_DISTRICT_HOLY_SITE_2',isBuilt=true,Citizens=workers}}}}}
+            end
+        """)
+        vm.execute((MOD / "Lua_UI/Notifications_Suk_MCUIS/CSC_ServicePresentation.lua").read_text(encoding="utf-8-sig"))
+        vm.execute("""
+            install()
+            install()
+            local text = '+6 from Buildings[NEWLINE]+24 from Worked Tiles'
+            local d = GetCityData(3, text)
+            assert(d.FoodPerTurn==30 and d.BuildingsNum==1 and #d.Buildings==1)
+            assert(#d.BuildingsAndDistricts[1].Buildings==1)
+            assert(d.FoodPerTurnToolTip=='+6 from Buildings[NEWLINE]+18 from Worked Tiles[NEWLINE]+6 subsidy')
+            assert(GetCityData(0, text).FoodPerTurnToolTip==text)
+            assert(GetCityData(3, '+24 custom').FoodPerTurnToolTip=='+24 custom')
+            local raw = {BuildingTypes={1,2,3}, BuildingNames={'Shrine','Hidden','Temple'},
+                BuildingsPillaged={false,false,true}, Yields={YIELD_FOOD=6}}
+            local plot = CSC_ServicePresentation.VisiblePlotData(raw)
+            assert(#raw.BuildingTypes==3 and #plot.BuildingTypes==2 and plot.BuildingTypes[2]==3)
+            assert(plot.BuildingNames[2]=='Temple' and plot.BuildingsPillaged[2] and plot.Yields.YIELD_FOOD==6)
+        """)
+
+    def test_subsidy_tiers_count_professions_and_cap_at_two(self):
+        import sqlite3
+        from population_catalogue_fixture import MOD
+
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.executescript((MOD.parent / "project/tools/gameplay_contracts/fixture.sql").read_text())
+        db.execute("CREATE TEMP TABLE CSC_CityObservers(Property, Kind)")
+        for district, count in (("CITY_CENTER", 1), ("WONDER", 1), ("COMMERCIAL_HUB", 1), ("HOLY_SITE", 3)):
+            for i in range(count):
+                building = f"BUILDING_CSC_{district}_{i}_SERVICE"
+                db.execute("INSERT INTO Buildings(BuildingType, PrereqDistrict) VALUES (?,?)",
+                           (building, "DISTRICT_" + district))
+                # Two roots can observe the same Service.
+                for _ in range(2):
+                    db.execute("INSERT INTO CSC_CityObservers VALUES (?, 'SERVICE')", ("CSC_HOST_" + building,))
+        sql = (MOD / "Data/CSC_IndustryPolicyEffects.sql").read_text(encoding="utf-8-sig")
+        db.executescript(sql[sql.index("CREATE TEMP TABLE CSC_Subsidies"):sql.index("DROP TABLE CSC_Subsidies")])
+        rows = db.execute("""SELECT PrereqDistrict, COUNT(*), SUM(YieldChange)
+            FROM Buildings JOIN Building_CitizenYieldChanges USING(BuildingType)
+            JOIN Buildings_XP2 USING(BuildingType) JOIN CivilopediaPageExcludes ON PageId=BuildingType
+            WHERE YieldType='YIELD_FOOD' AND InternalOnly=1 AND Pillage=0 AND CitizenSlots=0
+            GROUP BY PrereqDistrict ORDER BY PrereqDistrict""").fetchall()
+        self.assertEqual(rows, [("DISTRICT_COMMERCIAL_HUB", 1, 1), ("DISTRICT_HOLY_SITE", 2, 2)])
+
     def test_regional_markets_extends_sales_only_at_the_customer(self):
         for gold in (True, False):
             db = compile_catalogue(gold=gold)
