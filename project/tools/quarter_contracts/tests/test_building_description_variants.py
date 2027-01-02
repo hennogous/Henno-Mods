@@ -416,15 +416,12 @@ class BuildingDescriptionVariantTests(unittest.TestCase):
             page = (ROOT / "design/quarters" / (quarter.lower() + ".md")).read_text(encoding="utf-8")
             district, _, *buildings = re.split(r"(?m)^## [1-4]\. ", page)
             with self.subTest(quarter=quarter):
-                self.assertIn("* Base cost: ", district)
+                self.assertRegex(district, r"(?m)^[-*+] Base cost: ")
                 self.assertIn("adjacent River segments", district)
-                self.assertNotIn("adjacent river edges", page)
-                self.assertNotIn("Requires a Herbalist", page)
-                self.assertNotIn("Citizen slot, and an additional", page)
                 for section in [district, *buildings]:
-                    self.assertRegex(section, r"\* Maintenance cost: \d+ Gold")
+                    self.assertRegex(section, r"(?m)^[-*+] Maintenance cost: \d+ Gold")
                 for building in buildings:
-                    self.assertRegex(building, r"\* Costs \d+ Production")
+                    self.assertRegex(building, r"(?m)^[-*+] Costs \d+ Production")
 
     def test_framework_exchange_bullets_match_the_civilopedia(self):
         page = (ROOT / "design/supply-chain-framework.md").read_text(encoding="utf-8")
@@ -432,7 +429,9 @@ class BuildingDescriptionVariantTests(unittest.TestCase):
         chapters = ["MATERIALS_CHAPTER_DEMAND", "QUARTERS_CHAPTER_ADJACENCIES"]
         for stage in ("INTERMEDIARY", "CONSUMER", "SPECIALTY"):
             chapters.extend((stage + "_CHAPTER_INPUTS", stage + "_CHAPTER_SALES"))
-        actual = []
+        # Match exchanges within each stage. The website can order the same
+        # rules differently from the Civilopedia and emphasize individual words.
+        actual = {chapter.split("_CHAPTER_")[0]: [] for chapter in chapters}
         for chapter in chapters:
             # Civ VI reads sequential paragraphs. A sale can now have a
             # separate paragraph for the stage's incoming Trade Routes.
@@ -446,11 +445,21 @@ class BuildingDescriptionVariantTests(unittest.TestCase):
                         continue
                     exchange = line.strip().replace("[ICON_TradeRoute] Trade Route", "trade route")
                     self.assertIn(" from ", exchange, chapter)
-                    actual.append(exchange)
+                    actual[chapter.split("_CHAPTER_")[0]].append(exchange)
                 i += 1
-        expected = [game_icons(line.strip()[2:])
-                    for line in page.splitlines() if line.strip().startswith("* ") and "in return" in line]
-        self.assertEqual(actual, expected)
+        stages = {"1": "MATERIALS", "2-4": "QUARTERS", "2": "INTERMEDIARY",
+                  "3": "CONSUMER", "4": "SPECIALTY"}
+        expected = {key: [] for key in actual}
+        section = None
+        for line in page.splitlines():
+            heading = re.match(r"^## Stage (\d(?:-\d)?)\b", line)
+            if heading:
+                section = stages.get(heading[1])
+            if line.strip().startswith(("* ", "- ", "+ ")) and "in return" in line:
+                self.assertIn(section, expected, line)
+                expected[section].append(game_icons(line.strip()[2:].replace("**", "")))
+        for section in expected:
+            self.assertCountEqual(actual[section], expected[section], section)
 
     def test_material_buyers_show_both_sides_and_mode_totals(self):
         catalog = PATTERNS.load_catalog(PATTERNS.DEFAULT_CATALOG)

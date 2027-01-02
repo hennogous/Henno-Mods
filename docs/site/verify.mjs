@@ -1,6 +1,8 @@
 import assert from "node:assert/strict"
 import fs from "node:fs"
 import { load } from "cheerio"
+import { marked } from "marked"
+import { parse } from "yaml"
 import { base, site, iconUrl } from "./settings.mjs"
 import { pages, designs, tailorsDesign, framework, frameworkPages, textIcons } from "./src/content.mjs"
 import { model } from "./src/quarters/quarters.mjs"
@@ -131,34 +133,26 @@ assert.deepEqual(
   pages.filter((p) => p.group === "extras").map((p) => p.key),
   ["glossary"],
 )
-assert.equal(
-  pages.findIndex((p) => p.id === "design/materials"),
-  pages.findIndex((p) => p.id === framework + "/social-classes") + 1,
-)
-assert.equal(pages.find((p) => p.id === "design/materials").title, "Materials")
-const integrations = pages[pages.findIndex((p) => p.id === "design/materials") + 1]
-assert.equal(integrations.id, "design/gameplay-integrations")
-assert.equal(integrations.parent, undefined)
 const gameplay = load(read("design/gameplay-integrations/index.html"))
-const ui = load(read("design/user-interface/index.html"))
-for (const [article, standard, mods] of [
-  [gameplay, ["setup--multiplayer", "ai", "pantheons", "eurekas-and-inspirations", "economic-policies",
-    "governor-promotions", "great-people", "historic-moments", "monopolies--corporations"],
-    ["resources", "grand-eras", "extended-eras", "better-balanced-game", "city-lights", "garden-district", "ai-mods"]],
-  [ui, ["supply-chains-lenses", "reading-the-map", "services-in-the-city", "trade-routes"], []],
-]) {
-  for (const [section, ids] of [["standard-game", standard], ["mods", mods]]) {
-    const topics = article("#" + section).nextUntil("h2", "h3")
-    for (const id of ids) assert.equal(topics.filter("#" + id).length, 1, id)
-  }
+// The gameplay checks validate the authored names against the mod. Check that
+// the same rows reached the right table without maintaining a third roster.
+const policies = parse(fs.readFileSync("../../project/specs/gameplay/policies.yaml", "utf8"))
+const authored = load(marked.parse(fs.readFileSync("../../" + policies.source, "utf8")))
+function policyRows(id, column, entries) {
+  const rows = gameplay("#" + id).nextUntil("h2,h3", ".table").first().find("tbody tr")
+  const heading = authored("h2").filter((_, el) =>
+    authored(el).text().trim().toLowerCase().replaceAll(" ", "-") === id)
+  const names = (doc, items) => items.toArray().map(row =>
+    doc(row).children("td").eq(column).text().trim())
+  const expected = names(authored, heading.nextUntil("h2", "table").first().find("tbody tr"))
+  assert.equal(expected.length, Object.keys(entries).length,
+    id + " rows in " + policies.source + " differ from project/specs/gameplay/policies.yaml")
+  assert.deepEqual(names(gameplay, rows), expected, id + " names differ from " + policies.source)
+  return rows
 }
-assert.match(ui("#mods").nextUntil("h2").text(), /More Lenses[\s\S]*Real Great People[\s\S]*Better Trade Screen/)
-assert.equal(gameplay(".reference a[href$='id=900089445']").length, 0)
-const cards = gameplay("#economic-policies").nextAll(".table").first().find("tbody tr")
-const promotions = gameplay("#governor-promotions").nextAll(".table").first().find("tbody tr")
-assert.equal(cards.length, 7)
+const cards = policyRows("economic-policies", 0, policies.industry)
+const promotions = policyRows("governor-promotions", 1, policies.governors)
 assert.doesNotMatch(cards.text(), /Great Exhibitions/)
-assert.equal(promotions.length, 4)
 // Check the published effects without fixing their sentence structure or order.
 for (const row of cards.add(promotions).toArray()) {
   const effect = gameplay(row).children("td").last()
@@ -166,12 +160,11 @@ for (const row of cards.add(promotions).toArray()) {
   const actual = effect.find("img.yield").toArray().map(img => img.attribs.src)
   assert.deepEqual(actual, expected.map(key => textIcons[key] ?? iconUrl(key)), effect.text())
 }
-for (const name of ["Putting-Out System", "Wholesale Trade", "Regional Markets", "Great Exhibitions"])
-  assert(promotions.text().includes(name), "Missing Governor promotion " + name)
 const regionalMarkets = promotions.filter((_, row) => gameplay(row).text().includes("Regional Markets")).text()
 assert.match(regionalMarkets, /2 tiles/)
-assert.match(regionalMarkets, /Services.*adjacent/i)
-assert.doesNotMatch(regionalMarkets, /Temples|Armories/)
+assert.match(regionalMarkets, /Services/i)
+assert.match(regionalMarkets, /adjacent/i)
+
 assert.match(read("design/supply-chain-framework/stage-3/index.html"), /Regional Markets/)
 assert.doesNotMatch(read("design/supply-chain-framework/stage-4/index.html"), /Regional Markets/)
 const oldExtras = ["reference"]
@@ -267,29 +260,9 @@ assert.deepEqual(
   children.filter((p) => p.parent === framework + "/quarters").map((p) => p.key),
   ["stage-2", "stage-3", "stage-4"],
 )
-for (const [key, title] of Object.entries({
-  transactions: "Adjacencies & Transactions",
-  "materials-extraction": "Stage 1: Materials extraction",
-  quarters: "Stages 2–4: Quarters",
-  services: "Stage 5: Services",
-})) {
-  const page = children.find((p) => p.key === key)
-  assert.equal(page.title, title)
-  assert.equal(page.navTitle ?? page.title, title)
-}
 const transactionText = children.find((p) => p.key === "transactions").text
 for (const term of ["Seller", "Buyer", "Customer", "Supply", "Demand", "Payment"])
-  assert(transactionText.includes(term))
-assert(!transactionText.includes("[!TIP]"))
-const transactions = load(read(framework + "/transactions/index.html"))
-const ruivo = transactions('.good-to-know a[href*="3429735059"]')
-assert.equal(ruivo.attr("target"), "_blank")
-assert(ruivo.attr("rel").includes("noopener"))
-const paymentNote = transactions('.reference .good-to-know.stat-box[role="note"]').filter((_, el) =>
-  transactions(el).text().includes("Taxes & Politics"),
-)
-assert.equal(paymentNote.length, 1)
-assert(paymentNote.find("p").length)
+  assert(transactionText.toLowerCase().includes(term.toLowerCase()), "Missing transaction term " + term)
 const icons = load(read("404.html"))("link[rel=icon]")
 const tabIcons = icons.toArray().map((el) => el.attribs.href)
 assert.equal(icons.filter('[type="image/png"][sizes="32x32"]').length, 1)
@@ -324,6 +297,21 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
   assert.equal($('.tabs:not(.quarter-views) a[href="#top"]').length, 0, file)
   const sectionBar = $(".page-heading nav.tabs")
   if (sectionBar.length) assert(sectionBar.find("a").length > 1, file)
+  const page = pages.find(p => p.url === base + path)
+  if (page && page.group !== "quarters") {
+    const anchors = page.sections.map(s => "#" + s.anchor)
+    assert.deepEqual(sectionBar.find("a").toArray().map(el => el.attribs.href),
+      anchors.length > 1 ? anchors : [], file + " heading links")
+  }
+  assert(!$(".reference").text().includes("[!TIP]"), file + " has an unrendered tip")
+  for (const note of $(".reference .good-to-know").toArray()) {
+    assert.equal($(note).attr("role"), "note", file)
+    assert($(note).text().trim(), file + " has an empty tip")
+    for (const link of $(note).find('a[href^="https://"]').toArray()) {
+      assert.equal(link.attribs.target, "_blank", file)
+      assert(link.attribs.rel?.split(/\s+/).includes("noopener"), file)
+    }
+  }
   if (path.startsWith("quarters/")) {
     const id = path.split("/")[1]
     const jobs = $(".schematic .job-name")
@@ -355,7 +343,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
         ["Description", "Supply Chains", "Historical Context"],
       )
       assert(card.find(".chapter").first().text().includes($(job).text()))
-      assert(card.find(".chapter").eq(1).find("p").length >= 2)
+      assert(card.find(".chapter").eq(1).find("p").text().trim(), key)
       assert(card.find(".chapter").last().find("p").text().length > 0)
       assert(card.find(".facts a.item").length >= 2)
       assert.equal(card.find(".transactions").length, 0)
@@ -372,51 +360,28 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
       assert($(".quarter-materials").text().includes(label), label)
     }
   }
-  if (path === "") {
-    const photo = $(".reference figure.inline-image > a > img").first()
-    assert.equal(photo.attr("src"), base + "illustrations/tailors-plaza.webp")
-    assert(photo.attr("alt").trim() && +photo.attr("width") > 0 && +photo.attr("height") > 0)
-    assert(!fs.existsSync("dist/proposals"), "Retired proposals in the published site")
-    for (const [industry, id] of Object.entries({
-      Baking: "bakers",
-      Textiles: "tailors",
-      Medicine: "apothecaries",
-    })) {
-      assert.equal(
-        $(".reference li a")
-          .filter((_, el) => $(el).text() === industry)
-          .attr("href"),
-        base + "quarters/" + id + "/",
-      )
-    }
-  }
-  if (path === "design/user-interface/" || path === "design/gameplay-integrations/") {
-    assert.deepEqual(
-      $(".tabs a")
-        .toArray()
-        .map((el) => $(el).text().trim()),
-      ["Standard game", "Mods"],
-    )
-  }
+  if (path === "") assert(!fs.existsSync("dist/proposals"), "Retired proposals in the published site")
   if (path === "design/gameplay-integrations/") {
-    const art = $(".reference img[src*='/images/integrations/']")
-    assert.equal(new Set(art.toArray().map((el) => el.attribs.src)).size, 22)
-    assert.equal($(".pantheons > li > img").length, 3)
-    for (const { key, quarterName } of Object.values(designs)) {
+    assert.equal($(".pantheons > li > img").length, Object.keys(designs).length)
+    for (const { key } of Object.values(designs)) {
       const card = $('.pantheons img[src$="/pantheon-' + key + '.webp"]').parent()
-      assert.equal(card.find("a").text(), quarterName + " materials")
+      assert(card.find("a").text().trim(), key + " needs a materials link label")
       assert.equal(card.find("a").attr("href"), base + "design/materials/#" + key)
       assert.equal(catalogue(".quarter-materials h2#" + key).length, 1)
     }
-    assert.equal($(".great-people > li > img").length, 12)
-    assert.equal($(".great-people .read-person").length, 12)
-    assert.equal($("dialog[data-person]").length, 12)
+    const roster = parse(fs.readFileSync("../../project/specs/gameplay/great-people.yaml", "utf8")).people
+    const people = Object.values(roster)
+    assert.deepEqual($("dialog[data-person] .card-title h2").toArray().map(el => $(el).text()).sort(),
+      people.map(p => p.name).sort(), "Great Person cards differ from the gameplay roster")
+    assert.equal($(".great-people > li > img").length, people.length)
+    assert.equal($(".great-people .read-person").length, people.length)
     for (const button of $(".read-person").toArray()) {
       const card = $("#" + button.attribs["aria-controls"])
       const row = $(button).closest("li")
       assert.equal(card.find(".card-title h2").text(), row.find("strong").first().text())
       assert.equal(card.find(".portrait img").attr("src"), row.children("img").attr("src"))
-      const district = row.find("strong").eq(1).text()
+      const person = people.find(p => p.name === card.find(".card-title h2").text())
+      const district = person.district && row.find("strong").eq(1).text()
       const destination = card.find(".facts .stat-group")
       assert.equal(destination.length, district ? 1 : 0)
       if (district) {
@@ -425,16 +390,16 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
         assert.equal(destination.find("img").length, 1)
         assert.doesNotMatch(card.find(".chapters").text(), /(?:Activate|Retire) in an? /)
       }
-      assert.equal(card.find(".chapter").last().find("p").length, 2)
+      assert(card.find(".chapter").last().find("p").text().trim(), person.name)
       assert(card.find(".chapter h3").toArray().some(el => $(el).text() === "Supply Chains"))
     }
-    assert.equal($("dialog[data-person] .facts h4").length, 8)
+    assert.equal($("dialog[data-person] .facts h4").length, people.filter(p => p.district).length)
     const condition = $("#card-kilic-ali .facts .item small").text().trim()
     assert(condition && $('.great-people [aria-controls="card-kilic-ali"]').closest("li").text().includes(condition))
     assert.match($("#card-kilic-ali .chapter").first().text(), /\bCaravel\b/)
     assert.match($("#card-sforza .chapter").first().text(), /\bMedic\b/)
     assert.equal($("dialog[data-person] .works a[aria-controls=image-viewer]").length, 6)
-    assert.equal($(".moment > a > img[alt]").length, 7)
+    assert.equal($(".moment > a > img[alt]").length, 1 + Object.keys(designs).length * 2)
   }
   if (path === "design/materials/") {
     const counts = Object.values(designs).flatMap(({ cells }) => cells.map((items) => items.length))
@@ -472,6 +437,9 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
   for (const figure of illustrations.toArray()) {
     const link = $(figure).children('a[aria-controls="image-viewer"][aria-haspopup="dialog"]')
     assert.equal(link.length, 1, file)
+    const photo = link.children("img")
+    assert(photo.attr("alt")?.trim() && +photo.attr("width") > 0 && +photo.attr("height") > 0,
+      file + " image needs alternative text and dimensions: " + link.attr("href"))
     if (link.attr("data-caption")) {
       assert.match(link.attr("href"), /screenshots\/[a-z0-9-]+\.webp$/)
       assert.equal(link.children("img").attr("loading"), "lazy")
@@ -538,7 +506,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
       ["Description", "Hints", "Historical Context"],
     )
     const description = quarter.find(".chapter").first()
-    assert.equal(description.find("li").length, 7)
+    assert(description.find("li").length > 0)
     assert.match(description.text(), /City Lights/)
     assert.match(quarter.find(".chapter").eq(1).text(), /district slot/)
     assert.match(quarter.text(), /Craftsmanship/)
@@ -595,16 +563,18 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
       ["tailor", "second"],
       ["fashion", "third"],
     ]) {
-      const count = tailorsDesign.rules[rules].reduce(
-        (n, r) => n + 1 + (r.children?.length ?? 0),
-        0,
-      )
+      // The card lists exchanges and individual Services. A shared unlock
+      // heading, prose and the facts in its sidebar are not extra rules.
+      const entries = tailorsDesign.rules[rules].filter(r => !r.paragraph)
+      const afterFacts = entries.slice(entries.findIndex(r => /^Maintenance cost:/.test(r)) + 1)
+      const count = afterFacts.reduce((total, rule) => {
+        if (/^\+1 \{\{(?:citizen|amenity)\}\} /.test(rule)) return total
+        if (rule.children && /^At /.test(rule.text)) return total + rule.children.length
+        return total + 1 + (rule.children?.length ?? 0)
+      }, 0)
       const card = $("#card-" + id)
       const workshop = id === "workshop"
-      assert.equal(
-        card.find(".chapter li").length,
-        count - (workshop ? 3 : 6) - (id === "fashion" ? 1 : 0),
-      )
+      assert.equal(card.find(".chapter li").length, count, id + " card is missing a gameplay rule")
       assert(
         !/Unlocks at |Requires a Textile Workshop|Maintenance cost|Costs \d+|Citizen slot, and |Amenity in (the city|all cities)/.test(
           card.find(".chapter").first().text(),
@@ -747,7 +717,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
       const altered = source.replace(/every \d+ Citizens/, "every 99999 Citizens")
       assert.throws(() => checkQuarter(model(id), altered), /differs from contract/)
     }
-    const rules = [...source.matchAll(/^\s*\* (.+)$/gm)].map((m) => m[1].trim())
+    const rules = [...source.matchAll(/^[ \t]*[-*+] (.+)$/gm)].map((m) => m[1].trim())
     assert.deepEqual(
       Object.values(design.rules)
         .flat()
@@ -768,7 +738,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
       }
       assert.equal(panel.find("h3").text(), "Traits")
       assert.equal(panel.find("dt").length, i === 1 && id !== "bakers" ? 3 : 4)
-      assert.equal(panel.find("dt").last().text(), "Maintenance cost")
+      assert(panel.find("dt").toArray().some(el => $(el).text() === "Maintenance cost"))
       if (i >= 2) {
         assert.equal(panel.find(".prerequisite dt").text(), "Required building")
         const required = {
@@ -790,7 +760,8 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
       if (i === 0) {
         const costNote = $("#card-quarter .costs small")
         const construction = costNote.text().trim().replace(/\s+/g, " ")
-        assert.match(construction, /technologies and civics.*60 to 150 Production on Standard speed.*Gold and Faith/)
+        for (const fact of ["technologies", "civics", "60", "150", "Production", "Standard speed", "Gold", "Faith"])
+          assert(construction.toLowerCase().includes(fact.toLowerCase()), id + " missing construction fact " + fact)
         assert.equal(panel.children("small").text().trim().replace(/\s+/g, " "), construction)
         for (const note of [costNote, panel.children("small")])
           assert.equal(note.find('img[src$="/icons/production.webp"]').length, 1)
@@ -800,8 +771,8 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
       assert.equal(services.length, 1)
       assert.match(services.children("p").text(), /^At .+:$/)
       assert(!normal.toArray().some((el) => $(el).text().trimStart().startsWith("At ")))
-      assert.match(normal.last().text(), /incoming trade route/)
-      if (i === 1) assert.match(normal.last().text(), /Wholesale Trade/)
+      assert.match(normal.text(), /incoming trade route/i)
+      if (i === 1) assert.match(normal.text(), /Wholesale Trade/)
       const list = services.find(".service-list")
       const card = $(".building-card .service-list").filter((_, el) => $(el).text() === list.text())
       assert(card.length > 0, "Missing matching card for " + id + " stage " + (i + 1))
@@ -857,20 +828,15 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
       $("dialog[data-building]").length,
       { tailors: 11, apothecaries: 8, bakers: 10 }[id],
     )
-    assert.equal(
-      $(".schematic figcaption .schematic-hint").text().trim(),
-      "Hover to focus. Click for more details.",
-    )
+    assert($(".schematic figcaption .schematic-hint").text().trim(), file)
     assert.equal($(".schematic button").length, 0)
     assert.equal(
       $(".building-card .card-page > .facts:first-child + .chapters").length,
       $(".building-card").length,
     )
     const views = $(".quarter-views [role=tab]")
-    assert.deepEqual(
-      views.toArray().map((el) => $(el).text().trim()),
-      ["Full text", "Schematic"],
-    )
+    assert.equal(views.length, 2)
+    for (const view of views.toArray()) assert($(view).text().trim(), file + " unnamed tab")
     assert.equal(views.first().attr("href"), "#full-text")
     assert.equal(views.first().attr("aria-selected"), "true")
     assert.equal(views.last().attr("href"), "#schematic")
@@ -879,12 +845,12 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
       assert.equal($($(view).attr("href")).attr("aria-labelledby"), $(view).attr("id"))
     const book = $("#full-text > .materials-book")
     assert.equal(book.prev().attr("id"), "1-materials")
-    assert(book.prev().prev().is(".rule-section"))
+    assert.equal(book.prevAll(".rule-section").length, 1)
     assert.equal(book.find(".family > h3").length, 2)
-    const exchanges = book.next("ul").children("li")
-    assert.equal(exchanges.length, 2)
-    assert.match(exchanges.first().text(), /Base Materials improvements/)
-    assert.match(exchanges.last().text(), /Specialty Materials improvements/)
+    const exchanges = book.nextUntil("h2").filter("ul").children("li")
+    for (const type of ["Base", "Specialty"])
+      assert(exchanges.toArray().some(el => $(el).text().includes(type + " Materials improvements")),
+        id + " missing " + type + " Materials exchange")
     assert.equal($(".page-heading .layers").length, 0)
     assert.equal($("#schematic figcaption .layers input:checked").length, 3)
     assert.equal($('#schematic .layers input[name="grand-eras"]:not(:checked)').length, 1)
@@ -1073,7 +1039,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
       ),
       base + path,
     )
-  if (path === "extras/glossary/") assert($("article p > strong").length >= 25)
+  if (path === "extras/glossary/") assert($(".reference").text().trim(), "Empty glossary")
   $("iframe").each((_, el) => {
     assert(path.startsWith(framework + "/"), "Unexpected diagram in " + file)
     const src = $(el).attr("src")

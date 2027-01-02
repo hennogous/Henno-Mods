@@ -9,6 +9,16 @@ import validate as v
 
 
 class ContractTests(unittest.TestCase):
+    def test_policy_formatting_does_not_change_the_roster(self):
+        spec = yaml.safe_load(v.read(v.SPECS / "policies.yaml"))
+        md = v.read(v.ROOT / spec["source"]).replace("**", "").replace(" | ", "|")
+        loc = v.localized()
+        v.policies(self.db, spec, md, loc, True)
+        with self.assertRaisesRegex(ValueError, "Food Subsidies"):
+            v.policies(self.db, spec, md.replace("Food Subsidies", "Unknown"), loc, True)
+        with self.assertRaisesRegex(ValueError, "Guild Charters"):
+            v.policies(self.db, spec, md.replace("State Workforce", "Wrong civic"), loc, True)
+
     def setUp(self):
         self.db = sqlite3.connect(":memory:")
         self.addCleanup(self.db.close)

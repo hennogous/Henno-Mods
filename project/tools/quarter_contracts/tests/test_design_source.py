@@ -20,6 +20,12 @@ class DesignSourceTests(unittest.TestCase):
             self.assertEqual(original, digest(text.replace("Introduction", "New opening")))
             self.assertEqual(original, digest("### Overview\n" + text.replace("* +1", "### Benefits\n\n* +1")))
             self.assertEqual(original, digest(text.replace("Sheep", "Wool (Sheep)")))
+            self.assertEqual(original, digest(text.replace("* +1", "- +1").replace("* On", "- On")))
+            stage = text + "\n## 3. Tailor\n\n* Costs 160 Production\n"
+            intro = "### How it works\n\nA new introduction.\n\n> [!TIP]\n> A note.\n\n"
+            self.assertEqual(digest(stage), digest(stage.replace("* Costs", intro + "* Costs")))
+            self.assertNotEqual(digest(stage), digest(stage.replace("160", "165")))
+            self.assertNotEqual(digest(stage), digest(stage + "\n- Extra rule\n"))
             for old, new in [("*Sheep*", "Sheep"), ("Sheep", "Cattle"), ("+1", "+2"),
                              ("Culture", "Food"), ("   *", "*"), ("Hills", "River")]:
                 self.assertNotEqual(original, digest(text.replace(old, new)))

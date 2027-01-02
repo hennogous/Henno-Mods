@@ -19,13 +19,24 @@ def design_digest(path: Path) -> str:
     if not start or not start[0].lstrip().startswith("|"):
         raise ValueError(f"{path}: expected the materials table before the rules")
     lines = []
-    for line in body[start.start():].splitlines():
-        if not line.strip():
+    section = 0
+    for block in re.split(r"\n[ \t]*\n", body[start.start():]):
+        # Stage introductions and captions are editorial. Treat an entire
+        # paragraph as a unit so wrapping an exchange cannot hide its tail.
+        # The Mills' placement paragraph is a rule in both the page and card.
+        structural = re.search(r"(?m)^[ \t]*(?:\||#|[-*+] |\d+\. |---$)", block)
+        if not structural and section and not (path.stem == "bakers" and section == 2):
             continue
-        if line.startswith("|"):
-            # Display aliases only. Keep the underlying resource and animal
-            # eligibility unchanged, e.g. *Wool (Sheep)* remains *Sheep*.
-            line = line.replace("Wool (Sheep)", "Sheep").replace("Dairy (Cattle)", "Cattle")
-            line = "|".join(cell.strip() for cell in line.split("|"))
-        lines.append(line.rstrip())
+        for line in block.splitlines():
+            if not line.strip():
+                continue
+            heading = re.match(r"^## ([1-4])\. ", line)
+            if heading:
+                section = int(heading[1])
+            if line.startswith("|"):
+                # Preserve animal eligibility and the underlying resource.
+                line = line.replace("Wool (Sheep)", "Sheep").replace("Dairy (Cattle)", "Cattle")
+                line = "|".join(cell.strip() for cell in line.split("|"))
+            # Keep list depth and every rule, regardless of bullet style.
+            lines.append(re.sub(r"^([ \t]*)[-+] ", r"\1* ", line.rstrip()))
     return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()

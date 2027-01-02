@@ -67,7 +67,7 @@ def document_lines(section):
     """Skip cost, unlock metadata and stats supplied by Civ VI itself."""
     result = []
     for line in section.splitlines():
-        if not line.lstrip().startswith("* "):
+        if not line.lstrip().startswith(("* ", "- ", "+ ")):
             continue
         line = line.strip()[2:]
         if line.startswith(("+1 Citizen slot", "+1 Amenity")):

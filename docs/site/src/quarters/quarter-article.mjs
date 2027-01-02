@@ -2,8 +2,8 @@ import { load } from "cheerio"
 import { gallery } from "../screenshots.mjs"
 import { pedia } from "./pedia.mjs"
 
-// The leading facts end at maintenance. Quarter adjacency rules follow
-// a divider, while building rules continue in the same Markdown list.
+// The leading facts end at maintenance. Subheadings, notes and prose can
+// split a stage's remaining rules into several Markdown lists.
 export function quarterArticle(q, html) {
   const $ = load(html, null, false)
   const { serviceBody, quarterFacts } = pedia(q)
@@ -58,21 +58,16 @@ export function quarterArticle(q, html) {
     factsColumn.append('<div class="portraits">' + pictures.join("") + "</div>", panel)
     layout.prepend(factsColumn)
     const rules = layout.find(".rule-text")
-    const first = list.prev().is("p") && list.prev().prev().is("h2") ? list.prev() : list
+    const first = i > 0 ? list.prevAll("h2").first().next() : list
     first.before(layout)
+    rules.append(layout.nextUntil("h2"))
+    if (!list.children("li").length) {
+      list.next("hr").remove()
+      list.remove()
+    }
     if (i > 0) {
       const photos = gallery(q.id + "/" + q.makers[i - 1].key)
-      // Inserting an empty fragment breaks Cheerio's nextAll() traversal below.
       if (photos) layout.after(photos)
-    }
-    if (!first.is("ul")) rules.append(first)
-    if (list.children("li").length) {
-      rules.append(list)
-    } else {
-      const divider = list.next("hr")
-      rules.append(divider.next("ul"))
-      divider.remove()
-      list.remove()
     }
 
     // Leave ordinary exchanges, including incoming trade, in their original list.
@@ -82,10 +77,12 @@ export function quarterArticle(q, html) {
       const unlock = rules
         .children("ul")
         .children("li")
-        .filter((_, el) => $(el).text().trimStart().startsWith("At "))
+        .filter((_, el) => $(el).text().trimStart().startsWith("At " + q.makers[i - 1].civic))
       if (unlock.length !== 1)
         throw Error("Expected one Service unlock for " + q.id + " stage " + (i + 1))
+      const source = unlock.parent()
       unlock.remove()
+      if (!source.children().length) source.remove()
       rules.append('<div class="rule-services">' + serviceBody(services) + "</div>")
     }
   })

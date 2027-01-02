@@ -29,6 +29,20 @@ def plain(text):
     return " ".join(text.replace("**", "").replace("’", "'").split())
 
 
+def published_row(md, column, name):
+    """Compare cell values, allowing optional emphasis and table padding."""
+    matches = []
+    for line in md.splitlines():
+        if "|" not in line:
+            continue
+        # A wiki link can contain a pipe. Keep the final cell intact.
+        cells = line.strip().strip("|").split("|", column + 1)
+        if len(cells) > column + 1 and plain(cells[column]).strip("*_") == plain(name):
+            matches.append(cells)
+    expect(name + " table rows", len(matches), 1)
+    return matches[0]
+
+
 # Compare the facts shared by an objective or ability and its in-game tooltip.
 # Ignore prose, punctuation and order. Keep repeated awards and pair each
 # amount with its yield so a swap of two different yields still fails.
@@ -167,11 +181,12 @@ def pantheons(db, spec, md, loc, grand):
     expect("Pantheon Quarters", sorted(spec["beliefs"]), sorted(QUARTERS))
     expect("belief roster", set(values(db, "SELECT BeliefType FROM Beliefs")),
            {"BELIEF_CSC_" + q for q in spec["beliefs"]})
-    expect("Faith on page", f"+{spec['faith_per_tile']} Faith" in md, True)
+    expect("Faith on page", f"+{spec['faith_per_tile']} Faith" in plain(md), True)
     for q, name in spec["beliefs"].items():
         belief = "BELIEF_CSC_" + q
         expect(name, loc["LOC_" + belief + "_NAME"], name)
-        expect(name, f"**{name}** | [[design/materials#{q.lower()}|" in md, True)
+        row = published_row(md, 0, name)
+        expect(name + " materials", row[-1].strip().startswith(f"[[design/materials#{q.lower()}|"), True)
         [(attach, gate)] = db.execute("""SELECT ModifierId,SubjectRequirementSetId FROM Beliefs
             JOIN BeliefModifiers USING(BeliefType) JOIN Modifiers USING(ModifierId)
             WHERE BeliefType=? AND BeliefClassType='BELIEF_CLASS_PANTHEON'
@@ -211,7 +226,7 @@ def policies(db, spec, md, loc, grand):
         expect("replacement " + key, values(db, "SELECT ModifierId FROM GovernorPromotionModifiers WHERE GovernorPromotionType=?", promo), ["MOD_" + prop])
         name = loc["LOC_" + promo + "_NAME"]
         expect(name + " description", bool(loc["LOC_" + promo + "_DESCRIPTION"]), True)
-        expect(name + " promotion", "| **" + name + "** |" in md, True)
+        published_row(md, 1, name)
     for table in ("BuildingModifiers", "ImprovementModifiers"):
         expect("remove Renewable Subsidizer power from " + table, values(db,
                f"SELECT ModifierId FROM {table} WHERE ModifierId GLOB 'MERCHANT_RENEWABLE_ENERGY_*'"), [])
@@ -238,8 +253,9 @@ def policies(db, spec, md, loc, grand):
             FROM Policies WHERE PolicyType=? AND (PrereqCivic IS NULL) != (PrereqTech IS NULL)""", (policy,))),
             [(unlock, slot)])
         name = loc["LOC_" + policy + "_NAME"]
-        row = next(line for line in md.splitlines() if line.startswith("| **" + name + "**"))
-        expect(name, unlock.split("_", 1)[1].removeprefix("6T_").replace("_", " ").title() in row, True)
+        row = published_row(md, 0, name)
+        published_unlock = plain(row[-1].split("|", 1)[0])
+        expect(name, unlock.split("_", 1)[1].removeprefix("6T_").replace("_", " ").title() in published_unlock, True)
         expect(name + " description", bool(loc["LOC_" + policy + "_DESCRIPTION"]), True)
         actual = {}
         for modifier in values(db, "SELECT ModifierId FROM PolicyModifiers WHERE PolicyType=?", policy):
@@ -424,7 +440,7 @@ def people(db, spec, md, loc, grand):
             works.append((work, prefix + key, "GREATWORKOBJECT_PORTRAIT", spec["portraits"]["tourism"],
                           "YIELD_CULTURE", spec["portraits"]["culture"]))
     yields = spec["portraits"]
-    expect("portrait yields", f"+{yields['culture']} Culture and +{yields['tourism']} Tourism" in md, True)
+    expect("portrait yields", f"+{yields['culture']} Culture and +{yields['tourism']} Tourism" in plain(md), True)
     expect("unassigned effects", set(spec["effects"]) - effects, set())
     expect("Great Works", sorted(db.execute("""SELECT GreatWorkType,GreatPersonIndividualType,
         GreatWorkObjectType,Tourism,YieldType,YieldChange FROM GreatWorks JOIN GreatWork_YieldChanges USING(GreatWorkType)""")),
@@ -455,13 +471,13 @@ def moments(db, spec, md, loc, grand):
             expect(key, "LOC_" + key + "_DESCRIPTION" in loc, True)
     for label, key in (("First Service", "first_service"), ("Splendid Quarter", "splendid"), ("Thriving Quarter", "thriving")):
         section = md.split("### " + label + "\n", 1)[1].split("### ", 1)[0]
-        expect(label + " published score", f"+{spec[key]['score']} Era Score" in section, True)
+        expect(label + " published score", f"+{spec[key]['score']} Era Score" in plain(section), True)
     expect("Era Score", dict(db.execute("SELECT MomentType,EraScore FROM Moments")), expected)
     expect("maximum per civilization", sum(expected.values()), spec["maximum_score"])
-    expect("maximum published", f"{spec['maximum_score']} Era Score" in md, True)
+    expect("maximum published", f"{spec['maximum_score']} Era Score" in plain(md), True)
     script = read(MOD / "Lua_UI/HistoricMoments/CSC_SplendidQuarters.lua")
     threshold = spec["splendid"]["minimum_at_completion"]
-    expect("published threshold", f"+{threshold} Production and Gold" in md, True)
+    expect("published threshold", f"+{threshold} Production and Gold" in plain(md), True)
     expect("Splendid minimum", f"if total < {threshold} then" in script, True)
     expect("Splendid adjacency", sorted(re.findall(r'rule.YieldType == "YIELD_(\w+)"', script)),
            sorted(spec["splendid"]["yields"]))

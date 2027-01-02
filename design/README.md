@@ -36,13 +36,17 @@ Use `### Adjacencies` for a section on the current page and `#### Examples` for 
 
 Push edits to `main` to build and publish. [GitHub Actions](https://github.com/hennogous/civsupplychains/actions/workflows/deploy.yml) shows the results. A failed check leaves the previous site live.
 
+You can change introductory prose, captions, tips, optional subheadings and glossary length. You can also move or replace the front-page image. Keep local links and image paths valid, and include alt text for illustrations.
+
+The site checks policy and promotion names against the Markdown tables and checks their sizes against the gameplay contracts. You can change the emphasis and spacing in the tables. Adding a policy or promotion requires updating the gameplay contract and the mod.
+
 The five [gameplay designs](gameplay/) supply the Gameplay Integrations page, including the Grand Eras objectives and the Great People cards. Keep the named sections, table columns, roster entries and Great Person note headings in place. You can edit the surrounding prose without updating a checksum. Follow the [gameplay contract workflow](../project/tools/gameplay_contracts/README.md) when changing a rule.
 
 Each Quarter owns its materials table. Italics mark resources that require **Include animal resources**. Use a slash between mod codes for a material with several providers. The combined Materials page uses those same rows.
 
 For an inline illustration, put the image in [images](images/) and give it a paragraph of its own just before the text that should wrap around it. Use ordinary Markdown with a relative path, such as `![Tailors’ Quarter](images/tailors-plaza.webp)` on the Overview page or `![Tailors’ Quarter](../images/tailors-plaza.webp)` in a Quarter article. The framed image fills the text column in mobile portrait view. In landscape and on desktop it occupies the right third of the column.
 
-A Quarter's introduction goes above the table. Keep the four numbered sections in order. The table and gameplay rules below it remain subject to contract and localization checks. Introductory prose and optional subheadings can change independently.
+A Quarter's introduction goes above the table. Keep the four numbered sections in order and the facts through maintenance together. Use `*`, `-` or `+` consistently for a list. A blank line separates a paragraph or subheading from the surrounding rules. The materials table, rule bullets, nested exceptions and the Mills’ placement paragraph are checked against the reviewed design. Keep the wording of exchanges shared with the Civilopedia in sync. Framework exchanges can appear in any order within their stage.
 
 The remaining five Quarter designs and the parked Extras stay unpublished. Only documents explicitly listed in [the site configuration](../docs/site/src/content.mjs) can become pages. [Build and validation instructions](../docs/README.md).
 
