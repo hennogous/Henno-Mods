@@ -84,7 +84,7 @@ The mod introduces the concept of a transaction as an atomic pattern for the yie
 ## Stage 2-4: Quarters
 
 * Stages 2, 3 and 4 of supply chains are implemented as buildings inside of 8 new districts called Quarters, each dedicated to the goods supply chain of a specific industry, e.g. Baking or Textiles.
-* All Quarters unlock at Craftsmanship, have a starting cost of 60 Production (this increases mildly as the game progresses) and a maintenance cost of 1 Gold.
+* All Quarters unlock at Craftsmanship, have a starting cost of 60 Production (this increases mildly as the game progresses) and a maintenance cost of 1 Gold per turn.
 * Each city can build one Quarter of each type, and each Quarter consumes a district slot.
 
 #### Yields & Specialists
@@ -104,22 +104,24 @@ Adjacency bonuses are initially used to abstractly represent the interaction bet
 > [!TIP]
 > District adjacencies are bi-directional in order to guide the placement of both the Quarter and other districts, as adjacent districts are key to productive Quarters once the later stages of the supply chain are constructed.
 
-   * +1 Production from every 2 adjacent River segments. The Bakers' Quarter requires a Water Mill for this bonus, while a Wind Mill grants +1 Production on Hills instead.
+   * +1 Production from every 2 adjacent River segments.
+     * The Bakers' Quarter requires a Water Mill for this bonus, while a Wind Mill grants +1 Production on Hills instead.
    * +1 Production from each adjacent Base or Specialty Materials resource in this supply chain.
       * Both improved and unimproved resources count.
    * +1 Gold from each adjacent Sales District, and +1 of the Quarter's main yield in return.
-      * The Gold represents a guild's charter fee. The return yield can vary with the goods sold. For example, a Harbor receives +1 Production from the Tailors' Quarter.
-      * The Commercial Hub is a Sales District for every Quarter because the Market buys all consumer goods. Unique districts count as the districts they replace.
+      * The Gold represents a guild's charter fee.
+      * The return yield can vary with the goods sold, e.g. a Harbor receives +1 Production from the Tailors' Quarter.
+      * The Commercial Hub is a Sales District for every Quarter because the Market buys all consumer goods.
+      * Unique districts count as the districts they replace.
    * With City Lights:
       * +1 Production from each adjacent Rural Community, and +1 of the Quarter's main yield in return.
       * +1 Gold from each adjacent Urban Borough, and +1 of the Quarter's main yield in return.
    * +1 Production from each adjacent Quarter that supplies goods this Quarter needs, and +1 Gold in return.
+     * This will come into play as more Quarters are implemented.
 
 #### 2. Transactions
 
 Transactions between actors (suppliers, processors and customers) in the supply chain are then used as the basis for more detailed relationships, and are generally implemented as yields on adjacent buildings that are part of the transaction.
-
-Adjacent buildings can trade without improved materials. Stage 2 buildings buy from adjacent Base Materials improvements. Stage 4 buildings buy from adjacent Specialty Materials improvements. Liang’s Putting-Out System extends both purchases to two tiles. The requirements for local supply stay the same.
 
 <!-- gallery: placement -->
 
@@ -133,21 +135,23 @@ Procures various Base Materials from stage 1 suppliers and processes those into 
 
 <!-- schematic: intermediary -->
 
-* +1 of the Quarter's main yield from each adjacent Base Materials improvement in this supply chain, and +1 Production and +1 Gold in return.
+*  **Purchases** raw materials as +1 of the Quarter's main yield from each adjacent Base Materials improvement in this supply chain, and +1 Production and +1 Gold in return.
    * In Monopolies & Corporations, all three yields increase to +2 for an Industry or +3 for a Corporation.
 
-* The stage 2 building processes these materials into intermediary goods. Maintenance costs 2 Gold per turn.
+* The stage 2 building **processes** these materials into intermediary goods. Maintenance costs 2 Gold per turn.
 
-* Stage 2 buildings sell intermediary goods to local producers and adjacent customers. A Water Mill or Wind Mill can supply only one Granary.
-   * +1 Production and +1 Gold from the local stage 3 and stage 4 buildings, providing +1 of the Quarter's main yield to each in return.
+* Stage 2 buildings **sell** intermediary goods to local producers and adjacent customers.
+   * +1 Production and +1 Gold from the stage 3 and stage 4 buildings in the Quarter, providing +1 of the Quarter's main yield to each in return.
    * +1 Production and +1 Gold from each adjacent customer building, and +1 of the customer's designated yield in return.
-      * At the required technology or civic, a customer adjacent to a supplied stage 2 building establishes a Service.
-      * The Service grants its benefit and adds one Citizen slot unless the host is the City Center.
-      * The Service also provides +1 Great Person point per turn of the relevant type.
 
-With Magnus’s [[design/gameplay-integrations#governor-promotions|Wholesale Trade]], each locally supplied stage 2 building can sell intermediary goods to incoming domestic and international Traders from cities without the corresponding Quarter. Each sale gives the seller +1 Production and +1 Gold and the origin city +1 of the Quarter’s main yield. Intermediary goods grant no Amenity and do not count towards policies or research objectives for finished goods.
+* At the required technology or civic, a customer adjacent to a supplied stage 2 building establishes a **Service**.
+   * The Service grants its benefit and adds one Citizen slot unless the host is the City Center.
+   * The Service also provides +1 Great Person point per turn of the relevant type.
 
-The [[quarters/bakers|Storekeeper]] gives the Granary +1 Food per Base Materials improvement supplying the Mill, up to +3 Food. The Mill needs at least one adjacent supplier to establish and maintain the Service. Additional suppliers reached through Liang’s Putting-Out System count towards the cap.
+### Governore promotions
+
+* With Magnus’s [[design/gameplay-integrations#governor-promotions|Wholesale Trade]], each locally supplied stage 2 building can sell intermediary goods to incoming domestic and international Traders from cities without the corresponding Quarter. Each sale gives the seller +1 Production and +1 Gold and the origin city +1 of the Quarter’s main yield. Intermediary goods grant no Amenity to trade routes, and do not count towards policies or research objectives for finished goods.
+* With Liang's [[design/gameplay-integrations#governor-promotions|Putting-Out System]], stage 2 buildings can buy Materials from improvements up to two tiles away.
 
 <!-- gallery: intermediary -->
 

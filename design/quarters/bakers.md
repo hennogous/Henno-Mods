@@ -46,7 +46,7 @@ The Water Mill has moved from the City Center to the Bakers' Quarter, and is onl
 * +1 Production and +1 Gold from the local Bakery and Café, providing +1 Food to each in return.
 * +1 Production and +1 Gold from an adjacent Granary, and +1 Food in return.
 * With Magnus’s Wholesale Trade, a supplied Mill can export flour. Each incoming trade route from a city without a Bakers’ Quarter gives the building +1 Production and +1 Gold. The origin receives +1 Food.
-* At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a Storekeeper service in the City Center. The Storekeeper grants +1 Food to the Granary for each Base Materials improvement supplying the Mill, up to +3 Food, and +1 Great Engineer point per turn.
+* At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a Storekeeper service in the City Center. The Storekeeper grants +1 Food to the Granary for each Base Materials improvement supplying the Mill, up to +3 Food, and +1 Great Engineer point per turn. Additional suppliers reached through Liang’s Putting-Out System count towards the cap.
 
 ## 3. Bakery
 
