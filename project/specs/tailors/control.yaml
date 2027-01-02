@@ -31,7 +31,7 @@ locked_sources:
     # 1 Jan: Separate customer Services from Supply Chains narratives.
     # 2 Jan: Bakery description includes Regional Markets at ordinary rates.
     # District tooltips share the construction and purchase cost explanation.
-    sha256: 860809e00d76039a5bf2ae939d607d1aa43511f6727c0adbb42240cdbf86185e
+    sha256: 1a85828f2d595619f1e4ee9dd6a14183e92b298e775c5259601fbf419837cd87
 
 contract_approvals:
   design_transcription:

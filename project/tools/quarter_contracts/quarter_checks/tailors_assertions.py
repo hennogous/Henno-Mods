@@ -245,7 +245,7 @@ def _material_design_expectations(root: Path) -> tuple[list[dict[str, Any]], lis
         if not design_path.exists():
             canonical = root / design["canonical_source"]
             from quarter_checks.source import design_digest
-            if design_digest(canonical) != design["canonical_source_sha256"]:
+            if design_digest(canonical, materials_only=True) != design["canonical_source_sha256"]:
                 failures.append(f"{scoped}: canonical material declaration requires reconciliation")
             profile = yaml.safe_load((folder / "material-validation.yaml").read_text())
             implementation = None

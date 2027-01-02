@@ -103,7 +103,7 @@ Water Mill
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from the local Bakery and Café, providing +1 [ICON_Food] Food to each in return.
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from an adjacent Granary, and +1 [ICON_Food] Food in return.
 - With Magnus’s Wholesale Trade, a supplied Mill can export flour. Each incoming trade route from a city without a Bakers’ Quarter gives the building +1 [ICON_Production] Production and +1 [ICON_Gold] Gold. The origin receives +1 [ICON_Food] Food.
-- At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center. The Storekeeper grants +1 [ICON_Food] Food to the Granary for each [ICON_CSC_BASE] Base Materials improvement supplying the Mill, up to +3 [ICON_Food] Food, and +1 [ICON_GreatEngineer] Great Engineer point per turn.
+- At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center. The Storekeeper grants +1 [ICON_Food] Food to the Granary for each [ICON_CSC_BASE] Base Materials improvement supplying the Mill, up to +3 [ICON_Food] Food, and +1 [ICON_GreatEngineer] Great Engineer point per turn. Additional suppliers reached through Liang’s Putting-Out System count towards the cap.
 
 ## LOC_BUILDING_CSC_BAKERS_WIND_MILL_NAME
 Wind Mill
@@ -114,7 +114,7 @@ Wind Mill
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from the local Bakery and Café, providing +1 [ICON_Food] Food to each in return.
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from an adjacent Granary, and +1 [ICON_Food] Food in return.
 - With Magnus’s Wholesale Trade, a supplied Mill can export flour. Each incoming trade route from a city without a Bakers’ Quarter gives the building +1 [ICON_Production] Production and +1 [ICON_Gold] Gold. The origin receives +1 [ICON_Food] Food.
-- At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center. The Storekeeper grants +1 [ICON_Food] Food to the Granary for each [ICON_CSC_BASE] Base Materials improvement supplying the Mill, up to +3 [ICON_Food] Food, and +1 [ICON_GreatEngineer] Great Engineer point per turn.
+- At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center. The Storekeeper grants +1 [ICON_Food] Food to the Granary for each [ICON_CSC_BASE] Base Materials improvement supplying the Mill, up to +3 [ICON_Food] Food, and +1 [ICON_GreatEngineer] Great Engineer point per turn. Additional suppliers reached through Liang’s Putting-Out System count towards the cap.
 
 ## LOC_BUILDING_CSC_BAKERS_BAKERY_NAME
 Bakery
@@ -142,7 +142,7 @@ Café
 Storekeeper
 
 ## LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_DESCRIPTION
-At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center. The Storekeeper grants +1 [ICON_Food] Food to the Granary for each [ICON_CSC_BASE] Base Materials improvement supplying the Mill, up to +3 [ICON_Food] Food, and +1 [ICON_GreatEngineer] Great Engineer point per turn.
+At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center. The Storekeeper grants +1 [ICON_Food] Food to the Granary for each [ICON_CSC_BASE] Base Materials improvement supplying the Mill, up to +3 [ICON_Food] Food, and +1 [ICON_GreatEngineer] Great Engineer point per turn. Additional suppliers reached through Liang’s Putting-Out System count towards the cap.
 
 ## LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_NAME
 Innkeeper
@@ -197,12 +197,12 @@ a new {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service: +1 [ICON_Food] Foo
 ## LOC_CSC_BAKERS_STAGE_2_EFFECT
 +1 [ICON_Food] Food from an adjacent Water Mill or Wind Mill, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 
-At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center. The Storekeeper grants +1 [ICON_Food] Food to the Granary for each [ICON_CSC_BASE] Base Materials improvement supplying the Mill, up to +3 [ICON_Food] Food, and +1 [ICON_GreatEngineer] Great Engineer point per turn.
+At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center. The Storekeeper grants +1 [ICON_Food] Food to the Granary for each [ICON_CSC_BASE] Base Materials improvement supplying the Mill, up to +3 [ICON_Food] Food, and +1 [ICON_GreatEngineer] Great Engineer point per turn. Additional suppliers reached through Liang’s Putting-Out System count towards the cap.
 
 ## LOC_CSC_BAKERS_STAGE_2_CIVIC
 text-prefix: [NEWLINE][NEWLINE]
 
-- A Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center. The Storekeeper grants +1 [ICON_Food] Food to the Granary for each [ICON_CSC_BASE] Base Materials improvement supplying the Mill, up to +3 [ICON_Food] Food, and +1 [ICON_GreatEngineer] Great Engineer point per turn.
+- A Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center. The Storekeeper grants +1 [ICON_Food] Food to the Granary for each [ICON_CSC_BASE] Base Materials improvement supplying the Mill, up to +3 [ICON_Food] Food, and +1 [ICON_GreatEngineer] Great Engineer point per turn. Additional suppliers reached through Liang’s Putting-Out System count towards the cap.
 
 ## LOC_CSC_BAKERS_STAGE_3_EFFECT_DESCRIPTION
 - {LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_NAME}: {1_TotalAmount} [ICON_Housing] Housing and {2_TotalStack} [ICON_GreatMerchant] Great Merchant {3_TotalStackCount : plural 1?point; other?points;}.

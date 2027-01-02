@@ -457,7 +457,13 @@ class BuildingDescriptionVariantTests(unittest.TestCase):
                 section = stages.get(heading[1])
             if line.strip().startswith(("* ", "- ", "+ ")) and "in return" in line:
                 self.assertIn(section, expected, line)
-                expected[section].append(game_icons(line.strip()[2:].replace("**", "")))
+                rule = line.strip()[2:].replace("**", "").strip()
+                # The article can introduce the purchase before the exchange.
+                # Keep the complete amount, source, scope and return clause.
+                rule = re.sub(r"^Purchases? (?:raw )?materials (?:as|for) (?=\+)", "", rule, flags=re.I)
+                rule = re.sub(r"from the (stage \d and stage \d buildings) in the Quarter\b",
+                              r"from the local \1", rule)
+                expected[section].append(game_icons(rule))
         for section in expected:
             self.assertCountEqual(actual[section], expected[section], section)
 

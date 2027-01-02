@@ -8,6 +8,19 @@ from quarter_checks.source import design_digest
 
 
 class DesignSourceTests(unittest.TestCase):
+    def test_scoped_materials_ignore_building_text_but_keep_eligibility(self):
+        with tempfile.TemporaryDirectory() as folder:
+            page = Path(folder) / "bakers.md"
+            def digest(resource, note):
+                page.write_text(f"| Category | Materials |\n|---|---|\n| Base | {resource} |\n\n* {note}\n",
+                                encoding="utf-8")
+                return design_digest(page, materials_only=True)
+
+            original = digest("*Dairy (Cattle)*", "Storekeeper")
+            self.assertEqual(original, digest("*Dairy (Cattle)*", "Storekeeper with Liang"))
+            self.assertNotEqual(original, digest("Dairy (Cattle)", "Storekeeper"))
+            self.assertNotEqual(original, digest("*Wool (Sheep)*", "Storekeeper"))
+
     def test_presentation_and_gameplay_boundaries(self):
         with tempfile.TemporaryDirectory() as folder:
             page = Path(folder) / "tailors.md"

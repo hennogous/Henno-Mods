@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 
 
-def design_digest(path: Path) -> str:
+def design_digest(path: Path, *, materials_only: bool = False) -> str:
     """Ignore editorial front matter and introductions before the materials table.
 
     The table starts the design. Keep numbered stage headings, rules,
@@ -18,9 +18,14 @@ def design_digest(path: Path) -> str:
     start = re.search(r"(?m)^[ \t]*(?:\||#|[-*+] |\d+\. )", body)
     if not start or not start[0].lstrip().startswith("|"):
         raise ValueError(f"{path}: expected the materials table before the rules")
+    rules = body[start.start():]
+    if materials_only:
+        # A materials-only transcription owns the first table, including
+        # animal eligibility. Its fingerprint must not include building prose.
+        rules = re.split(r"\n(?![ \t]*\|)", rules, maxsplit=1)[0]
     lines = []
     section = 0
-    for block in re.split(r"\n[ \t]*\n", body[start.start():]):
+    for block in re.split(r"\n[ \t]*\n", rules):
         # Stage introductions and captions are editorial. Treat an entire
         # paragraph as a unit so wrapping an exchange cannot hide its tail.
         # The Mills' placement paragraph is a rule in both the page and card.

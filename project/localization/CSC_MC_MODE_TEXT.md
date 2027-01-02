@@ -14,7 +14,7 @@ tags: LOC_BUILDING_CSC_BAKERS_WATER_MILL_DESCRIPTION, LOC_BUILDING_CSC_BAKERS_WI
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from the local Bakery and Café, providing +1 [ICON_Food] Food to each in return.
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from an adjacent Granary, and +1 [ICON_Food] Food in return.
 - With Magnus’s Wholesale Trade, a supplied Mill can export flour. Each incoming trade route from a city without a Bakers’ Quarter gives the building +1 [ICON_Production] Production and +1 [ICON_Gold] Gold. The origin receives +1 [ICON_Food] Food.
-- At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center. The Storekeeper grants +1 [ICON_Food] Food to the Granary for each [ICON_CSC_BASE] Base Materials improvement supplying the Mill, up to +3 [ICON_Food] Food, and +1 [ICON_GreatEngineer] Great Engineer point per turn.
+- At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center. The Storekeeper grants +1 [ICON_Food] Food to the Granary for each [ICON_CSC_BASE] Base Materials improvement supplying the Mill, up to +3 [ICON_Food] Food, and +1 [ICON_GreatEngineer] Great Engineer point per turn. Additional suppliers reached through Liang’s Putting-Out System count towards the cap.
 
 ## LOC_BUILDING_CSC_BAKERS_CAFE_DESCRIPTION
 mode: update
