@@ -8,7 +8,7 @@ Magnus retains the Industrialist promotion slot. The route evaluator checks the 
 
 Storekeeper retains the existing Feudalism, adjacent Granary and local supply checks and Great Engineer point. Each Mill attaches Food to the qualifying Granary. The first point follows Service activation. For the other two points the game counts the player's eligible improvements around the Mill, selecting either the adjacent or extended range. This counts a supplier once and leaves ordinary purchases uncapped. In the first trial the mirrored purchase count lagged when adding a distant Farm. The final implementation uses native collection thresholds and needs no Community Extension.
 
-## In-game checks
+## In-game checks before the Surplus Logistics adjustment
 
 DX11, Gathering Storm, 18 usual mods including Grand Eras, City Lights, Sukritact's Simple UI Adjustments and Better Trade Screen. Community Extension disabled. FireTuner runs wholesale01 and wholesale02. The second run used the final Granary rules.
 
@@ -26,6 +26,22 @@ DX11, Gathering Storm, 18 usual mods including Grand Eras, City Lights, Sukritac
 * Reassigning Liang cleared the city and plot flags immediately. On turn 6 the displayed Mill and Granary yields remained 4 and 5. On turn 7 they read 1 and 3. Check both buildings after turn processing when testing reassignment.
 * An existing domestic route from Fortaleza to Porto Alegre gained all three exports when Magnus established. The destination had a Water Mill without a Granary, a Textile Workshop and an Herbalist. The earlier run also exercised Wind Mill exports. Each seller gained 1 Production and 1 Gold. Pillaging each supplier separately removed its seller's payment and lowered Fortaleza's Food from 7 to 6, Culture from 2.296875 to 1.296875 or Science from 1.5 to 0.5. Repairs restored each sale.
 * Reassigning Magnus cleared all three imports and payments immediately. Domestic Food dropped by 3 including 2 from Surplus Logistics. Amenities remained at 3. International routes and matching Quarter exclusions were checked separately with the Lua route tests.
+
+## Surplus Logistics follow-up
+
+Surplus Logistics now adds 1 Food to the origin of a domestic route ending in Magnus's city and retains 20% Growth in his city. The change only adjusts the amount on the existing domestic modifier. Check the original promotion description as well as Wholesale Trade.
+
+In the surplus01 run with the same 18 mods, the domestic Trader from Fortaleza to Porto Alegre started before Magnus established. The game database showed Growth 20, domestic only and Food 1. The localized tooltip contained both +20% Growth and +1 Food. Fortaleza's yield breakdown separated the domestic bonus under outgoing routes from flour under modifiers.
+
+| Step | Worked Food | Route Food | Flour Food | City Center Food | Total Food | Culture | Science |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Before establishment | 4 | 0 | 0 | 0 | 4 | 1.296875 | 0.5 |
+| Surplus Logistics | 4 | 1 | 0 | 0 | 5 | 1.296875 | 0.5 |
+| Add Wholesale Trade | 4 | 1 | 1 | 0 | 6 | 2.296875 | 1.5 |
+| Complete a Bakers' Quarter at the origin | 4 | 1 | 0 | 1 | 6 | 2.296875 | 1.5 |
+| Move Magnus away | 4 | 0 | 0 | 1 | 5 | 1.296875 | 0.5 |
+
+The last four readings were on turn 6. The new Quarter on 734 gave the City Center 1 Food in this layout. The Water Mill immediately lost its Production and Gold from flour. The Textile Workshop and Herbalist kept both payments until Magnus moved.
 
 ## Review
 

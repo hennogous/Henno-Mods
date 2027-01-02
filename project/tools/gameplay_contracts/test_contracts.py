@@ -28,6 +28,16 @@ class ContractTests(unittest.TestCase):
         self.rejects("pantheons", """UPDATE RequirementSets SET RequirementSetType='REQUIREMENTSET_TEST_ALL'
             WHERE RequirementSetId='REQSET_CSC_BAKERS_PANTHEON_MATERIAL'""", "Lady of the Hearth")
 
+    def test_surplus_logistics_reduces_domestic_food(self):
+        self.rejects("policies", """UPDATE ModifierArguments SET Value=2
+            WHERE ModifierId='SURPLUS_LOGISTICS_TRADE_ROUTE_FOOD' AND Name='Amount'""",
+            "Surplus Logistics domestic Food")
+
+    def test_surplus_logistics_keeps_growth(self):
+        self.rejects("policies", """UPDATE ModifierArguments SET Value=10
+            WHERE ModifierId='SURPLUS_LOGISTICS_EXTRA_GROWTH' AND Name='Amount'""",
+            "Surplus Logistics Growth")
+
     def test_replacements_cannot_stack_vanilla_modifiers(self):
         self.rejects("policies", """INSERT INTO GovernorPromotionModifiers VALUES
             ('GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR','TAX_COLLECTOR_ADJUST_CITIZEN_GPT')""",

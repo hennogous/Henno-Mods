@@ -191,6 +191,18 @@ def pantheons(db, spec, md, loc, grand):
 
 
 def policies(db, spec, md, loc, grand):
+    surplus = spec["surplus_logistics"]
+    food, growth = surplus["domestic_food"], surplus["growth_percent"]
+    promotion = "GOVERNOR_PROMOTION_RESOURCE_MANAGER_SURPLUS_LOGISTICS"
+    expect("Surplus Logistics effects", sorted(values(db,
+           "SELECT ModifierId FROM GovernorPromotionModifiers WHERE GovernorPromotionType=?", promotion)),
+           ["SURPLUS_LOGISTICS_EXTRA_GROWTH", "SURPLUS_LOGISTICS_TRADE_ROUTE_FOOD"])
+    expect("Surplus Logistics domestic Food", args(db, "SURPLUS_LOGISTICS_TRADE_ROUTE_FOOD"),
+           {"Amount": food, "YieldType": "YIELD_FOOD", "Domestic": 1})
+    expect("Surplus Logistics Growth", args(db, "SURPLUS_LOGISTICS_EXTRA_GROWTH"), {"Amount": growth})
+    tooltip = plain(loc["LOC_" + promotion + "_DESCRIPTION"])
+    for term in (f"+{food} Food", f"+{growth}% Growth", "Domestic Trade Routes"):
+        expect("Surplus Logistics tooltip " + term, term in tooltip, True)
     expect("promotion benefits", dict(db.execute("""SELECT GovernorPromotionType,Value
         FROM GovernorPromotionModifiers JOIN ModifierArguments USING(ModifierId) WHERE Name='Key'""")),
         {"GOVERNOR_PROMOTION_" + k: v for k,v in spec["governors"].items()})

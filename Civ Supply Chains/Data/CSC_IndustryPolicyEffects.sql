@@ -202,6 +202,11 @@ DROP TABLE CSC_CreditRates;
 DROP TABLE CSC_CardGates;
 DROP TABLE CSC_CardSteps;
 
+-- Surplus Logistics supports new cities even before Wholesale Trade.
+-- Flour can add a second Food. Keep the domestic filter and local Growth.
+UPDATE ModifierArguments SET Value = 1
+WHERE ModifierId = 'SURPLUS_LOGISTICS_TRADE_ROUTE_FOOD' AND Name = 'Amount';
+
 -- Preserve promotion IDs, prerequisites and icons. Detach only the Firaxis
 -- effects on these four nodes. Other users of the modifier rows are unaffected.
 CREATE TEMP TABLE CSC_GovernorBenefits (Promotion TEXT, Property TEXT);

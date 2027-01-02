@@ -28,6 +28,15 @@ CREATE TABLE CSC_MaterialTransactions(TransactionId,ProducerBuildingType);
 CREATE TABLE CSC_MaterialTransactionBindings(TransactionId,LegKey,SubjectRequirementSetId,RootModifierId,ChildModifierId);
 CREATE TABLE CSC_MaterialTransactionYields(TransactionId,LegKey,YieldType,Recipient);
 CREATE TABLE GovernorPromotionModifiers(GovernorPromotionType,ModifierId);
+-- The standard domestic bonus is independent of both Growth and flour.
+INSERT INTO GovernorPromotionModifiers VALUES
+    ('GOVERNOR_PROMOTION_RESOURCE_MANAGER_SURPLUS_LOGISTICS','SURPLUS_LOGISTICS_EXTRA_GROWTH'),
+    ('GOVERNOR_PROMOTION_RESOURCE_MANAGER_SURPLUS_LOGISTICS','SURPLUS_LOGISTICS_TRADE_ROUTE_FOOD');
+INSERT INTO ModifierArguments VALUES
+    ('SURPLUS_LOGISTICS_EXTRA_GROWTH','Amount',20),
+    ('SURPLUS_LOGISTICS_TRADE_ROUTE_FOOD','Amount',2),
+    ('SURPLUS_LOGISTICS_TRADE_ROUTE_FOOD','YieldType','YIELD_FOOD'),
+    ('SURPLUS_LOGISTICS_TRADE_ROUTE_FOOD','Domestic',1);
 -- Seed the GS attachments so a missing replacement leaves a detectable bonus.
 INSERT INTO GovernorPromotionModifiers VALUES
     ('GOVERNOR_PROMOTION_ZONING_COMMISSIONER','ZONING_COMMISSIONER_FASTER_DISTRICT_CONSTRUCTION'),

@@ -1,6 +1,6 @@
 # [Wholesale Trade and Storekeeper, 2 January](../project/docs/workflows/wholesale-trade-20270102.md)
 
-Magnus replaces Division of Labour with Wholesale Trade. Stage 2 exports require an established Magnus in the supplier city. Storekeeper gives the Granary +1 Food per supplying Base improvement, capped at +3. Keep the adjacent activation gate. Count distant suppliers with Liang once active. Use native counts because the purchase mirror can lag. See [earlier growth experiments](project_storekeeper_food_20270102.md). For Reyna use the current Consumer Credit rules in design/gameplay/policies.md.
+Magnus replaces Division of Labour with Wholesale Trade. Surplus Logistics now gives domestic origins +1 Food and retains +20% local Growth. The first Wholesale Trade checks predate the reduction. See the follow-up in the linked report. Stage 2 exports require an established Magnus in the supplier city. Storekeeper gives the Granary +1 Food per supplying Base improvement, capped at +3. Keep the adjacent activation gate. Count distant suppliers with Liang once active. Use native counts because the purchase mirror can lag. See [earlier growth experiments](project_storekeeper_food_20270102.md). For Reyna use the current Consumer Credit rules in design/gameplay/policies.md.
 
 # [Governor replacements, 1 January](../project/docs/workflows/governor-replacements-20270101.md)
 

@@ -118,6 +118,9 @@ Putting-Out System
 ## LOC_GOVERNOR_PROMOTION_ZONING_COMMISSIONER_DESCRIPTION
 Quarter buildings in this city can buy Materials from up to two tiles away. Services and exports still require adjacent Materials.
 
+## LOC_GOVERNOR_PROMOTION_RESOURCE_MANAGER_SURPLUS_LOGISTICS_DESCRIPTION
++20% [ICON_Food] Growth in this city. Domestic [ICON_TradeRoute] Trade Routes ending here provide +1 [ICON_Food] Food to their origin city.
+
 ## LOC_GOVERNOR_PROMOTION_RESOURCE_MANAGER_INDUSTRIALIST_NAME
 Wholesale Trade
 
